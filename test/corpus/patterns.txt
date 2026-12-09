@@ -103,9 +103,41 @@ x : _
 ---
 
 (source_file
-  (binary
+  (pattern
+    name: (symbol)
+    constraint: (blank)))
+
+================
+Pattern - long form takes only the symbol before the colon
+================
+
+a | b : c
+
+---
+
+(source_file
+  (infix
     (symbol)
-    (blank)))
+    (pattern
+      name: (symbol)
+      constraint: (symbol))))
+
+================
+Pattern - long form as a factor of an implicit product
+================
+
+a b : c + d
+
+---
+
+(source_file
+  (implicit_times
+    (symbol)
+    (pattern
+      name: (symbol)
+      constraint: (infix
+        (symbol)
+        (symbol)))))
 
 ================
 Optional - long form
@@ -116,11 +148,115 @@ x : _ : 1
 ---
 
 (source_file
-  (binary
-    (binary
-      (symbol)
-      (blank))
-    (integer)))
+  (optional
+    pattern: (pattern
+      name: (symbol)
+      constraint: (blank))
+    default: (integer)))
+
+================
+Optional - long form takes only the pattern before the colon
+================
+
+x_ | y_ : c
+
+---
+
+(source_file
+  (infix
+    (pattern
+      name: (symbol)
+      constraint: (blank))
+    (optional
+      pattern: (pattern
+        name: (symbol)
+        constraint: (blank))
+      default: (symbol))))
+
+================
+Optional - long form as a factor of an implicit product
+================
+
+a x_ : 1
+
+---
+
+(source_file
+  (implicit_times
+    (symbol)
+    (optional
+      pattern: (pattern
+        name: (symbol)
+        constraint: (blank))
+      default: (integer))))
+
+================
+Optional - long form around a named pattern
+================
+
+a : b_ : c
+
+---
+
+(source_file
+  (optional
+    pattern: (pattern
+      name: (symbol)
+      constraint: (pattern
+        name: (symbol)
+        constraint: (blank)))
+    default: (symbol)))
+
+================
+Optional - long form around a pattern of Alternatives
+================
+
+a:b|c:d
+
+---
+
+(source_file
+  (optional
+    pattern: (pattern
+      name: (symbol)
+      constraint: (infix
+        (symbol)
+        (symbol)))
+    default: (symbol)))
+
+================
+Optional - long form as an operand of Alternatives
+================
+
+a | b : c : d
+
+---
+
+(source_file
+  (infix
+    (symbol)
+    (optional
+      pattern: (pattern
+        name: (symbol)
+        constraint: (symbol))
+      default: (symbol))))
+
+================
+Optional - default is a long-form pattern
+================
+
+a_ : b : c
+
+---
+
+(source_file
+  (optional
+    pattern: (pattern
+      name: (symbol)
+      constraint: (blank))
+    default: (pattern
+      name: (symbol)
+      constraint: (symbol))))
 
 ================
 Optional - shorthand
@@ -133,11 +269,11 @@ f[x_ : 1]
 (source_file
   (call
     head: (symbol)
-    arguments: (binary
-      (pattern
+    arguments: (optional
+      pattern: (pattern
         name: (symbol)
         constraint: (blank))
-      (integer))))
+      default: (integer))))
 
 ================
 PatternTest
@@ -363,11 +499,11 @@ f[x_, k_:kdef] := x + k
         (pattern
           name: (symbol)
           constraint: (blank))
-        (binary
-          (pattern
+        (optional
+          pattern: (pattern
             name: (symbol)
             constraint: (blank))
-          (symbol))))
+          default: (symbol))))
     (infix
       (symbol)
       (symbol))))

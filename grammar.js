@@ -235,6 +235,7 @@
           $.part,
           $.span,
           $.pattern,
+          $.optional,
           $.message_name,
           $.type_specifier,
           $.implicit_times,
@@ -268,6 +269,7 @@
           $._leaf,
           $.group,
           $.pattern,
+          $.optional,
           $.freeform_evaluate,
           alias($._mul_binary, $.binary),
           alias($._mul_infix, $.infix),
@@ -439,10 +441,38 @@
       out: ($) => /%+[0-9]*/,
 
       // x_ is Pattern[x, Blank[]], x_Integer is Pattern[x, Blank[Integer]]
+      // x : p is Pattern[x, p]. The colon's left operand is only the symbol
+      // before it, whatever operator precedes the symbol: a | b : c is
+      // Alternatives[a, Pattern[b, c]].
+      //
+      // Inside the right operand of x : p, a symbol or blank followed by a colon
+      // does not start a new colon form; the colon gives the default of the
+      // whole pattern: a : b_ : c is Optional[Pattern[a, b_], c]. A colon can
+      // follow a complete expression only there, so only there do "shift the
+      // colon" and "reduce the operand" compete. The prec(-1) on the colon step
+      // of `pattern` and `optional` makes the reduce win in that state.
       pattern: ($) =>
-        prec(PRECEDENCE_UNDER, seq(
-          field("name", $.symbol),
-          field("constraint", choice($.blank, $.blank_default, $.blank_sequence, $.blank_null_sequence)),
+        choice(
+          prec(PRECEDENCE_UNDER, seq(
+            field("name", $.symbol),
+            field("constraint", choice($.blank, $.blank_default, $.blank_sequence, $.blank_null_sequence)),
+          )),
+          prec.right(PRECEDENCE_FAKE_PATTERNCOLON, seq(
+            prec(-1, seq(field("name", $.symbol), ":")),
+            field("constraint", $._expression),
+          )),
+        ),
+
+      // _ : d is Optional[_, d], x_ : d is Optional[x_, d], and x : p : d is
+      // Optional[x : p, d]. The left operand is only the blank or pattern
+      // before the colon: x_ | y_ : c is Alternatives[x_, Optional[y_, c]].
+      optional: ($) =>
+        prec.right(PRECEDENCE_FAKE_OPTIONALCOLON, seq(
+          prec(-1, seq(
+            field("pattern", choice($.pattern, $.blank, $.blank_sequence, $.blank_null_sequence)),
+            ":",
+          )),
+          field("default", $._expression),
         )),
 
       // f::name is MessageName[f, "name"], f::name::lang is MessageName[f, "name", "lang"]
@@ -616,10 +646,6 @@
           prec.left(
             PRECEDENCE_INFIX_QUESTION,
             seq($._expression, "?", $._expression),
-          ),
-          prec.left(
-            PRECEDENCE_FAKE_PATTERNCOLON,
-            seq($._expression, ":", $._expression),
           ),
           prec.right(PRECEDENCE_LONGNAME_FUNCTION, seq($._expression, "\\[Function]", $._expression)),
           prec.right(PRECEDENCE_LONGNAME_RULE, seq($._expression, "\\[Rule]", $._expression)),
