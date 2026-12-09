@@ -235,3 +235,36 @@ Slot in pure function
     (infix
       (slot)
       (slot))))
+
+================
+Slot - letter-like named character name
+================
+
+#\[Alpha]
+
+---
+
+(source_file
+  (slot))
+
+================
+Slot - name takes no context mark
+================
+
+#a`b
+
+---
+
+(source_file
+  (implicit_times
+    (slot)
+    (symbol)))
+
+================
+Slot - unterminated quoted name is an error
+:error
+================
+
+#"x
+
+---

@@ -638,3 +638,16 @@ x___`Ctx`h
   (pattern
     name: (symbol)
     constraint: (blank_null_sequence)))
+
+================
+Blank, space, symbol - implicit product
+================
+
+_ Integer
+
+---
+
+(source_file
+  (implicit_times
+    (blank)
+    (symbol)))

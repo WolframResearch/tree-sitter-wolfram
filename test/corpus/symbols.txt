@@ -196,3 +196,83 @@ Trailing context mark before brackets is an error
 Foo`[x]
 
 ---
+
+================
+Letter-like named character followed by a context mark
+================
+
+\[Alpha]`b
+
+---
+
+(source_file
+  (symbol))
+
+================
+Digit after a letter-like named character
+================
+
+a\[Alpha]1
+
+---
+
+(source_file
+  (symbol))
+
+================
+Operator named character directly after a symbol
+================
+
+a\[Rule]b
+
+---
+
+(source_file
+  (binary
+    (symbol)
+    (symbol)))
+
+================
+Named character that is not letter-like ends a symbol
+================
+
+a\[Foo]
+
+---
+
+(source_file
+  (implicit_times
+    (symbol)
+    (named_character)))
+
+================
+Unterminated named character after a symbol is an error
+:error
+================
+
+a\[Alpha
+
+---
+
+================
+Comment between two symbols
+================
+
+a(*c*)b
+
+---
+
+(source_file
+  (implicit_times
+    (symbol)
+    (comment)
+    (symbol)))
+
+================
+Context mark with whitespace around it is an error
+:error
+================
+
+Foo ` Bar
+
+---
