@@ -180,7 +180,7 @@
   (module.exports = grammar({
     name: "wolfram",
 
-    extras: ($) => [$.comment, /\s/],
+    extras: ($) => [$.comment, /\s/, /\\(\r)?\n/],
 
     // Tokens lexed by src/scanner.c. The scanner lexes every token that holds
     // a symbol name, because a name may contain any of the letter-like long
