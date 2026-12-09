@@ -125,3 +125,59 @@ a = 1
   (binary
     (symbol)
     (integer)))
+
+================
+Letter-like named character after a line continuation
+================
+
+{1, \
+\[Alpha]}
+
+---
+
+(source_file
+  (group
+    (infix
+      (integer)
+      (symbol))))
+
+================
+Letter-like named character after a space
+================
+
+a \[Alpha]
+
+---
+
+(source_file
+  (implicit_times
+    (symbol)
+    (symbol)))
+
+================
+Line continuation between a blank and its head
+================
+
+x_\
+Integer
+
+---
+
+(source_file
+  (pattern
+    name: (symbol)
+    constraint: (blank)))
+
+================
+Line continuation between :: and a message tag
+================
+
+f::\
+usage
+
+---
+
+(source_file
+  (message_name
+    (symbol)
+    (message_tag)))

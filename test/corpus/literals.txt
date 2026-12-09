@@ -237,80 +237,34 @@ Slot in pure function
       (slot))))
 
 ================
-Symbol - simple
+Slot - letter-like named character name
 ================
 
-foo
+#\[Alpha]
 
 ---
 
 (source_file
-  (symbol))
+  (slot))
 
 ================
-Symbol - with dollar sign
+Slot - name takes no context mark
 ================
 
-foo$bar12
+#a`b
 
 ---
 
 (source_file
-  (symbol))
+  (implicit_times
+    (slot)
+    (symbol)))
 
 ================
-Symbol - dollar prefix
+Slot - unterminated quoted name is an error
+:error
 ================
 
-$foo
+#"x
 
 ---
-
-(source_file
-  (symbol))
-
-================
-Symbol - context qualified
-================
-
-Global`x
-
----
-
-(source_file
-  (symbol))
-
-================
-Symbol - nested context
-================
-
-my`contex`f
-
----
-
-(source_file
-  (symbol))
-
-================
-Symbol - relative context (leading backtick)
-================
-
-`localSymbol
-
----
-
-(source_file
-  (symbol))
-
-================
-Symbol - context qualified call
-================
-
-my`contex`f[my`var`x]
-
----
-
-(source_file
-  (call
-    head: (symbol)
-    arguments: (symbol)))

@@ -172,8 +172,6 @@
   (PRECEDENCE_SYMBOL = 188), // prec: 94, assoc: Associativity`NonRight
   (PRECEDENCE_UNDER = 188), // prec: 94, assoc: Associativity`NonRight
   (PRECEDENCE_ASSERTFALSE = 190), // prec: 95, assoc: Associativity`NonRight
-  // Base pattern for a symbol name segment (no context backticks)
-  (SYMBOL_NAME = /[$a-zA-Z][$a-zA-Z0-9]*/),
   // Precision (`) or accuracy (``) mark of a number, with an optional integer or real value
   (NUMBER_MARK = /`{1,2}([0-9]+\.?[0-9]*)?/),
   // Scientific-notation exponent of a number
@@ -184,7 +182,30 @@
 
     extras: ($) => [$.comment, /\s/, /\\(\r)?\n/],
 
-    externals: ($) => [$.comment, $._statement_sep],
+    // Tokens lexed by src/scanner.c. The scanner lexes every token that holds
+    // a symbol name, because a name may contain any of the letter-like long
+    // names (\[Alpha], ...), which would take thousands of states in the
+    // internal lexer. It reads the names from src/letterlike_long_names.h,
+    // which scripts/letterlike-long-names.wls generates from CodeParser.
+    externals: ($) => [
+      $.comment,
+      $._statement_sep,
+      $.integer,
+      $.real,
+      // Name segments joined by context marks: x, a`b, `a`b, \[Alpha]1
+      $.symbol,
+      // Head of a blank (_h, __h, ___h), with no whitespace before it
+      $._blank_head,
+      // Tag after :: (usage and en in f::usage::en), with no whitespace
+      // before it: a name without context marks
+      $.message_tag,
+      // Slot: # or #n or #name or #"name", where n >= 0 and a name has no
+      // context marks
+      $.slot,
+      // Never valid in a parse state, so valid only during error recovery,
+      // when every token is
+      $._error_sentinel,
+    ],
 
     rules: {
       // Top-level expressions are separated by statement separators (significant
@@ -221,6 +242,7 @@
           $.part,
           $.span,
           $.pattern,
+          $.optional,
           $.message_name,
           $.type_specifier,
           $.implicit_times,
@@ -254,6 +276,7 @@
           $._leaf,
           $.group,
           $.pattern,
+          $.optional,
           $.freeform_evaluate,
           alias($._mul_binary, $.binary),
           alias($._mul_infix, $.infix),
@@ -273,10 +296,10 @@
         choice(
           prec.left(PRECEDENCE_SLASH, seq($._mul_operand, "/", $._expression)),
           prec.right(PRECEDENCE_CARET, seq($._mul_operand, "^", $._expression)),
-          prec.left(PRECEDENCE_SLASHAT, seq($._mul_operand, "/@", $._expression)),
+          prec.right(PRECEDENCE_SLASHAT, seq($._mul_operand, "/@", $._expression)),
           prec.right(PRECEDENCE_ATAT, seq($._mul_operand, "@@", $._expression)),
-          prec.left(PRECEDENCE_SLASHSLASHAT, seq($._mul_operand, "//@", $._expression)),
-          prec.left(PRECEDENCE_ATATAT, seq($._mul_operand, "@@@", $._expression)),
+          prec.right(PRECEDENCE_SLASHSLASHAT, seq($._mul_operand, "//@", $._expression)),
+          prec.right(PRECEDENCE_ATATAT, seq($._mul_operand, "@@@", $._expression)),
           prec.right(PRECEDENCE_AT, seq($._mul_operand, "@", $._expression)),
           prec.left(PRECEDENCE_INFIX_QUESTION, seq($._mul_operand, "?", $._expression)),
         ),
@@ -342,10 +365,10 @@
         prec.left(PRECEDENCE_COLONCOLON, seq(
           $._mul_operand,
           "::",
-          alias(token.immediate(SYMBOL_NAME), $.message_tag),
+          $.message_tag,
           optional(seq(
             token.immediate("::"),
-            alias(token.immediate(SYMBOL_NAME), $.message_tag),
+            $.message_tag,
           )),
         )),
 
@@ -359,8 +382,6 @@
         )),
 
       _leaf: ($) => choice($.symbol, $.integer, $.real, $.string, $.slot, $.slot_sequence, $.blank, $.blank_default, $.blank_sequence, $.blank_null_sequence, $.named_character, $.out),
-
-      symbol: ($) => token(seq(optional("`"), repeat(seq(SYMBOL_NAME, "`")), SYMBOL_NAME)),
 
       integer: ($) =>
         token(
@@ -381,14 +402,11 @@
       // ## or ##n — SlotSequence
       slot_sequence: ($) => token(seq("##", optional(/[0-9]+/))),
 
-      // # or #n or #name or #"name" — Slot (n >= 0; names are valid symbol names)
-      slot: ($) => token(seq("#", optional(choice(/[0-9]+/, SYMBOL_NAME, seq('"', /[^"]*/, '"'))))),
-
       // _ with optional head: _, _Integer
       blank: ($) =>
         prec.left(PRECEDENCE_UNDER, seq(
           "_",
-          optional(token.immediate(/[a-zA-Z][a-zA-Z0-9$]*/)),
+          optional($._blank_head),
         )),
 
       // _. — Optional with built-in default: Optional[Blank[]]
@@ -399,25 +417,95 @@
       blank_sequence: ($) =>
         prec.left(PRECEDENCE_UNDER, seq(
           "__",
-          optional(token.immediate(/[a-zA-Z][a-zA-Z0-9$]*/)),
+          optional($._blank_head),
         )),
 
       // ___ with optional head: ___, ___Integer
       blank_null_sequence: ($) =>
         prec.left(PRECEDENCE_UNDER, seq(
           "___",
-          optional(token.immediate(/[a-zA-Z][a-zA-Z0-9$]*/)),
+          optional($._blank_head),
         )),
+
+      // The blanks above, as the constraint of x_: no whitespace before them
+      _immediate_blank: ($) =>
+        prec.left(PRECEDENCE_UNDER, seq(
+          token.immediate("_"),
+          optional($._blank_head),
+        )),
+
+      _immediate_blank_default: ($) =>
+        prec(PRECEDENCE_UNDER, seq(token.immediate("_"), token.immediate("."))),
+
+      _immediate_blank_sequence: ($) =>
+        prec.left(PRECEDENCE_UNDER, seq(
+          token.immediate("__"),
+          optional($._blank_head),
+        )),
+
+      _immediate_blank_null_sequence: ($) =>
+        prec.left(PRECEDENCE_UNDER, seq(
+          token.immediate("___"),
+          optional($._blank_head),
+        )),
+
+      // Operand of <<, >> and >>>: a string, or a file name without quotes.
+      // An unquoted file name holds letters, digits, the characters
+      // ` / . \ ! - _ : $ * ~ ?, and bracket pairs enclosing no whitespace
+      // (tutorial/OperatorInputForms, "File Names"). A bare context name
+      // such as Foo`Bar` is a file name. Not enforced: brackets nested inside
+      // brackets, and the rule that an unquoted file name is followed only by
+      // whitespace, ) ] } ; or , (so <<a+b parses without an error).
+      _file_operand: ($) => choice($.string, $.file_name),
+
+      file_name: ($) => /([a-zA-Z0-9`\/.\\!\-_:$*~?]|\[[^\s\]]*\])+/,
 
       named_character: ($) => /\\\[[A-Z][a-zA-Z]*\]/,
 
       out: ($) => /%+[0-9]*/,
 
       // x_ is Pattern[x, Blank[]], x_Integer is Pattern[x, Blank[Integer]]
+      // x : p is Pattern[x, p]. The colon's left operand is only the symbol
+      // before it, whatever operator precedes the symbol: a | b : c is
+      // Alternatives[a, Pattern[b, c]].
+      //
+      // Inside the right operand of x : p, a symbol or blank followed by a colon
+      // does not start a new colon form; the colon gives the default of the
+      // whole pattern: a : b_ : c is Optional[Pattern[a, b_], c]. A colon can
+      // follow a complete expression only there, so only there do "shift the
+      // colon" and "reduce the operand" compete. The prec(-1) on the colon step
+      // of `pattern` and `optional` makes the reduce win in that state.
+      //
+      // In x_ the blank follows the symbol with no whitespace between them;
+      // a _ is Times[a, Blank[]]. The blank's leading underscores are
+      // therefore an immediate token here.
       pattern: ($) =>
-        prec(PRECEDENCE_UNDER, seq(
-          field("name", $.symbol),
-          field("constraint", choice($.blank, $.blank_default, $.blank_sequence, $.blank_null_sequence)),
+        choice(
+          prec(PRECEDENCE_UNDER, seq(
+            field("name", $.symbol),
+            field("constraint", choice(
+              alias($._immediate_blank, $.blank),
+              alias($._immediate_blank_default, $.blank_default),
+              alias($._immediate_blank_sequence, $.blank_sequence),
+              alias($._immediate_blank_null_sequence, $.blank_null_sequence),
+            )),
+          )),
+          prec.right(PRECEDENCE_FAKE_PATTERNCOLON, seq(
+            prec(-1, seq(field("name", $.symbol), ":")),
+            field("constraint", $._expression),
+          )),
+        ),
+
+      // _ : d is Optional[_, d], x_ : d is Optional[x_, d], and x : p : d is
+      // Optional[x : p, d]. The left operand is only the blank or pattern
+      // before the colon: x_ | y_ : c is Alternatives[x_, Optional[y_, c]].
+      optional: ($) =>
+        prec.right(PRECEDENCE_FAKE_OPTIONALCOLON, seq(
+          prec(-1, seq(
+            field("pattern", choice($.pattern, $.blank, $.blank_sequence, $.blank_null_sequence)),
+            ":",
+          )),
+          field("default", $._expression),
         )),
 
       // f::name is MessageName[f, "name"], f::name::lang is MessageName[f, "name", "lang"]
@@ -426,10 +514,10 @@
         prec.left(PRECEDENCE_COLONCOLON, seq(
           $._expression,
           "::",
-          alias(token.immediate(SYMBOL_NAME), $.message_tag),
+          $.message_tag,
           optional(seq(
             token.immediate("::"),
-            alias(token.immediate(SYMBOL_NAME), $.message_tag),
+            $.message_tag,
           )),
         )),
 
@@ -477,7 +565,7 @@
           prec(PRECEDENCE_LONGNAME_CUBEROOT, seq("\\[CubeRoot]", $._expression)),
           prec(PRECEDENCE_LONGNAME_DEL, seq("\\[Del]", $._expression)),
           prec(PRECEDENCE_LONGNAME_SQUARE, seq("\\[Square]", $._expression)),
-          prec(PRECEDENCE_LESSLESS, seq("<<", $._expression)),
+          prec(PRECEDENCE_LESSLESS, seq("<<", $._file_operand)),
         ),
 
       // NOTE: entries here with precedence > implicit Times (108) are mirrored in
@@ -503,20 +591,20 @@
       // `_mul_binary`; keep the two in sync.
       binary: ($) =>
         choice(
-          prec.left(PRECEDENCE_EQUAL, seq($._expression, "=", $._expression)),
-          prec.left(
+          prec.right(PRECEDENCE_EQUAL, seq($._expression, "=", $._expression)),
+          prec.right(
             PRECEDENCE_COLONEQUAL,
             seq($._expression, ":=", $._expression),
           ),
-          prec.left(
+          prec.right(
             PRECEDENCE_CARETEQUAL,
             seq($._expression, "^=", $._expression),
           ),
-          prec.left(
+          prec.right(
             PRECEDENCE_CARETCOLONEQUAL,
             seq($._expression, "^:=", $._expression),
           ),
-          prec.left(
+          prec.right(
             PRECEDENCE_BARMINUSGREATER,
             seq($._expression, "|->", $._expression),
           ),
@@ -574,16 +662,16 @@
           ),
           prec.left(PRECEDENCE_SLASH, seq($._expression, "/", $._expression)),
           prec.right(PRECEDENCE_CARET, seq($._expression, "^", $._expression)),
-          prec.left(
+          prec.right(
             PRECEDENCE_SLASHAT,
             seq($._expression, "/@", $._expression),
           ),
           prec.right(PRECEDENCE_ATAT, seq($._expression, "@@", $._expression)),
-          prec.left(
+          prec.right(
             PRECEDENCE_SLASHSLASHAT,
             seq($._expression, "//@", $._expression),
           ),
-          prec.left(
+          prec.right(
             PRECEDENCE_ATATAT,
             seq($._expression, "@@@", $._expression),
           ),
@@ -591,10 +679,6 @@
           prec.left(
             PRECEDENCE_INFIX_QUESTION,
             seq($._expression, "?", $._expression),
-          ),
-          prec.left(
-            PRECEDENCE_FAKE_PATTERNCOLON,
-            seq($._expression, ":", $._expression),
           ),
           prec.right(PRECEDENCE_LONGNAME_FUNCTION, seq($._expression, "\\[Function]", $._expression)),
           prec.right(PRECEDENCE_LONGNAME_RULE, seq($._expression, "\\[Rule]", $._expression)),
@@ -604,8 +688,8 @@
           prec.right(PRECEDENCE_LONGNAME_ROUNDIMPLIES, seq($._expression, "\\[RoundImplies]", $._expression)),
           prec.right(PRECEDENCE_LONGNAME_DIRECTEDEDGE, seq($._expression, "\\[DirectedEdge]", $._expression)),
           prec.right(PRECEDENCE_LONGNAME_UNDIRECTEDEDGE, seq($._expression, "\\[UndirectedEdge]", $._expression)),
-          prec.left(PRECEDENCE_GREATERGREATER, seq($._expression, ">>", $._expression)),
-          prec.left(PRECEDENCE_GREATERGREATERGREATER, seq($._expression, ">>>", $._expression)),
+          prec.left(PRECEDENCE_GREATERGREATER, seq($._expression, ">>", $._file_operand)),
+          prec.left(PRECEDENCE_GREATERGREATERGREATER, seq($._expression, ">>>", $._file_operand)),
         ),
 
       // NOTE: entries here with precedence > implicit Times (108) are mirrored in

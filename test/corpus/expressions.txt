@@ -1144,3 +1144,47 @@ a
 [b]
 
 ---
+
+================
+MessageName - letter-like named character tag
+================
+
+f::\[Alpha]::\[Beta]
+
+---
+
+(source_file
+  (message_name
+    (symbol)
+    (message_tag)
+    (message_tag)))
+
+================
+MessageName - tag takes no context mark
+================
+
+f::a`b
+
+---
+
+(source_file
+  (implicit_times
+    (message_name
+      (symbol)
+      (message_tag))
+    (symbol)))
+
+================
+MessageName - whitespace before the tag
+================
+
+f:: usage
+
+---
+
+(source_file
+  (implicit_times
+    (message_name
+      (symbol)
+      (MISSING message_tag))
+    (symbol)))
