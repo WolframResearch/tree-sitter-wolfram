@@ -95,6 +95,35 @@ x___
     constraint: (blank_null_sequence)))
 
 ================
+Symbol, space, Blank - implicit product
+================
+
+a _
+a _b
+a __
+a ___
+a _.
+
+---
+
+(source_file
+  (implicit_times
+    (symbol)
+    (blank))
+  (implicit_times
+    (symbol)
+    (blank))
+  (implicit_times
+    (symbol)
+    (blank_sequence))
+  (implicit_times
+    (symbol)
+    (blank_null_sequence))
+  (implicit_times
+    (symbol)
+    (blank_default)))
+
+================
 Pattern - long form
 ================
 

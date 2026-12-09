@@ -425,6 +425,28 @@
           optional(token.immediate(SYMBOL)),
         )),
 
+      // The blanks above, as the constraint of x_: no whitespace before them
+      _immediate_blank: ($) =>
+        prec.left(PRECEDENCE_UNDER, seq(
+          token.immediate("_"),
+          optional(token.immediate(SYMBOL)),
+        )),
+
+      _immediate_blank_default: ($) =>
+        prec(PRECEDENCE_UNDER, seq(token.immediate("_"), token.immediate("."))),
+
+      _immediate_blank_sequence: ($) =>
+        prec.left(PRECEDENCE_UNDER, seq(
+          token.immediate("__"),
+          optional(token.immediate(SYMBOL)),
+        )),
+
+      _immediate_blank_null_sequence: ($) =>
+        prec.left(PRECEDENCE_UNDER, seq(
+          token.immediate("___"),
+          optional(token.immediate(SYMBOL)),
+        )),
+
       // Operand of <<, >> and >>>: a string, or a file name without quotes.
       // An unquoted file name holds letters, digits, the characters
       // ` / . \ ! - _ : $ * ~ ?, and bracket pairs enclosing no whitespace
@@ -451,11 +473,20 @@
       // follow a complete expression only there, so only there do "shift the
       // colon" and "reduce the operand" compete. The prec(-1) on the colon step
       // of `pattern` and `optional` makes the reduce win in that state.
+      //
+      // In x_ the blank follows the symbol with no whitespace between them;
+      // a _ is Times[a, Blank[]]. The blank's leading underscores are
+      // therefore an immediate token here.
       pattern: ($) =>
         choice(
           prec(PRECEDENCE_UNDER, seq(
             field("name", $.symbol),
-            field("constraint", choice($.blank, $.blank_default, $.blank_sequence, $.blank_null_sequence)),
+            field("constraint", choice(
+              alias($._immediate_blank, $.blank),
+              alias($._immediate_blank_default, $.blank_default),
+              alias($._immediate_blank_sequence, $.blank_sequence),
+              alias($._immediate_blank_null_sequence, $.blank_null_sequence),
+            )),
           )),
           prec.right(PRECEDENCE_FAKE_PATTERNCOLON, seq(
             prec(-1, seq(field("name", $.symbol), ":")),
