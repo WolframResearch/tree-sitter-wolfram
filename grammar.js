@@ -172,22 +172,6 @@
   (PRECEDENCE_SYMBOL = 188), // prec: 94, assoc: Associativity`NonRight
   (PRECEDENCE_UNDER = 188), // prec: 94, assoc: Associativity`NonRight
   (PRECEDENCE_ASSERTFALSE = 190), // prec: 95, assoc: Associativity`NonRight
-  // Long names (\[Name]) valid anywhere in a symbol name: those whose category
-  // in CodeParser's LongNames.wl is LetterlikeCharacter.
-  // scripts/letterlike-long-names.wls writes data/letterlike-long-names.json
-  // from that file. Operator long names such as \[Rule] are in another
-  // category and must not be listed.
-  (LETTERLIKE_LONG_NAME = choice(
-    ...require("./data/letterlike-long-names.json").map((name) => `\\[${name}]`),
-  )),
-  // Base pattern for a symbol name segment (no context backticks)
-  (SYMBOL_NAME = seq(
-    choice(/[$a-zA-Z]/, LETTERLIKE_LONG_NAME),
-    repeat(choice(/[$a-zA-Z0-9]/, LETTERLIKE_LONG_NAME)),
-  )),
-  // A symbol: name segments joined by context marks, with an optional leading
-  // context mark for a relative context
-  (SYMBOL = seq(optional("`"), repeat(seq(SYMBOL_NAME, "`")), SYMBOL_NAME)),
   // Precision (`) or accuracy (``) mark of a number, with an optional integer or real value
   (NUMBER_MARK = /`{1,2}([0-9]+\.?[0-9]*)?/),
   // Scientific-notation exponent of a number
@@ -198,7 +182,30 @@
 
     extras: ($) => [$.comment, /\s/],
 
-    externals: ($) => [$.comment, $._statement_sep, $.integer, $.real],
+    // Tokens lexed by src/scanner.c. The scanner lexes every token that holds
+    // a symbol name, because a name may contain any of the letter-like long
+    // names (\[Alpha], ...), which would take thousands of states in the
+    // internal lexer. It reads the names from src/letterlike_long_names.h,
+    // which scripts/letterlike-long-names.wls generates from CodeParser.
+    externals: ($) => [
+      $.comment,
+      $._statement_sep,
+      $.integer,
+      $.real,
+      // Name segments joined by context marks: x, a`b, `a`b, \[Alpha]1
+      $.symbol,
+      // Head of a blank (_h, __h, ___h), with no whitespace before it
+      $._blank_head,
+      // Tag after :: (usage and en in f::usage::en), with no whitespace
+      // before it: a name without context marks
+      $.message_tag,
+      // Slot: # or #n or #name or #"name", where n >= 0 and a name has no
+      // context marks
+      $.slot,
+      // Never valid in a parse state, so valid only during error recovery,
+      // when every token is
+      $._error_sentinel,
+    ],
 
     rules: {
       // Top-level expressions are separated by statement separators (significant
@@ -376,14 +383,6 @@
 
       _leaf: ($) => choice($.symbol, $.integer, $.real, $.string, $.slot, $.slot_sequence, $.blank, $.blank_default, $.blank_sequence, $.blank_null_sequence, $.named_character, $.out),
 
-      symbol: ($) => token(SYMBOL),
-
-      // Head of a blank (_h, __h, ___h): a symbol with no whitespace before it.
-      // Every blank rule refers to this one rule rather than repeating
-      // token.immediate(SYMBOL): each inline copy writes the full SYMBOL
-      // expression, with all letter-like long names, into src/grammar.json.
-      _blank_head: ($) => token.immediate(SYMBOL),
-
       integer: ($) =>
         token(
           seq(/[0-9]+\^\^[0-9a-zA-Z]+|[0-9]+/, optional(NUMBER_MARK), optional(NUMBER_EXPONENT)),
@@ -402,9 +401,6 @@
 
       // ## or ##n — SlotSequence
       slot_sequence: ($) => token(seq("##", optional(/[0-9]+/))),
-
-      // # or #n or #name or #"name" — Slot (n >= 0; names are valid symbol names)
-      slot: ($) => token(seq("#", optional(choice(/[0-9]+/, SYMBOL_NAME, seq('"', /[^"]*/, '"'))))),
 
       // _ with optional head: _, _Integer
       blank: ($) =>
@@ -524,12 +520,6 @@
             $.message_tag,
           )),
         )),
-
-      // A tag after :: in a message name (usage and en in f::usage::en), with
-      // no whitespace before it. Shared
-      // by message_name and _mul_message_name so that SYMBOL_NAME, with all
-      // letter-like long names, is written into src/grammar.json once.
-      message_tag: ($) => token.immediate(SYMBOL_NAME),
 
       // 2 x or 2x is Times[2, x] (implicit multiplication)
       // Dynamic precedence -1 ensures explicit operators (infix +, -, etc.) win
