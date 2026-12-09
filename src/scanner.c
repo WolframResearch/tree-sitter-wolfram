@@ -212,12 +212,15 @@ static inline bool can_start_symbol(int32_t c) {
 }
 
 // Reads a message tag, blank head or symbol at the lookahead, whichever is
-// valid. A blank head or message tag follows its _ or :: with no whitespace,
-// and then takes the place of a symbol: _x is Blank[x], not Times[Blank[], x].
-// If backslash_read, the lexer has read the backslash of a long name that
-// starts the token.
-static bool scan_name_token(TSLexer *lexer, const bool *valid_symbols, bool may_lex_immediate,
+// valid. If backslash_read, the lexer has read the backslash of a long name
+// that starts the token.
+static bool scan_name_token(TSLexer *lexer, const bool *valid_symbols, bool skipped_whitespace,
                             bool backslash_read) {
+  // A blank head or message tag follows its _ or :: with no whitespace, and
+  // then takes the place of a symbol: _x is Blank[x], not Times[Blank[], x].
+  // During error recovery every token is valid, so only symbols are read.
+  bool may_lex_immediate = !skipped_whitespace && !valid_symbols[ERROR_SENTINEL];
+
   if (may_lex_immediate && valid_symbols[MESSAGE_TAG] &&
       (backslash_read || can_start_name(lexer->lookahead))) {
     lexer->result_symbol = MESSAGE_TAG;
@@ -270,11 +273,9 @@ bool tree_sitter_wolfram_external_scanner_scan(void *payload, TSLexer *lexer, co
     break;
   }
 
-  // Of the external tokens, only a name can start with a backslash. During
-  // error recovery every token is valid, so only symbols are read.
+  // Of the external tokens, only a name can start with a backslash
   if (backslash_read) {
-    return scan_name_token(lexer, valid_symbols, !skipped_whitespace && !valid_symbols[ERROR_SENTINEL],
-                           true);
+    return scan_name_token(lexer, valid_symbols, skipped_whitespace, true);
   }
 
   if (valid_symbols[STATEMENT_SEP] && lexer->lookahead == '\n') {
@@ -339,8 +340,7 @@ bool tree_sitter_wolfram_external_scanner_scan(void *payload, TSLexer *lexer, co
   }
 
   if (can_start_symbol(lexer->lookahead)) {
-    return scan_name_token(lexer, valid_symbols, !skipped_whitespace && !valid_symbols[ERROR_SENTINEL],
-                           false);
+    return scan_name_token(lexer, valid_symbols, skipped_whitespace, false);
   }
 
   if (valid_symbols[SLOT] && lexer->lookahead == '#') {
