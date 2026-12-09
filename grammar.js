@@ -358,10 +358,10 @@
         prec.left(PRECEDENCE_COLONCOLON, seq(
           $._mul_operand,
           "::",
-          alias(token.immediate(SYMBOL_NAME), $.message_tag),
+          $.message_tag,
           optional(seq(
             token.immediate("::"),
-            alias(token.immediate(SYMBOL_NAME), $.message_tag),
+            $.message_tag,
           )),
         )),
 
@@ -377,6 +377,12 @@
       _leaf: ($) => choice($.symbol, $.integer, $.real, $.string, $.slot, $.slot_sequence, $.blank, $.blank_default, $.blank_sequence, $.blank_null_sequence, $.named_character, $.out),
 
       symbol: ($) => token(SYMBOL),
+
+      // Head of a blank (_h, __h, ___h): a symbol with no whitespace before it.
+      // Every blank rule refers to this one rule rather than repeating
+      // token.immediate(SYMBOL): each inline copy writes the full SYMBOL
+      // expression, with all letter-like long names, into src/grammar.json.
+      _blank_head: ($) => token.immediate(SYMBOL),
 
       integer: ($) =>
         token(
@@ -404,7 +410,7 @@
       blank: ($) =>
         prec.left(PRECEDENCE_UNDER, seq(
           "_",
-          optional(token.immediate(SYMBOL)),
+          optional($._blank_head),
         )),
 
       // _. — Optional with built-in default: Optional[Blank[]]
@@ -415,21 +421,21 @@
       blank_sequence: ($) =>
         prec.left(PRECEDENCE_UNDER, seq(
           "__",
-          optional(token.immediate(SYMBOL)),
+          optional($._blank_head),
         )),
 
       // ___ with optional head: ___, ___Integer
       blank_null_sequence: ($) =>
         prec.left(PRECEDENCE_UNDER, seq(
           "___",
-          optional(token.immediate(SYMBOL)),
+          optional($._blank_head),
         )),
 
       // The blanks above, as the constraint of x_: no whitespace before them
       _immediate_blank: ($) =>
         prec.left(PRECEDENCE_UNDER, seq(
           token.immediate("_"),
-          optional(token.immediate(SYMBOL)),
+          optional($._blank_head),
         )),
 
       _immediate_blank_default: ($) =>
@@ -438,13 +444,13 @@
       _immediate_blank_sequence: ($) =>
         prec.left(PRECEDENCE_UNDER, seq(
           token.immediate("__"),
-          optional(token.immediate(SYMBOL)),
+          optional($._blank_head),
         )),
 
       _immediate_blank_null_sequence: ($) =>
         prec.left(PRECEDENCE_UNDER, seq(
           token.immediate("___"),
-          optional(token.immediate(SYMBOL)),
+          optional($._blank_head),
         )),
 
       // Operand of <<, >> and >>>: a string, or a file name without quotes.
@@ -512,12 +518,18 @@
         prec.left(PRECEDENCE_COLONCOLON, seq(
           $._expression,
           "::",
-          alias(token.immediate(SYMBOL_NAME), $.message_tag),
+          $.message_tag,
           optional(seq(
             token.immediate("::"),
-            alias(token.immediate(SYMBOL_NAME), $.message_tag),
+            $.message_tag,
           )),
         )),
+
+      // A tag after :: in a message name (usage and en in f::usage::en), with
+      // no whitespace before it. Shared
+      // by message_name and _mul_message_name so that SYMBOL_NAME, with all
+      // letter-like long names, is written into src/grammar.json once.
+      message_tag: ($) => token.immediate(SYMBOL_NAME),
 
       // 2 x or 2x is Times[2, x] (implicit multiplication)
       // Dynamic precedence -1 ensures explicit operators (infix +, -, etc.) win
