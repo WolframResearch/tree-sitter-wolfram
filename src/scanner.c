@@ -103,18 +103,53 @@ static bool is_letterlike_long_name(const char *name) {
   return false;
 }
 
-// Reads a long name \[Name] at the lookahead and returns whether Name is
-// letter-like. If backslash_read, the lexer has read the backslash already. On
-// false the lexer may have advanced past the start; the caller's last
-// mark_end still gives the end of the token.
-static bool scan_letterlike_long_name(TSLexer *lexer, bool backslash_read) {
+// Reads the rest of a line continuation after its backslash: a newline (LF,
+// CRLF or CR), then any spaces and tabs. The Wolfram Language removes all of
+// these before it reads tokens. If skip, the characters are excluded from the
+// token, which then starts after them.
+static bool scan_continuation_end(TSLexer *lexer, bool skip) {
+  if (lexer->lookahead == '\r') {
+    lexer->advance(lexer, skip);
+    if (lexer->lookahead == '\n') lexer->advance(lexer, skip);
+  } else if (lexer->lookahead == '\n') {
+    lexer->advance(lexer, skip);
+  } else {
+    return false;
+  }
+  while (lexer->lookahead == ' ' || lexer->lookahead == '\t') {
+    lexer->advance(lexer, skip);
+  }
+  return true;
+}
+
+// Reads any line continuations at the lookahead, inside a token, and returns
+// the character after them. Every function below takes that character as c.
+// A c of '\\' means that the lexer has read a backslash that does not start a
+// line continuation; any other c is the lookahead.
+static int32_t peek(TSLexer *lexer) {
+  while (lexer->lookahead == '\\') {
+    lexer->advance(lexer, false);
+    if (!scan_continuation_end(lexer, false)) return '\\';
+  }
+  return lexer->lookahead;
+}
+
+// Reads the lookahead as a character of the token and marks the token's end
+// after it, so that a line continuation belongs to the token only if another
+// character of the token follows it. Returns the next character, as peek does.
+static int32_t advance_in_token(TSLexer *lexer) {
+  lexer->advance(lexer, false);
+  lexer->mark_end(lexer);
+  return peek(lexer);
+}
+
+// Reads a long name \[Name] whose backslash the lexer has read, and returns
+// whether Name is letter-like. On false the lexer may have advanced past the
+// start; the caller's last mark_end still gives the end of the token.
+static bool scan_letterlike_long_name(TSLexer *lexer) {
   char name[LETTERLIKE_LONG_NAME_MAX_LENGTH + 1];
   unsigned length = 0;
 
-  if (!backslash_read) {
-    if (lexer->lookahead != '\\') return false;
-    lexer->advance(lexer, false);
-  }
   if (lexer->lookahead != '[') return false;
   lexer->advance(lexer, false);
   while (is_ascii_letter(lexer->lookahead) || is_digit(lexer->lookahead)) {
@@ -129,66 +164,64 @@ static bool scan_letterlike_long_name(TSLexer *lexer, bool backslash_read) {
 }
 
 enum NameEnd {
-  NAME_ABSENT,   // No name at the lookahead
+  NAME_ABSENT,   // No name at c
   NAME_ENDED,    // The lookahead is the character after the name
   NAME_OVERRAN,  // The lexer read past the name's end, which is marked
 };
 
-// Reads a symbol name without context marks: a letter, $ or letter-like long
-// name, then any number of those or digits. Marks the end after each
-// character, so that a long name that is not letter-like ends the name before
-// its backslash, as \[Rule] does in a\[Rule]b. If backslash_read, the lexer
-// has read the backslash of a long name that starts the name.
-static enum NameEnd scan_name(TSLexer *lexer, bool backslash_read) {
+// Reads a symbol name without context marks, starting at c: a letter, $ or
+// letter-like long name, then any number of those or digits. Marks the end
+// after each character, so that a long name that is not letter-like ends the
+// name before its backslash, as \[Rule] does in a\[Rule]b.
+static enum NameEnd scan_name(TSLexer *lexer, int32_t c) {
   bool empty = true;
 
   for (;;) {
-    int32_t c = lexer->lookahead;
-    if (backslash_read || c == '\\') {
-      if (!scan_letterlike_long_name(lexer, backslash_read)) return empty ? NAME_ABSENT : NAME_OVERRAN;
-      backslash_read = false;
+    if (c == '\\') {
+      if (!scan_letterlike_long_name(lexer)) return empty ? NAME_ABSENT : NAME_OVERRAN;
+      lexer->mark_end(lexer);
+      c = peek(lexer);
     } else if (can_start_name_char(c) || (!empty && is_digit(c))) {
-      lexer->advance(lexer, false);
+      c = advance_in_token(lexer);
     } else {
       return empty ? NAME_ABSENT : NAME_ENDED;
     }
-    lexer->mark_end(lexer);
     empty = false;
   }
 }
 
-// Reads a symbol: names joined by context marks, with an optional leading
-// context mark for a relative context. A context mark belongs to the symbol
-// only if a name follows it, so a`b` ends before its last mark. Returns
-// whether a name was read. If backslash_read, the lexer has read the backslash
-// of a long name that starts the symbol.
-static bool scan_symbol(TSLexer *lexer, bool backslash_read) {
+// Reads a symbol starting at c: names joined by context marks, with an
+// optional leading context mark for a relative context. A context mark
+// belongs to the symbol only if a name follows it, so a`b` ends before its
+// last mark. Returns whether a name was read.
+static bool scan_symbol(TSLexer *lexer, int32_t c) {
   bool found = false;
 
-  if (!backslash_read && lexer->lookahead == '`') lexer->advance(lexer, false);
   for (;;) {
-    enum NameEnd end = scan_name(lexer, backslash_read);
-    backslash_read = false;
+    if (c == '`' && !found) {
+      lexer->advance(lexer, false);
+      c = peek(lexer);
+    }
+    enum NameEnd end = scan_name(lexer, c);
     if (end == NAME_ABSENT) return found;
     found = true;
     if (end == NAME_OVERRAN || lexer->lookahead != '`') return true;
     lexer->advance(lexer, false);
+    c = peek(lexer);
   }
 }
 
 // Reads a slot at a #: # or #n or #name or #"name". Returns false for ##,
 // which starts a slot sequence, lexed by the internal lexer.
 static bool scan_slot(TSLexer *lexer) {
-  lexer->advance(lexer, false);
-  if (lexer->lookahead == '#') return false;
-  lexer->mark_end(lexer);
+  int32_t c = advance_in_token(lexer);
+  if (c == '#') return false;
 
-  if (is_digit(lexer->lookahead)) {
-    while (is_digit(lexer->lookahead)) {
-      lexer->advance(lexer, false);
+  if (is_digit(c)) {
+    while (is_digit(c)) {
+      c = advance_in_token(lexer);
     }
-    lexer->mark_end(lexer);
-  } else if (lexer->lookahead == '"') {
+  } else if (c == '"') {
     // Without a closing quote the slot is the # alone
     do {
       lexer->advance(lexer, false);
@@ -198,7 +231,7 @@ static bool scan_slot(TSLexer *lexer) {
       lexer->mark_end(lexer);
     }
   } else {
-    scan_name(lexer, false);
+    scan_name(lexer, c);
   }
   return true;
 }
@@ -211,74 +244,60 @@ static inline bool can_start_symbol(int32_t c) {
   return can_start_name(c) || c == '`';
 }
 
-// Reads a message tag, blank head or symbol at the lookahead, whichever is
-// valid. If backslash_read, the lexer has read the backslash of a long name
-// that starts the token.
+// Reads a message tag, blank head or symbol starting at c, whichever is valid
 static bool scan_name_token(TSLexer *lexer, const bool *valid_symbols, bool skipped_whitespace,
-                            bool backslash_read) {
+                            int32_t c) {
   // A blank head or message tag follows its _ or :: with no whitespace, and
   // then takes the place of a symbol: _x is Blank[x], not Times[Blank[], x].
   // During error recovery every token is valid, so only symbols are read.
   bool may_lex_immediate = !skipped_whitespace && !valid_symbols[ERROR_SENTINEL];
 
-  if (may_lex_immediate && valid_symbols[MESSAGE_TAG] &&
-      (backslash_read || can_start_name(lexer->lookahead))) {
+  if (may_lex_immediate && valid_symbols[MESSAGE_TAG] && can_start_name(c)) {
     lexer->result_symbol = MESSAGE_TAG;
-    return scan_name(lexer, backslash_read) != NAME_ABSENT;
+    return scan_name(lexer, c) != NAME_ABSENT;
   }
   if (may_lex_immediate && valid_symbols[BLANK_HEAD]) {
     lexer->result_symbol = BLANK_HEAD;
-    return scan_symbol(lexer, backslash_read);
+    return scan_symbol(lexer, c);
   }
   if (valid_symbols[SYMBOL]) {
     lexer->result_symbol = SYMBOL;
-    return scan_symbol(lexer, backslash_read);
+    return scan_symbol(lexer, c);
   }
   return false;
 }
 
+// Skips whitespace and line continuations before a token, and returns the
+// character after them, as peek does. Skips newlines only if newlines is set.
+// A line continuation does not count as skipped whitespace, because the
+// Wolfram Language removes it: x_\<newline>Integer is x_Integer. Its backslash
+// is read as part of the token, in case it starts a long name such as
+// \[Alpha]; skipping the rest moves the token start past the continuation.
+static int32_t skip_whitespace(TSLexer *lexer, bool newlines, bool *skipped_whitespace) {
+  for (;;) {
+    if (newlines ? iswspace(lexer->lookahead) : is_horizontal_space(lexer->lookahead)) {
+      lexer->advance(lexer, true);
+      *skipped_whitespace = true;
+    } else if (lexer->lookahead != '\\') {
+      return lexer->lookahead;
+    } else {
+      lexer->advance(lexer, false);
+      if (!scan_continuation_end(lexer, true)) return '\\';
+    }
+  }
+}
+
 bool tree_sitter_wolfram_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
   bool skipped_whitespace = false;
-  bool backslash_read = false;
 
   // Skip horizontal whitespace, but stop at a newline. A newline at a position
   // where a statement separator is valid (i.e. between complete top-level
   // expressions) is significant: it splits statements rather than acting as the
   // whitespace glue that would otherwise form an implicit_times. Inside brackets
   // STATEMENT_SEP is never valid, so newlines there remain insignificant.
-  //
-  // A backslash before a newline (or CRLF) is a line continuation, and is
-  // skipped here too. The Wolfram Language removes it, so x_\<newline>Integer
-  // is x_Integer: it does not count as skipped whitespace. The backslash is read
-  // as part of the token, in case it starts a long name such as \[Alpha]. If a
-  // newline follows, skipping it moves the token start past the continuation.
-  for (;;) {
-    if (is_horizontal_space(lexer->lookahead)) {
-      lexer->advance(lexer, true);
-      skipped_whitespace = true;
-      continue;
-    }
-    if (lexer->lookahead == '\\') {
-      lexer->advance(lexer, false);
-      if (lexer->lookahead == '\r') {
-        lexer->advance(lexer, false);
-      }
-      if (lexer->lookahead == '\n') {
-        lexer->advance(lexer, true);
-        continue;
-      }
-      backslash_read = true;
-      break;
-    }
-    break;
-  }
+  int32_t c = skip_whitespace(lexer, false, &skipped_whitespace);
 
-  // Of the external tokens, only a name can start with a backslash
-  if (backslash_read) {
-    return scan_name_token(lexer, valid_symbols, skipped_whitespace, true);
-  }
-
-  if (valid_symbols[STATEMENT_SEP] && lexer->lookahead == '\n') {
+  if (valid_symbols[STATEMENT_SEP] && c == '\n') {
     while (iswspace(lexer->lookahead)) {
       lexer->advance(lexer, false);
     }
@@ -288,11 +307,9 @@ bool tree_sitter_wolfram_external_scanner_scan(void *payload, TSLexer *lexer, co
   }
 
   // Newline is not significant here (mid-expression, or inside brackets): treat
-  // all remaining whitespace as ordinary extras before checking for a number or
-  // a comment.
-  while (iswspace(lexer->lookahead)) {
-    lexer->advance(lexer, true);
-    skipped_whitespace = true;
+  // all remaining whitespace as ordinary extras before checking for a token.
+  if (c != '\\') {
+    c = skip_whitespace(lexer, true, &skipped_whitespace);
   }
 
   // A number whose digits end immediately before `..` takes no trailing dot:
@@ -300,55 +317,55 @@ bool tree_sitter_wolfram_external_scanner_scan(void *payload, TSLexer *lexer, co
   // lexer cannot see past the dot, so without this it reads `2..` as the real
   // `2.` followed by a Dot. A trailing dot can follow the leading digits
   // (`2..`) or the digits of a precision or accuracy mark (`2`3..`, `2.5``3..`).
-  // Each candidate end is pinned with mark_end before reading on to the dots.
-  // Every other number returns false and goes to the internal lexer. The token
-  // type matches what the internal lexer would give the same characters.
-  if ((valid_symbols[INTEGER] || valid_symbols[REAL]) && is_digit(lexer->lookahead)) {
+  // The token end is marked after each character of the number, and not after
+  // the dots. Every other number returns false and goes to the internal lexer.
+  // The token type matches what the internal lexer would give the same
+  // characters.
+  if ((valid_symbols[INTEGER] || valid_symbols[REAL]) && is_digit(c)) {
     enum TokenType symbol = INTEGER;
 
-    while (is_digit(lexer->lookahead)) {
-      lexer->advance(lexer, false);
+    while (is_digit(c)) {
+      c = advance_in_token(lexer);
     }
 
-    if (lexer->lookahead == '.') {
-      lexer->mark_end(lexer);
+    if (c == '.') {
       lexer->advance(lexer, false);
-      if (lexer->lookahead == '.') {
+      c = peek(lexer);
+      if (c == '.') {
         lexer->result_symbol = INTEGER;
         return valid_symbols[INTEGER];
       }
       symbol = REAL;
-      while (is_digit(lexer->lookahead)) {
-        lexer->advance(lexer, false);
+      while (is_digit(c)) {
+        c = advance_in_token(lexer);
       }
     }
 
-    if (lexer->lookahead != '`') return false;
-    lexer->advance(lexer, false);
-    if (lexer->lookahead == '`') lexer->advance(lexer, false);
-    while (is_digit(lexer->lookahead)) {
-      lexer->advance(lexer, false);
+    if (c != '`') return false;
+    c = advance_in_token(lexer);
+    if (c == '`') c = advance_in_token(lexer);
+    while (is_digit(c)) {
+      c = advance_in_token(lexer);
     }
 
-    if (lexer->lookahead != '.') return false;
-    lexer->mark_end(lexer);
+    if (c != '.') return false;
     lexer->advance(lexer, false);
-    if (lexer->lookahead != '.') return false;
+    if (peek(lexer) != '.') return false;
 
     lexer->result_symbol = symbol;
     return valid_symbols[symbol];
   }
 
-  if (can_start_symbol(lexer->lookahead)) {
-    return scan_name_token(lexer, valid_symbols, skipped_whitespace, false);
+  if (can_start_symbol(c)) {
+    return scan_name_token(lexer, valid_symbols, skipped_whitespace, c);
   }
 
-  if (valid_symbols[SLOT] && lexer->lookahead == '#') {
+  if (valid_symbols[SLOT] && c == '#') {
     lexer->result_symbol = SLOT;
     return scan_slot(lexer);
   }
 
-  if (lexer->lookahead == '(') {
+  if (c == '(') {
     lexer->advance(lexer, false);
     if (lexer->lookahead == '*') {
       lexer->advance(lexer, false);

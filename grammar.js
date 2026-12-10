@@ -172,10 +172,40 @@
   (PRECEDENCE_SYMBOL = 188), // prec: 94, assoc: Associativity`NonRight
   (PRECEDENCE_UNDER = 188), // prec: 94, assoc: Associativity`NonRight
   (PRECEDENCE_ASSERTFALSE = 190), // prec: 95, assoc: Associativity`NonRight
-  // Precision (`) or accuracy (``) mark of a number, with an optional integer or real value
-  (NUMBER_MARK = /`{1,2}([0-9]+\.?[0-9]*)?/),
-  // Scientific-notation exponent of a number
-  (NUMBER_EXPONENT = /\*\^[-+]?[0-9]+/),
+  // Zero or more line continuations: a backslash, a newline, then any spaces
+  // and tabs. The Wolfram Language removes them before it reads tokens, so
+  // one may occur between any two characters of a token.
+  (CONTINUATIONS = /(\\(\r\n?|\n)[ \t]*)*/),
+  // The parts of a token in sequence, with line continuations between them.
+  // An optional part made by `then` holds its own continuations, so it is
+  // appended with `seq` instead: a continuation that no part follows is not
+  // part of the token.
+  (joined = (first, ...rest) => (rest.length === 0 ? first : seq(first, ...rest.flatMap((part) => [CONTINUATIONS, part])))),
+  // An optional part of a token that follows another part
+  (then = (...parts) => optional(seq(CONTINUATIONS, joined(...parts)))),
+  // One or more characters of a token
+  (some = (character) => seq(character, repeat(seq(CONTINUATIONS, character)))),
+  (DIGITS = some(/[0-9]/)),
+  // Digits of a number in a base up to 36
+  (BASE_DIGITS = some(/[0-9a-zA-Z]/)),
+  // What may follow the mantissa of a number: a precision (`) or accuracy
+  // (``) mark with an optional integer or real value, then a
+  // scientific-notation exponent
+  (NUMBER_SUFFIX = seq(
+    then(seq("`", then("`"), then(seq(DIGITS, then("."), then(DIGITS))))),
+    then("*", "^", then(/[-+]/), DIGITS),
+  )),
+  // An operator of two or more characters, such as op("->"), with line
+  // continuations accepted between its characters. Its node type is the
+  // operator itself, as for a plain string. Every such operator in the rules
+  // is written with op, except long names (\[Rule]): a plain "->" would not
+  // accept a line continuation.
+  (op = (operator) => alias(token(joined(...operator)), operator)),
+  // As token.immediate(string), and also accepts line continuations before
+  // the first character and between characters: x\<newline>_ is x_. The
+  // precedence makes the lexer choose this token over the plain string of the
+  // same characters where both are valid.
+  (immediate = (string) => alias(token.immediate(prec(1, seq(CONTINUATIONS, joined(...string)))), string)),
 
   (module.exports = grammar({
     name: "wolfram",
@@ -296,10 +326,10 @@
         choice(
           prec.left(PRECEDENCE_SLASH, seq($._mul_operand, "/", $._expression)),
           prec.right(PRECEDENCE_CARET, seq($._mul_operand, "^", $._expression)),
-          prec.right(PRECEDENCE_SLASHAT, seq($._mul_operand, "/@", $._expression)),
-          prec.right(PRECEDENCE_ATAT, seq($._mul_operand, "@@", $._expression)),
-          prec.right(PRECEDENCE_SLASHSLASHAT, seq($._mul_operand, "//@", $._expression)),
-          prec.right(PRECEDENCE_ATATAT, seq($._mul_operand, "@@@", $._expression)),
+          prec.right(PRECEDENCE_SLASHAT, seq($._mul_operand, op("/@"), $._expression)),
+          prec.right(PRECEDENCE_ATAT, seq($._mul_operand, op("@@"), $._expression)),
+          prec.right(PRECEDENCE_SLASHSLASHAT, seq($._mul_operand, op("//@"), $._expression)),
+          prec.right(PRECEDENCE_ATATAT, seq($._mul_operand, op("@@@"), $._expression)),
           prec.right(PRECEDENCE_AT, seq($._mul_operand, "@", $._expression)),
           prec.left(PRECEDENCE_INFIX_QUESTION, seq($._mul_operand, "?", $._expression)),
         ),
@@ -310,10 +340,10 @@
       _mul_infix: ($) =>
         choice(
           prec.left(PRECEDENCE_DOT, seq($._mul_operand, ".", $._expression)),
-          prec.left(PRECEDENCE_STARSTAR, seq($._mul_operand, "**", $._expression)),
-          prec.left(PRECEDENCE_LESSGREATER, seq($._mul_operand, "<>", $._expression)),
-          prec.left(PRECEDENCE_SLASHSTAR, seq($._mul_operand, "/*", $._expression)),
-          prec.left(PRECEDENCE_ATSTAR, seq($._mul_operand, "@*", $._expression)),
+          prec.left(PRECEDENCE_STARSTAR, seq($._mul_operand, op("**"), $._expression)),
+          prec.left(PRECEDENCE_LESSGREATER, seq($._mul_operand, op("<>"), $._expression)),
+          prec.left(PRECEDENCE_SLASHSTAR, seq($._mul_operand, op("/*"), $._expression)),
+          prec.left(PRECEDENCE_ATSTAR, seq($._mul_operand, op("@*"), $._expression)),
           prec.left(PRECEDENCE_LONGNAME_DIVIDE, seq($._mul_operand, "\\[Divide]", $._expression)),
           prec.left(PRECEDENCE_LONGNAME_DIVIDES, seq($._mul_operand, "\\[Divides]", $._expression)),
           prec.left(PRECEDENCE_LONGNAME_DIVISIONSLASH, seq($._mul_operand, "\\[DivisionSlash]", $._expression)),
@@ -336,9 +366,9 @@
         choice(
           prec(PRECEDENCE_SINGLEQUOTE, seq($._mul_operand, "'")),
           prec(PRECEDENCE_POSTFIX_BANG, seq($._mul_operand, "!")),
-          prec(PRECEDENCE_POSTFIX_BANGBANG, seq($._mul_operand, "!!")),
-          prec(PRECEDENCE_POSTFIX_MINUSMINUS, seq($._mul_operand, "--")),
-          prec(PRECEDENCE_POSTFIX_PLUSPLUS, seq($._mul_operand, "++")),
+          prec(PRECEDENCE_POSTFIX_BANGBANG, seq($._mul_operand, op("!!"))),
+          prec(PRECEDENCE_POSTFIX_MINUSMINUS, seq($._mul_operand, op("--"))),
+          prec(PRECEDENCE_POSTFIX_PLUSPLUS, seq($._mul_operand, op("++"))),
           prec(PRECEDENCE_LONGNAME_TRANSPOSE, seq($._mul_operand, "\\[Transpose]")),
           prec(PRECEDENCE_LONGNAME_CONJUGATE, seq($._mul_operand, "\\[Conjugate]")),
           prec(PRECEDENCE_LONGNAME_CONJUGATETRANSPOSE, seq($._mul_operand, "\\[ConjugateTranspose]")),
@@ -356,18 +386,18 @@
       _mul_part: ($) =>
         prec(PRECEDENCE_CALL, seq(
           field("head", $._mul_operand),
-          "[[",
+          op("[["),
           optional(field("arguments", $._sequence)),
-          "]]",
+          op("]]"),
         )),
 
       _mul_message_name: ($) =>
         prec.left(PRECEDENCE_COLONCOLON, seq(
           $._mul_operand,
-          "::",
+          op("::"),
           $.message_tag,
           optional(seq(
-            token.immediate("::"),
+            immediate("::"),
             $.message_tag,
           )),
         )),
@@ -375,7 +405,7 @@
       _mul_type_specifier: ($) =>
         prec.left(PRECEDENCE_COLONCOLON, seq(
           $._mul_operand,
-          "::",
+          op("::"),
           "[",
           optional(field("arguments", $._sequence)),
           "]",
@@ -384,23 +414,24 @@
       _leaf: ($) => choice($.symbol, $.integer, $.real, $.string, $.slot, $.slot_sequence, $.blank, $.blank_default, $.blank_sequence, $.blank_null_sequence, $.named_character, $.out),
 
       integer: ($) =>
-        token(
-          seq(/[0-9]+\^\^[0-9a-zA-Z]+|[0-9]+/, optional(NUMBER_MARK), optional(NUMBER_EXPONENT)),
-        ),
+        token(seq(DIGITS, then("^", "^", BASE_DIGITS), NUMBER_SUFFIX)),
 
       real: ($) =>
         token(
           seq(
-            /([0-9]+\^\^)([0-9a-zA-Z]+\.[0-9a-zA-Z]*|\.[0-9a-zA-Z]+)|[0-9]+\.[0-9]*|\.[0-9]+/,
-            optional(NUMBER_MARK),
-            optional(NUMBER_EXPONENT),
+            choice(
+              joined(DIGITS, "^", "^", choice(seq(joined(BASE_DIGITS, "."), then(BASE_DIGITS)), joined(".", BASE_DIGITS))),
+              seq(joined(DIGITS, "."), then(DIGITS)),
+              joined(".", DIGITS),
+            ),
+            NUMBER_SUFFIX,
           ),
         ),
 
       string: ($) => /\"([^\"\\]|\\(.|\n))*\"/,
 
       // ## or ##n — SlotSequence
-      slot_sequence: ($) => token(seq("##", optional(/[0-9]+/))),
+      slot_sequence: ($) => token(seq(joined("#", "#"), then(DIGITS))),
 
       // _ with optional head: _, _Integer
       blank: ($) =>
@@ -411,41 +442,41 @@
 
       // _. — Optional with built-in default: Optional[Blank[]]
       blank_default: ($) =>
-        prec(PRECEDENCE_UNDER, seq("_", token.immediate("."))),
+        prec(PRECEDENCE_UNDER, seq("_", immediate("."))),
 
       // __ with optional head: __, __Integer
       blank_sequence: ($) =>
         prec.left(PRECEDENCE_UNDER, seq(
-          "__",
+          op("__"),
           optional($._blank_head),
         )),
 
       // ___ with optional head: ___, ___Integer
       blank_null_sequence: ($) =>
         prec.left(PRECEDENCE_UNDER, seq(
-          "___",
+          op("___"),
           optional($._blank_head),
         )),
 
       // The blanks above, as the constraint of x_: no whitespace before them
       _immediate_blank: ($) =>
         prec.left(PRECEDENCE_UNDER, seq(
-          token.immediate("_"),
+          immediate("_"),
           optional($._blank_head),
         )),
 
       _immediate_blank_default: ($) =>
-        prec(PRECEDENCE_UNDER, seq(token.immediate("_"), token.immediate("."))),
+        prec(PRECEDENCE_UNDER, seq(immediate("_"), immediate("."))),
 
       _immediate_blank_sequence: ($) =>
         prec.left(PRECEDENCE_UNDER, seq(
-          token.immediate("__"),
+          immediate("__"),
           optional($._blank_head),
         )),
 
       _immediate_blank_null_sequence: ($) =>
         prec.left(PRECEDENCE_UNDER, seq(
-          token.immediate("___"),
+          immediate("___"),
           optional($._blank_head),
         )),
 
@@ -462,7 +493,7 @@
 
       named_character: ($) => /\\\[[A-Z][a-zA-Z]*\]/,
 
-      out: ($) => /%+[0-9]*/,
+      out: ($) => token(seq(some("%"), then(DIGITS))),
 
       // x_ is Pattern[x, Blank[]], x_Integer is Pattern[x, Blank[Integer]]
       // x : p is Pattern[x, p]. The colon's left operand is only the symbol
@@ -513,10 +544,10 @@
       message_name: ($) =>
         prec.left(PRECEDENCE_COLONCOLON, seq(
           $._expression,
-          "::",
+          op("::"),
           $.message_tag,
           optional(seq(
-            token.immediate("::"),
+            immediate("::"),
             $.message_tag,
           )),
         )),
@@ -531,7 +562,7 @@
       type_specifier: ($) =>
         prec.left(PRECEDENCE_COLONCOLON, seq(
           $._expression,
-          "::",
+          op("::"),
           "[",
           optional(field("arguments", $._sequence)),
           "]",
@@ -549,11 +580,11 @@
       prefix: ($) =>
         choice(
           prec(PRECEDENCE_PREFIX_BANG, seq("!", $._expression)),
-          prec(PRECEDENCE_FAKE_PREFIX_BANGBANG, seq("!!", $._expression)),
+          prec(PRECEDENCE_FAKE_PREFIX_BANGBANG, seq(op("!!"), $._expression)),
           prec(PRECEDENCE_PREFIX_MINUS, seq("-", $._expression)),
           prec(PRECEDENCE_PREFIX_PLUS, seq("+", $._expression)),
-          prec(PRECEDENCE_PREFIX_PLUSPLUS, seq("++", $._expression)),
-          prec(PRECEDENCE_PREFIX_MINUSMINUS, seq("--", $._expression)),
+          prec(PRECEDENCE_PREFIX_PLUSPLUS, seq(op("++"), $._expression)),
+          prec(PRECEDENCE_PREFIX_MINUSMINUS, seq(op("--"), $._expression)),
           prec(PRECEDENCE_LONGNAME_NOT, seq("\\[Not]", $._expression)),
           prec(PRECEDENCE_LONGNAME_FORALL, seq("\\[ForAll]", $._expression)),
           prec(PRECEDENCE_LONGNAME_EXISTS, seq("\\[Exists]", $._expression)),
@@ -565,7 +596,7 @@
           prec(PRECEDENCE_LONGNAME_CUBEROOT, seq("\\[CubeRoot]", $._expression)),
           prec(PRECEDENCE_LONGNAME_DEL, seq("\\[Del]", $._expression)),
           prec(PRECEDENCE_LONGNAME_SQUARE, seq("\\[Square]", $._expression)),
-          prec(PRECEDENCE_LESSLESS, seq("<<", $._file_operand)),
+          prec(PRECEDENCE_LESSLESS, seq(op("<<"), $._file_operand)),
         ),
 
       // NOTE: entries here with precedence > implicit Times (108) are mirrored in
@@ -573,14 +604,14 @@
       postfix: ($) =>
         choice(
           prec(PRECEDENCE_AMP, seq($._expression, "&")),
-          prec(PRECEDENCE_DOTDOT, seq($._expression, "..")),
-          prec(PRECEDENCE_DOTDOTDOT, seq($._expression, "...")),
+          prec(PRECEDENCE_DOTDOT, seq($._expression, op(".."))),
+          prec(PRECEDENCE_DOTDOTDOT, seq($._expression, op("..."))),
           prec(PRECEDENCE_SINGLEQUOTE, seq($._expression, "'")),
           prec(PRECEDENCE_POSTFIX_BANG, seq($._expression, "!")),
-          prec(PRECEDENCE_POSTFIX_BANGBANG, seq($._expression, "!!")),
-          prec(PRECEDENCE_POSTFIX_MINUSMINUS, seq($._expression, "--")),
-          prec(PRECEDENCE_POSTFIX_PLUSPLUS, seq($._expression, "++")),
-          prec(PRECEDENCE_FAKE_EQUALDOT, seq($._expression, "=.")),
+          prec(PRECEDENCE_POSTFIX_BANGBANG, seq($._expression, op("!!"))),
+          prec(PRECEDENCE_POSTFIX_MINUSMINUS, seq($._expression, op("--"))),
+          prec(PRECEDENCE_POSTFIX_PLUSPLUS, seq($._expression, op("++"))),
+          prec(PRECEDENCE_FAKE_EQUALDOT, seq($._expression, op("=."))),
           prec(PRECEDENCE_LONGNAME_TRANSPOSE, seq($._expression, "\\[Transpose]")),
           prec(PRECEDENCE_LONGNAME_CONJUGATE, seq($._expression, "\\[Conjugate]")),
           prec(PRECEDENCE_LONGNAME_CONJUGATETRANSPOSE, seq($._expression, "\\[ConjugateTranspose]")),
@@ -594,86 +625,86 @@
           prec.right(PRECEDENCE_EQUAL, seq($._expression, "=", $._expression)),
           prec.right(
             PRECEDENCE_COLONEQUAL,
-            seq($._expression, ":=", $._expression),
+            seq($._expression, op(":="), $._expression),
           ),
           prec.right(
             PRECEDENCE_CARETEQUAL,
-            seq($._expression, "^=", $._expression),
+            seq($._expression, op("^="), $._expression),
           ),
           prec.right(
             PRECEDENCE_CARETCOLONEQUAL,
-            seq($._expression, "^:=", $._expression),
+            seq($._expression, op("^:="), $._expression),
           ),
           prec.right(
             PRECEDENCE_BARMINUSGREATER,
-            seq($._expression, "|->", $._expression),
+            seq($._expression, op("|->"), $._expression),
           ),
           prec.right(
             PRECEDENCE_SLASHCOLON,
-            seq($._expression, "/:", $._expression),
+            seq($._expression, op("/:"), $._expression),
           ),
           prec.left(
             PRECEDENCE_SLASHSLASH,
-            seq($._expression, "//", $._expression),
+            seq($._expression, op("//"), $._expression),
           ),
           prec.right(
             PRECEDENCE_SLASHSLASHEQUAL,
-            seq($._expression, "//=", $._expression),
+            seq($._expression, op("//="), $._expression),
           ),
           prec.right(
             PRECEDENCE_PLUSEQUAL,
-            seq($._expression, "+=", $._expression),
+            seq($._expression, op("+="), $._expression),
           ),
           prec.right(
             PRECEDENCE_MINUSEQUAL,
-            seq($._expression, "-=", $._expression),
+            seq($._expression, op("-="), $._expression),
           ),
           prec.right(
             PRECEDENCE_STAREQUAL,
-            seq($._expression, "*=", $._expression),
+            seq($._expression, op("*="), $._expression),
           ),
           prec.right(
             PRECEDENCE_SLASHEQUAL,
-            seq($._expression, "/=", $._expression),
+            seq($._expression, op("/="), $._expression),
           ),
           prec.left(
             PRECEDENCE_SLASHDOT,
-            seq($._expression, "/.", $._expression),
+            seq($._expression, op("/."), $._expression),
           ),
           prec.left(
             PRECEDENCE_SLASHSLASHDOT,
-            seq($._expression, "//.", $._expression),
+            seq($._expression, op("//."), $._expression),
           ),
           prec.right(
             PRECEDENCE_MINUSGREATER,
-            seq($._expression, "->", $._expression),
+            seq($._expression, op("->"), $._expression),
           ),
           prec.right(
             PRECEDENCE_COLONGREATER,
-            seq($._expression, ":>", $._expression),
+            seq($._expression, op(":>"), $._expression),
           ),
           prec.right(
             PRECEDENCE_LESSMINUSGREATER,
-            seq($._expression, "<->", $._expression),
+            seq($._expression, op("<->"), $._expression),
           ),
           prec.left(
             PRECEDENCE_SLASHSEMI,
-            seq($._expression, "/;", $._expression),
+            seq($._expression, op("/;"), $._expression),
           ),
           prec.left(PRECEDENCE_SLASH, seq($._expression, "/", $._expression)),
           prec.right(PRECEDENCE_CARET, seq($._expression, "^", $._expression)),
           prec.right(
             PRECEDENCE_SLASHAT,
-            seq($._expression, "/@", $._expression),
+            seq($._expression, op("/@"), $._expression),
           ),
-          prec.right(PRECEDENCE_ATAT, seq($._expression, "@@", $._expression)),
+          prec.right(PRECEDENCE_ATAT, seq($._expression, op("@@"), $._expression)),
           prec.right(
             PRECEDENCE_SLASHSLASHAT,
-            seq($._expression, "//@", $._expression),
+            seq($._expression, op("//@"), $._expression),
           ),
           prec.right(
             PRECEDENCE_ATATAT,
-            seq($._expression, "@@@", $._expression),
+            seq($._expression, op("@@@"), $._expression),
           ),
           prec.right(PRECEDENCE_AT, seq($._expression, "@", $._expression)),
           prec.left(
@@ -688,8 +719,8 @@
           prec.right(PRECEDENCE_LONGNAME_ROUNDIMPLIES, seq($._expression, "\\[RoundImplies]", $._expression)),
           prec.right(PRECEDENCE_LONGNAME_DIRECTEDEDGE, seq($._expression, "\\[DirectedEdge]", $._expression)),
           prec.right(PRECEDENCE_LONGNAME_UNDIRECTEDEDGE, seq($._expression, "\\[UndirectedEdge]", $._expression)),
-          prec.left(PRECEDENCE_GREATERGREATER, seq($._expression, ">>", $._file_operand)),
-          prec.left(PRECEDENCE_GREATERGREATERGREATER, seq($._expression, ">>>", $._file_operand)),
+          prec.left(PRECEDENCE_GREATERGREATER, seq($._expression, op(">>"), $._file_operand)),
+          prec.left(PRECEDENCE_GREATERGREATERGREATER, seq($._expression, op(">>>"), $._file_operand)),
         ),
 
       // NOTE: entries here with precedence > implicit Times (108) are mirrored in
@@ -706,26 +737,26 @@
           prec.left(PRECEDENCE_SEMI - 1, seq($._expression, ";")),
           prec.left(
             PRECEDENCE_TILDETILDE,
-            seq($._expression, "~~", $._expression),
+            seq($._expression, op("~~"), $._expression),
           ),
           prec.left(PRECEDENCE_BAR, seq($._expression, "|", $._expression)),
-          prec.left(PRECEDENCE_BARBAR, seq($._expression, "||", $._expression)),
-          prec.left(PRECEDENCE_AMPAMP, seq($._expression, "&&", $._expression)),
+          prec.left(PRECEDENCE_BARBAR, seq($._expression, op("||"), $._expression)),
+          prec.left(PRECEDENCE_AMPAMP, seq($._expression, op("&&"), $._expression)),
           prec.left(
             PRECEDENCE_EQUALEQUALEQUAL,
-            seq($._expression, "===", $._expression),
+            seq($._expression, op("==="), $._expression),
           ),
           prec.left(
             PRECEDENCE_EQUALBANGEQUAL,
-            seq($._expression, "=!=", $._expression),
+            seq($._expression, op("=!="), $._expression),
           ),
           prec.left(
             PRECEDENCE_CLASS_INEQUALITY,
-            seq($._expression, "==", $._expression),
+            seq($._expression, op("=="), $._expression),
           ),
           prec.left(
             PRECEDENCE_CLASS_INEQUALITY,
-            seq($._expression, "!=", $._expression),
+            seq($._expression, op("!="), $._expression),
           ),
           prec.left(
             PRECEDENCE_CLASS_INEQUALITY,
@@ -733,7 +764,7 @@
           ),
           prec.left(
             PRECEDENCE_CLASS_INEQUALITY,
-            seq($._expression, "<=", $._expression),
+            seq($._expression, op("<="), $._expression),
           ),
           prec.left(
             PRECEDENCE_CLASS_INEQUALITY,
@@ -741,7 +772,7 @@
           ),
           prec.left(
             PRECEDENCE_CLASS_INEQUALITY,
-            seq($._expression, ">=", $._expression),
+            seq($._expression, op(">="), $._expression),
           ),
           prec.left(
             PRECEDENCE_INFIX_PLUS,
@@ -755,17 +786,17 @@
           prec.left(PRECEDENCE_DOT, seq($._expression, ".", $._expression)),
           prec.left(
             PRECEDENCE_STARSTAR,
-            seq($._expression, "**", $._expression),
+            seq($._expression, op("**"), $._expression),
           ),
           prec.left(
             PRECEDENCE_LESSGREATER,
-            seq($._expression, "<>", $._expression),
+            seq($._expression, op("<>"), $._expression),
           ),
           prec.left(
             PRECEDENCE_SLASHSTAR,
-            seq($._expression, "/*", $._expression),
+            seq($._expression, op("/*"), $._expression),
           ),
-          prec.left(PRECEDENCE_ATSTAR, seq($._expression, "@*", $._expression)),
+          prec.left(PRECEDENCE_ATSTAR, seq($._expression, op("@*"), $._expression)),
           prec.left(PRECEDENCE_LONGNAME_EQUIVALENT, seq($._expression, "\\[Equivalent]", $._expression)),
           prec.left(PRECEDENCE_LONGNAME_OR, seq($._expression, "\\[Or]", $._expression)),
           prec.left(PRECEDENCE_LONGNAME_NOR, seq($._expression, "\\[Nor]", $._expression)),
@@ -819,9 +850,9 @@
           PRECEDENCE_CALL,
           seq(
             field("head", $._expression),
-            "[[",
+            op("[["),
             optional(field("arguments", $._sequence)),
-            "]]",
+            op("]]"),
           ),
         ),
 
@@ -829,19 +860,19 @@
         choice(
           prec.right(
             PRECEDENCE_SEMISEMI,
-            seq($._expression, ";;", $._expression),
+            seq($._expression, op(";;"), $._expression),
           ),
           prec.right(
             PRECEDENCE_SEMISEMI,
-            seq($._expression, ";;"),
+            seq($._expression, op(";;")),
           ),
           prec.right(
             PRECEDENCE_SEMISEMI,
-            seq(";;", $._expression),
+            seq(op(";;"), $._expression),
           ),
           prec.right(
             PRECEDENCE_SEMISEMI,
-            ";;",
+            op(";;"),
           ),
         ),
 
@@ -863,7 +894,7 @@
           seq("(", optional($._expression), ")"),
           // No bare `[...]` group: WL has no such syntax, and omitting it keeps
           // `a / b [c]` unambiguous.
-          seq("<|", optional($._sequence), "|>"),
+          seq(op("<|"), optional($._sequence), op("|>")),
         ),
     },
   })));
