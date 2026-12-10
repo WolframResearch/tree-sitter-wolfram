@@ -1,0 +1,303 @@
+================
+Empty argument between two arguments
+================
+
+f[a,,b]
+
+---
+
+(source_file
+  (call
+    head: (symbol)
+    arguments: (infix
+      (infix
+        (symbol))
+      (symbol))))
+
+================
+Empty argument after the last comma
+================
+
+f[a,]
+
+---
+
+(source_file
+  (call
+    head: (symbol)
+    arguments: (infix
+      (symbol))))
+
+================
+Empty argument before the first comma
+================
+
+f[,a]
+
+---
+
+(source_file
+  (call
+    head: (symbol)
+    arguments: (infix
+      (symbol))))
+
+================
+Comma with no arguments
+================
+
+f[,]
+
+---
+
+(source_file
+  (call
+    head: (symbol)
+    arguments: (infix)))
+
+================
+Two commas with no arguments
+================
+
+f[,,]
+
+---
+
+(source_file
+  (call
+    head: (symbol)
+    arguments: (infix
+      (infix))))
+
+================
+Empty list element after the last comma
+================
+
+{a, b,}
+
+---
+
+(source_file
+  (group
+    (infix
+      (infix
+        (symbol)
+        (symbol)))))
+
+================
+Comma with no list elements
+================
+
+{,}
+
+---
+
+(source_file
+  (group
+    (infix)))
+
+================
+Comment in an empty argument
+================
+
+f[a, (* c *) ]
+
+---
+
+(source_file
+  (call
+    head: (symbol)
+    arguments: (infix
+      (symbol))
+    (comment)))
+
+================
+Empty argument across a newline
+================
+
+f[a,
+]
+
+---
+
+(source_file
+  (call
+    head: (symbol)
+    arguments: (infix
+      (symbol))))
+
+================
+Empty argument in Part
+================
+
+a[[1,]]
+
+---
+
+(source_file
+  (part
+    head: (symbol)
+    arguments: (infix
+      (integer))))
+
+================
+Empty argument in a type specifier
+================
+
+"T"::[a,]
+
+---
+
+(source_file
+  (type_specifier
+    (string)
+    arguments: (infix
+      (symbol))))
+
+================
+Empty element in an association
+================
+
+<|a -> 1,|>
+
+---
+
+(source_file
+  (group
+    (infix
+      (binary
+        (symbol)
+        (integer)))))
+
+================
+Empty argument in a call that is an implicit Times operand
+================
+
+2 f[a,]
+
+---
+
+(source_file
+  (implicit_times
+    (integer)
+    (call
+      head: (symbol)
+      arguments: (infix
+        (symbol)))))
+
+================
+Trailing semicolon before a comma
+================
+
+f[a;,b]
+
+---
+
+(source_file
+  (call
+    head: (symbol)
+    arguments: (infix
+      (infix
+        (symbol))
+      (symbol))))
+
+================
+Empty argument does not serve as an operand
+:error
+================
+
+f[a+,b]
+
+---
+
+================
+Comma outside brackets is an error
+:error
+================
+
+a, b
+
+---
+
+================
+Comma in parentheses is an error
+:error
+================
+
+(a, b)
+
+---
+
+================
+Empty list element between two elements
+================
+
+{a, , b}
+
+---
+
+(source_file
+  (group
+    (infix
+      (infix
+        (symbol))
+      (symbol))))
+
+================
+Comma with no association elements
+================
+
+<|,|>
+
+---
+
+(source_file
+  (group
+    (infix)))
+
+================
+Prefix operator after an empty argument
+================
+
+f[, -b]
+
+---
+
+(source_file
+  (call
+    head: (symbol)
+    arguments: (infix
+      (prefix
+        (symbol)))))
+
+================
+Empty argument in a Part that is an implicit Times operand
+================
+
+2 a[[1,]]
+
+---
+
+(source_file
+  (implicit_times
+    (integer)
+    (part
+      head: (symbol)
+      arguments: (infix
+        (integer)))))
+
+================
+Empty argument in a type specifier that is an implicit Times operand
+================
+
+2 "T"::[a,]
+
+---
+
+(source_file
+  (implicit_times
+    (integer)
+    (type_specifier
+      (string)
+      arguments: (infix
+        (symbol)))))

@@ -349,7 +349,7 @@
         prec(PRECEDENCE_CALL, seq(
           field("head", $._mul_operand),
           "[",
-          optional(field("arguments", $._expression)),
+          optional(field("arguments", $._sequence)),
           "]",
         )),
 
@@ -357,7 +357,7 @@
         prec(PRECEDENCE_CALL, seq(
           field("head", $._mul_operand),
           "[[",
-          optional(field("arguments", $._expression)),
+          optional(field("arguments", $._sequence)),
           "]]",
         )),
 
@@ -377,7 +377,7 @@
           $._mul_operand,
           "::",
           "[",
-          optional(field("arguments", $._expression)),
+          optional(field("arguments", $._sequence)),
           "]",
         )),
 
@@ -533,7 +533,7 @@
           $._expression,
           "::",
           "[",
-          optional(field("arguments", $._expression)),
+          optional(field("arguments", $._sequence)),
           "]",
         )),
 
@@ -696,7 +696,6 @@
       // `_mul_infix`; keep the two in sync.
       infix: ($) =>
         choice(
-          prec.left(PRECEDENCE_COMMA, seq($._expression, ",", $._expression)),
           prec.left(PRECEDENCE_SEMI, seq($._expression, ";", $._expression)),
           // Trailing semicolon: CompoundExpression[expr, Null]. Makes "a;" a
           // complete statement so a following newline separates it (a;\nb).
@@ -784,13 +783,33 @@
           prec.left(PRECEDENCE_INFIX_LONGNAME_MINUSPLUS, seq($._expression, "\\[MinusPlus]", $._expression)),
         ),
 
+      // Contents of f[...], a[[...]], T::[...], {...} and <|...|>: one
+      // expression, or expressions separated by commas. A comma is valid only
+      // directly inside these brackets, so it is not an operator of
+      // `_expression`: `a, b` outside brackets and f[a +, b] are errors.
+      _sequence: ($) => choice($._expression, alias($._comma_sequence, $.infix)),
+
+      // The expression on either side of a comma may be absent: f[a,,b] is
+      // f[a, Null, b], f[a,] is f[a, Null] and {,} is {Null, Null}. The tree
+      // has no node for an absent expression: f[a,] and f[,a] are both
+      // (infix (symbol)) and differ in the order of the symbol and the ",".
+      // The rule is left-recursive, so a, b, c is (infix (infix a b) c). It
+      // needs no precedence, because no operator of `_expression` competes
+      // with the comma.
+      _comma_sequence: ($) =>
+        seq(
+          optional($._sequence),
+          ",",
+          optional($._expression),
+        ),
+
       call: ($) =>
         prec(
           PRECEDENCE_CALL,
           seq(
             field("head", $._expression),
             "[",
-            optional(field("arguments", $._expression)),
+            optional(field("arguments", $._sequence)),
             "]",
           ),
         ),
@@ -801,7 +820,7 @@
           seq(
             field("head", $._expression),
             "[[",
-            optional(field("arguments", $._expression)),
+            optional(field("arguments", $._sequence)),
             "]]",
           ),
         ),
@@ -839,11 +858,12 @@
 
       group: ($) =>
         choice(
-          seq("{", optional($._expression), "}"),
+          seq("{", optional($._sequence), "}"),
+          // Parentheses hold one expression, not a sequence: (a, b) is an error
           seq("(", optional($._expression), ")"),
           // No bare `[...]` group: WL has no such syntax, and omitting it keeps
           // `a / b [c]` unambiguous.
-          seq("<|", optional($._expression), "|>"),
+          seq("<|", optional($._sequence), "|>"),
         ),
     },
   })));
