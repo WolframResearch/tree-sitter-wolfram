@@ -198,8 +198,8 @@
   // An operator of two or more characters, such as op("->"), with line
   // continuations accepted between its characters. Its node type is the
   // operator itself, as for a plain string. Every such operator in the rules
-  // is written with op, except long names (\[Rule]): a plain "->" would not
-  // accept a line continuation.
+  // is written with op, except long names (\[Rule]) and |>: a plain "->"
+  // would not accept a line continuation.
   (op = (operator) => alias(token(joined(...operator)), operator)),
   // As token.immediate(string), and also accepts line continuations before
   // the first character and between characters: x\<newline>_ is x_. The
@@ -894,7 +894,10 @@
           seq("(", optional($._expression), ")"),
           // No bare `[...]` group: WL has no such syntax, and omitting it keeps
           // `a / b [c]` unambiguous.
-          seq(op("<|"), optional($._sequence), op("|>")),
+          // |> is a plain string, so |\<newline>> does not close an
+          // association: as op("|>") it alone grows the parse table from
+          // 976 to 1298 states
+          seq(op("<|"), optional($._sequence), "|>"),
         ),
     },
   })));
