@@ -212,10 +212,12 @@
       // A number. The scanner lexes all of every number, because a point
       // belongs to a number only if no second point follows it (1.. is 1
       // and then Repeated), and the internal lexer cannot look ahead. A real
-      // has a point in its mantissa or a precision or accuracy mark; an
-      // integer has neither.
+      // has a point in its mantissa or a precision or accuracy mark. Without
+      // either, a number with a negative exponent (1*^-2) is a rational, and
+      // any other is an integer.
       $.integer,
       $.real,
+      $.rational,
       // Name segments joined by context marks: x, a`b, `a`b, \[Alpha]1
       $.symbol,
       // A symbol with a blank attached: the x of x_, x__h or x_. (the name of
@@ -419,7 +421,7 @@
           "]",
         )),
 
-      _leaf: ($) => choice($.symbol, $.integer, $.real, $.string, $.slot, $.slot_sequence, $.blank, $.blank_default, $.blank_sequence, $.blank_null_sequence, $.named_character, $.out),
+      _leaf: ($) => choice($.symbol, $.integer, $.real, $.rational, $.string, $.slot, $.slot_sequence, $.blank, $.blank_default, $.blank_sequence, $.blank_null_sequence, $.named_character, $.out),
 
       // The external scanner lexes every symbol; the internal lexer never
       // matches this rule, which covers only names of ASCII characters. The

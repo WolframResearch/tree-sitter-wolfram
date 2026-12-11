@@ -1307,6 +1307,10 @@
         },
         {
           "type": "SYMBOL",
+          "name": "rational"
+        },
+        {
+          "type": "SYMBOL",
           "name": "string"
         },
         {
@@ -5600,6 +5604,10 @@
     {
       "type": "SYMBOL",
       "name": "real"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "rational"
     },
     {
       "type": "SYMBOL",

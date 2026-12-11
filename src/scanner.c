@@ -11,6 +11,7 @@ enum TokenType {
   STATEMENT_SEP,
   INTEGER,
   REAL,
+  RATIONAL,
   SYMBOL,
   PATTERN_NAME,
   UNDER,
@@ -345,14 +346,18 @@ static int32_t scan_number_mark(TSLexer *lexer, int32_t c, bool *mark) {
 }
 
 // Reads a scientific-notation exponent at c: *^ with an optional sign, then
-// digits. Without digits none of it is part of the number.
-static void scan_exponent(TSLexer *lexer, int32_t c) {
-  if (c != '*' || advance_unmarked(lexer) != '^') return;
+// digits. Without digits none of it is part of the number. Returns whether it
+// read a negative exponent.
+static bool scan_exponent(TSLexer *lexer, int32_t c) {
+  if (c != '*' || advance_unmarked(lexer) != '^') return false;
   c = advance_unmarked(lexer);
+  bool negative = c == '-';
   if (c == '+' || c == '-') c = advance_unmarked(lexer);
+  if (!is_digit(c)) return false;
   while (is_digit(c)) {
     c = advance_in_token(lexer);
   }
+  return negative;
 }
 
 // Reads a number starting at c, a digit or a point:
@@ -369,16 +374,19 @@ static void scan_exponent(TSLexer *lexer, int32_t c) {
 // far costs nothing.
 //
 // The token is a real if the mantissa holds a point or a mark follows it, as
-// in 2`10, and an integer otherwise. Returns false if no number starts at c.
+// in 2`10. Otherwise it is a rational if the exponent is negative, as in
+// 1*^-2, and an integer if not. The type follows from the characters alone:
+// 100*^-2 is a rational, although its value is the integer 1. Returns false
+// if no number starts at c.
 static bool scan_number(TSLexer *lexer, int32_t c) {
   bool found, point = false, mark = false;
 
   c = scan_decimal(lexer, c, false, &found, &point);
   if (!found) return false;
   if (c == '^' && !point) c = scan_based_mantissa(lexer, &point);
-  scan_exponent(lexer, scan_number_mark(lexer, c, &mark));
+  bool negative_exponent = scan_exponent(lexer, scan_number_mark(lexer, c, &mark));
 
-  lexer->result_symbol = point || mark ? REAL : INTEGER;
+  lexer->result_symbol = point || mark ? REAL : negative_exponent ? RATIONAL : INTEGER;
   return true;
 }
 
@@ -497,7 +505,7 @@ bool tree_sitter_wolfram_external_scanner_scan(void *payload, TSLexer *lexer, co
     c = skip_whitespace(lexer, true, &skipped_whitespace);
   }
 
-  // Both number tokens are valid in the same places. A point starts a number
+  // Every number token is valid in the same places. A point starts a number
   // only if a digit follows; otherwise scan_number returns false and the
   // internal lexer reads the point as an operator.
   if (valid_symbols[INTEGER] && (is_digit(c) || c == '.')) {

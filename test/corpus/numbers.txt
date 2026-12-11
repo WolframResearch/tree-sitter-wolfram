@@ -572,3 +572,33 @@ Real with a trailing dot before a long name
   (implicit_times
     (real)
     (symbol)))
+
+================
+Negative exponent on a number without a point or mark
+================
+
+1*^-2
+2^^1*^-2
+100*^-2
+
+---
+
+(source_file
+  (rational)
+  (rational)
+  (rational))
+
+================
+Negative exponent on a number with a point or mark
+================
+
+1.5*^-3
+1`*^-2
+2`10*^-2
+
+---
+
+(source_file
+  (real)
+  (real)
+  (real))
