@@ -12,7 +12,11 @@ enum TokenType {
   INTEGER,
   REAL,
   SYMBOL,
-  BLANK_HEAD,
+  PATTERN_NAME,
+  BLANK,
+  BLANK_DEFAULT,
+  BLANK_SEQUENCE,
+  BLANK_NULL_SEQUENCE,
   MESSAGE_TAG,
   SLOT,
   ERROR_SENTINEL
@@ -193,10 +197,13 @@ static enum NameEnd scan_name(TSLexer *lexer, int32_t c) {
 // Reads a symbol starting at c: names joined by context marks, with an
 // optional leading context mark for a relative context. A context mark
 // belongs to the symbol only if a name follows it, so a`b` ends before its
-// last mark. Returns whether a name was read.
-static bool scan_symbol(TSLexer *lexer, int32_t c) {
+// last mark. Returns whether a name was read. If the lexer stopped exactly at
+// the end of the symbol, sets *after to the character there, which is then
+// attached to the symbol; otherwise sets it to 0.
+static bool scan_symbol(TSLexer *lexer, int32_t c, int32_t *after) {
   bool found = false;
 
+  *after = 0;
   for (;;) {
     if (c == '`' && !found) {
       lexer->advance(lexer, false);
@@ -205,10 +212,37 @@ static bool scan_symbol(TSLexer *lexer, int32_t c) {
     enum NameEnd end = scan_name(lexer, c);
     if (end == NAME_ABSENT) return found;
     found = true;
-    if (end == NAME_OVERRAN || lexer->lookahead != '`') return true;
+    if (end == NAME_OVERRAN) return true;
+    if (lexer->lookahead != '`') {
+      *after = lexer->lookahead;
+      return true;
+    }
     lexer->advance(lexer, false);
     c = peek(lexer);
   }
+}
+
+// Reads a blank at its first _: one to three underscores, then either the dot
+// of _. or an optional head, which is a symbol. The head and the dot are
+// attached to the underscores, so a blank is one token: no whitespace or
+// comment can lie inside it.
+static enum TokenType scan_blank(TSLexer *lexer) {
+  static const enum TokenType types[] = {BLANK, BLANK_SEQUENCE, BLANK_NULL_SEQUENCE};
+  unsigned underscores = 1;
+  int32_t after;
+
+  int32_t c = advance_in_token(lexer);
+  while (c == '_' && underscores < 3) {
+    c = advance_in_token(lexer);
+    underscores++;
+  }
+  if (underscores == 1 && c == '.') {
+    lexer->advance(lexer, false);
+    lexer->mark_end(lexer);
+    return BLANK_DEFAULT;
+  }
+  scan_symbol(lexer, c, &after);
+  return types[underscores - 1];
 }
 
 // Reads a slot at a #: # or #n or #name or #"name". Returns false for ##,
@@ -258,26 +292,25 @@ static inline bool can_start_symbol(int32_t c) {
   return can_start_name(c) || c == '`';
 }
 
-// Reads a message tag, blank head or symbol starting at c, whichever is valid.
-// A message tag is a name without context marks, or a string: f::"text".
+// Reads a message tag or symbol starting at c, whichever is valid. A message
+// tag is a name without context marks, or a string: f::"text".
 static bool scan_name_token(TSLexer *lexer, const bool *valid_symbols, bool skipped_whitespace,
                             int32_t c) {
-  // A blank head or message tag follows its _ or :: with no whitespace, and
-  // then takes the place of a symbol: _x is Blank[x], not Times[Blank[], x].
-  // During error recovery every token is valid, so only symbols are read.
-  bool may_lex_immediate = !skipped_whitespace && !valid_symbols[ERROR_SENTINEL];
+  // A message tag follows its :: with no whitespace, and then takes the place
+  // of a symbol. During error recovery every token is valid, so only symbols
+  // are read.
+  bool may_lex_tag = !skipped_whitespace && !valid_symbols[ERROR_SENTINEL];
 
-  if (may_lex_immediate && valid_symbols[MESSAGE_TAG] && (can_start_name(c) || c == '"')) {
+  if (may_lex_tag && valid_symbols[MESSAGE_TAG] && (can_start_name(c) || c == '"')) {
     lexer->result_symbol = MESSAGE_TAG;
     return c == '"' ? scan_quoted_tag(lexer) : scan_name(lexer, c) != NAME_ABSENT;
   }
-  if (may_lex_immediate && valid_symbols[BLANK_HEAD]) {
-    lexer->result_symbol = BLANK_HEAD;
-    return scan_symbol(lexer, c);
-  }
   if (valid_symbols[SYMBOL]) {
-    lexer->result_symbol = SYMBOL;
-    return scan_symbol(lexer, c);
+    // A symbol with a blank attached is the name of a pattern: x_
+    int32_t after;
+    if (!scan_symbol(lexer, c, &after)) return false;
+    lexer->result_symbol = after == '_' && valid_symbols[PATTERN_NAME] ? PATTERN_NAME : SYMBOL;
+    return true;
   }
   return false;
 }
@@ -369,6 +402,11 @@ bool tree_sitter_wolfram_external_scanner_scan(void *payload, TSLexer *lexer, co
 
     lexer->result_symbol = symbol;
     return valid_symbols[symbol];
+  }
+
+  if (c == '_' && valid_symbols[BLANK]) {
+    lexer->result_symbol = scan_blank(lexer);
+    return valid_symbols[lexer->result_symbol];
   }
 
   if (can_start_symbol(c) || c == '"') {

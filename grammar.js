@@ -202,7 +202,7 @@
   // would not accept a line continuation.
   (op = (operator) => alias(token(joined(...operator)), operator)),
   // As token.immediate(string), and also accepts line continuations before
-  // the first character and between characters: x\<newline>_ is x_. The
+  // the first character and between characters. The
   // precedence makes the lexer choose this token over the plain string of the
   // same characters where both are valid.
   (immediate = (string) => alias(token.immediate(prec(1, seq(CONTINUATIONS, joined(...string)))), string)),
@@ -224,8 +224,20 @@
       $.real,
       // Name segments joined by context marks: x, a`b, `a`b, \[Alpha]1
       $.symbol,
-      // Head of a blank (_h, __h, ___h), with no whitespace before it
-      $._blank_head,
+      // A symbol with a blank attached: the x of x_, x__h or x_. (the name of
+      // a pattern). Attached means that no whitespace and no comment lies
+      // between the two; a line continuation is neither. The scanner reads
+      // ahead from the end of the symbol to decide this, so the grammar needs
+      // no other way to tell x_ from x _, which is Times[x, Blank[]].
+      $._pattern_name,
+      // Blanks, each lexed whole: the underscores, then for all but _. an
+      // optional attached head, which is a symbol. _h is Blank[h]; _ h and
+      // _(**)h are Times[Blank[], h].
+      $.blank,
+      // _. is Optional[Blank[]]
+      $.blank_default,
+      $.blank_sequence,
+      $.blank_null_sequence,
       // Tag after :: (usage and en in f::usage::en), with no whitespace
       // before it: a name without context marks, or a string (f::"text")
       $.message_tag,
@@ -442,53 +454,6 @@
       // ## or ##n — SlotSequence
       slot_sequence: ($) => token(seq(joined("#", "#"), then(DIGITS))),
 
-      // _ with optional head: _, _Integer
-      blank: ($) =>
-        prec.left(PRECEDENCE_UNDER, seq(
-          "_",
-          optional($._blank_head),
-        )),
-
-      // _. — Optional with built-in default: Optional[Blank[]]
-      blank_default: ($) =>
-        prec(PRECEDENCE_UNDER, seq("_", immediate("."))),
-
-      // __ with optional head: __, __Integer
-      blank_sequence: ($) =>
-        prec.left(PRECEDENCE_UNDER, seq(
-          op("__"),
-          optional($._blank_head),
-        )),
-
-      // ___ with optional head: ___, ___Integer
-      blank_null_sequence: ($) =>
-        prec.left(PRECEDENCE_UNDER, seq(
-          op("___"),
-          optional($._blank_head),
-        )),
-
-      // The blanks above, as the constraint of x_: no whitespace before them
-      _immediate_blank: ($) =>
-        prec.left(PRECEDENCE_UNDER, seq(
-          immediate("_"),
-          optional($._blank_head),
-        )),
-
-      _immediate_blank_default: ($) =>
-        prec(PRECEDENCE_UNDER, seq(immediate("_"), immediate("."))),
-
-      _immediate_blank_sequence: ($) =>
-        prec.left(PRECEDENCE_UNDER, seq(
-          immediate("__"),
-          optional($._blank_head),
-        )),
-
-      _immediate_blank_null_sequence: ($) =>
-        prec.left(PRECEDENCE_UNDER, seq(
-          immediate("___"),
-          optional($._blank_head),
-        )),
-
       // Operand of <<, >> and >>>: a string, or a file name without quotes.
       // An unquoted file name holds letters, digits, the characters
       // ` / . \ ! - _ : $ * ~ ?, and bracket pairs enclosing no whitespace
@@ -516,19 +481,13 @@
       // colon" and "reduce the operand" compete. The prec(-1) on the colon step
       // of `pattern` and `optional` makes the reduce win in that state.
       //
-      // In x_ the blank follows the symbol with no whitespace between them;
-      // a _ is Times[a, Blank[]]. The blank's leading underscores are
-      // therefore an immediate token here.
+      // In x_ the blank is attached to the symbol; a _ is Times[a, Blank[]].
+      // The scanner lexes such a symbol as _pattern_name.
       pattern: ($) =>
         choice(
           prec(PRECEDENCE_UNDER, seq(
-            field("name", $.symbol),
-            field("constraint", choice(
-              alias($._immediate_blank, $.blank),
-              alias($._immediate_blank_default, $.blank_default),
-              alias($._immediate_blank_sequence, $.blank_sequence),
-              alias($._immediate_blank_null_sequence, $.blank_null_sequence),
-            )),
+            field("name", alias($._pattern_name, $.symbol)),
+            field("constraint", choice($.blank, $.blank_default, $.blank_sequence, $.blank_null_sequence)),
           )),
           prec.right(PRECEDENCE_FAKE_PATTERNCOLON, seq(
             prec(-1, seq(field("name", $.symbol), ":")),

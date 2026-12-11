@@ -123,26 +123,6 @@
     }
   },
   {
-    "type": "blank",
-    "named": true,
-    "fields": {}
-  },
-  {
-    "type": "blank_default",
-    "named": true,
-    "fields": {}
-  },
-  {
-    "type": "blank_null_sequence",
-    "named": true,
-    "fields": {}
-  },
-  {
-    "type": "blank_sequence",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "call",
     "named": true,
     "fields": {
@@ -2731,16 +2711,20 @@
     "named": false
   },
   {
-    "type": "_",
-    "named": false
+    "type": "blank",
+    "named": true
   },
   {
-    "type": "__",
-    "named": false
+    "type": "blank_default",
+    "named": true
   },
   {
-    "type": "___",
-    "named": false
+    "type": "blank_null_sequence",
+    "named": true
+  },
+  {
+    "type": "blank_sequence",
+    "named": true
   },
   {
     "type": "comment",
