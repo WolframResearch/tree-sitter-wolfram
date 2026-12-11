@@ -245,6 +245,12 @@
       // Slot: # or #n or #name or #"name", where n >= 0 and a name has no
       // context marks
       $.slot,
+      // The scanner lexes / and = only directly before a point and a digit,
+      // where the point starts a number: x/.5 is Times[x, Power[.5, -1]] and
+      // x=.5 is Set[x, .5]. The internal lexer, which lexes them everywhere
+      // else, would take /. (ReplaceAll) and =. (Unset) there.
+      "/",
+      "=",
       // Never valid in a parse state, so valid only during error recovery,
       // when every token is
       $._error_sentinel,

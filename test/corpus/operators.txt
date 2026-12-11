@@ -226,3 +226,56 @@ Apply at level 1 is right-associative inside implicit Times
       (binary
         (symbol)
         (symbol)))))
+
+================
+Division directly before a number that starts with a point
+:cst
+================
+
+x/.5
+
+---
+
+0:0 - 2:0   source_file
+1:0 - 1:4     binary
+1:0 - 1:1       symbol `x`
+1:1 - 1:2       "/"
+1:2 - 1:4       real `.5`
+
+================
+Assignment directly before a number that starts with a point
+:cst
+================
+
+x=.5
+
+---
+
+0:0 - 2:0   source_file
+1:0 - 1:4     binary
+1:0 - 1:1       symbol `x`
+1:1 - 1:2       "="
+1:2 - 1:4       real `.5`
+
+================
+ReplaceAll and Unset where no digit follows the point
+:cst
+================
+
+{x/.a, x=.}
+
+---
+
+0:0  - 2:0    source_file
+1:0  - 1:11     group
+1:0  - 1:1        "{"
+1:1  - 1:10       infix
+1:1  - 1:5          binary
+1:1  - 1:2            symbol `x`
+1:2  - 1:4            "/."
+1:4  - 1:5            symbol `a`
+1:5  - 1:6          ","
+1:7  - 1:10         postfix
+1:7  - 1:8            symbol `x`
+1:8  - 1:10           "=."
+1:10 - 1:11       "}"

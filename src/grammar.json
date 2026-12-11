@@ -5654,6 +5654,14 @@
       "name": "slot"
     },
     {
+      "type": "STRING",
+      "value": "/"
+    },
+    {
+      "type": "STRING",
+      "value": "="
+    },
+    {
       "type": "SYMBOL",
       "name": "_error_sentinel"
     }

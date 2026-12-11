@@ -23,6 +23,8 @@ enum TokenType {
   BLANK_DEFAULT,
   MESSAGE_TAG,
   SLOT,
+  SLASH,
+  EQUAL,
   ERROR_SENTINEL
 };
 
@@ -510,6 +512,16 @@ bool tree_sitter_wolfram_external_scanner_scan(void *payload, TSLexer *lexer, co
   // internal lexer reads the point as an operator.
   if (valid_symbols[INTEGER] && (is_digit(c) || c == '.')) {
     return scan_number(lexer, c);
+  }
+
+  // A / or = directly before a point and a digit is that operator alone, and
+  // the point starts a number: x/.5 is x divided by .5, and x=.5 sets x to
+  // .5. The internal lexer takes the longest operator, /. (ReplaceAll) or =.
+  // (Unset), so the scanner lexes the / or = here. In every other case it
+  // returns false and the internal lexer reads the operator.
+  if ((c == '/' && valid_symbols[SLASH]) || (c == '=' && valid_symbols[EQUAL])) {
+    lexer->result_symbol = c == '/' ? SLASH : EQUAL;
+    return advance_in_token(lexer) == '.' && is_digit(advance_unmarked(lexer));
   }
 
   if (c == '_' && valid_symbols[UNDER]) {
