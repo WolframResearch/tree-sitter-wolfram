@@ -181,3 +181,314 @@ usage
   (message_name
     (symbol)
     (message_tag)))
+
+================
+Line continuation inside a symbol name
+================
+
+ab\
+cd
+
+---
+
+(source_file
+  (symbol))
+
+================
+Whitespace after a line continuation inside a symbol name
+================
+
+ab\
+  	cd
+
+---
+
+(source_file
+  (symbol))
+
+================
+Two line continuations in a row inside a symbol name
+================
+
+a\
+\
+b
+
+---
+
+(source_file
+  (symbol))
+
+================
+Line continuation before and after a context mark
+================
+
+a\
+`b`\
+c
+
+---
+
+(source_file
+  (symbol))
+
+================
+Whitespace before a line continuation separates two symbols
+================
+
+a \
+b
+
+---
+
+(source_file
+  (implicit_times
+    (symbol)
+    (symbol)))
+
+================
+Line continuation inside a symbol name before a blank line
+================
+
+ab\
+
+cd
+
+---
+
+(source_file
+  (symbol)
+  (symbol))
+
+================
+Line continuation inside an integer
+================
+
+1\
+2
+
+---
+
+(source_file
+  (integer))
+
+================
+Line continuation inside a real, its precision and its exponent
+================
+
+1\
+2.\
+5`\
+3\
+0*^\
+-2
+
+---
+
+(source_file
+  (real))
+
+================
+Line continuation inside a based integer
+================
+
+2^\
+^10\
+1
+
+---
+
+(source_file
+  (integer))
+
+================
+Line continuation inside an integer before ..
+================
+
+1\
+2..
+
+---
+
+(source_file
+  (postfix
+    (integer)))
+
+================
+Line continuation inside a slot
+================
+
+{#\
+1, #a\
+b, #\
+  2}
+
+---
+
+(source_file
+  (group
+    (infix
+      (infix
+        (slot)
+        (slot))
+      (slot))))
+
+================
+Line continuation inside a slot sequence
+================
+
+{#\
+#, ##\
+1}
+
+---
+
+(source_file
+  (group
+    (infix
+      (slot_sequence)
+      (slot_sequence))))
+
+================
+Line continuation inside an operator
+================
+
+a -\
+> b
+
+---
+
+(source_file
+  (binary
+    (symbol)
+    (symbol)))
+
+================
+Line continuation inside three-character operators
+================
+
+{a =\
+=\
+= b, f /\
+/@ x, a :\
+  = b}
+
+---
+
+(source_file
+  (group
+    (infix
+      (infix
+        (infix
+          (symbol)
+          (symbol))
+        (binary
+          (symbol)
+          (symbol)))
+      (binary
+        (symbol)
+        (symbol)))))
+
+================
+Operator before a line continuation that does not continue it
+================
+
+a -\
+b
+
+---
+
+(source_file
+  (infix
+    (symbol)
+    (symbol)))
+
+================
+Line continuation and whitespace between a blank and its head
+================
+
+x_\
+  Integer
+
+---
+
+(source_file
+  (pattern
+    name: (symbol)
+    constraint: (blank)))
+
+================
+Line continuation between a pattern name and its blank
+================
+
+{x\
+_, x\
+  __Integer}
+
+---
+
+(source_file
+  (group
+    (infix
+      (pattern
+        name: (symbol)
+        constraint: (blank))
+      (pattern
+        name: (symbol)
+        constraint: (blank_sequence)))))
+
+================
+Line continuation inside blanks
+================
+
+{_\
+_, _\
+.}
+
+---
+
+(source_file
+  (group
+    (infix
+      (blank_sequence)
+      (blank_default))))
+
+================
+Line continuation inside a message tag and before a second ::
+================
+
+f::us\
+age\
+::en
+
+---
+
+(source_file
+  (message_name
+    (symbol)
+    (message_tag)
+    (message_tag)))
+
+================
+Line continuation inside Out
+================
+
+%\
+%
+
+---
+
+(source_file
+  (out))
+
+================
+Line continuation inside a string
+================
+
+"ab\
+  cd"
+
+---
+
+(source_file
+  (string))
