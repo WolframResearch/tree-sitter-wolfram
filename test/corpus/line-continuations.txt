@@ -492,3 +492,31 @@ Line continuation inside a string
 
 (source_file
   (string))
+
+================
+Line continuation between :: and a quoted message tag
+================
+
+f::\
+"usage"
+
+---
+
+(source_file
+  (message_name
+    (symbol)
+    (message_tag)))
+
+================
+Line continuation inside a quoted message tag
+================
+
+f::"us\
+age"
+
+---
+
+(source_file
+  (message_name
+    (symbol)
+    (message_tag)))

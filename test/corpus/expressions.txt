@@ -1188,3 +1188,117 @@ f:: usage
       (symbol)
       (MISSING message_tag))
     (symbol)))
+
+================
+MessageName - quoted tag
+================
+
+f::"text"
+
+---
+
+(source_file
+  (message_name
+    (symbol)
+    (message_tag)))
+
+================
+MessageName - quoted language tag
+================
+
+f::a::"b"
+
+---
+
+(source_file
+  (message_name
+    (symbol)
+    (message_tag)
+    (message_tag)))
+
+================
+MessageName - quoted tag before a name tag
+================
+
+f::"a"::b
+
+---
+
+(source_file
+  (message_name
+    (symbol)
+    (message_tag)
+    (message_tag)))
+
+================
+MessageName - both tags quoted
+================
+
+f::"a"::"b"
+
+---
+
+(source_file
+  (message_name
+    (symbol)
+    (message_tag)
+    (message_tag)))
+
+================
+MessageName - quoted tag with a space, an escaped quote and a newline
+================
+
+f::"a b\"c
+d"
+
+---
+
+(source_file
+  (message_name
+    (symbol)
+    (message_tag)))
+
+================
+MessageName - quoted tag ends at its closing quote
+================
+
+f::"a"x
+
+---
+
+(source_file
+  (implicit_times
+    (message_name
+      (symbol)
+      (message_tag))
+    (symbol)))
+
+================
+MessageName - string after a quoted tag
+================
+
+f::"a""b"
+
+---
+
+(source_file
+  (implicit_times
+    (message_name
+      (symbol)
+      (message_tag))
+    (string)))
+
+================
+MessageName - quoted tag in an implicit times operand
+================
+
+2f::"a"
+
+---
+
+(source_file
+  (implicit_times
+    (integer)
+    (message_name
+      (symbol)
+      (message_tag))))

@@ -236,6 +236,20 @@ static bool scan_slot(TSLexer *lexer) {
   return true;
 }
 
+// Reads a quoted message tag at its opening quote, to the closing quote. A
+// backslash escapes the character after it, as in a string. Returns false if
+// there is no closing quote.
+static bool scan_quoted_tag(TSLexer *lexer) {
+  do {
+    if (lexer->lookahead == '\\') lexer->advance(lexer, false);
+    if (lexer->eof(lexer)) return false;
+    lexer->advance(lexer, false);
+  } while (lexer->lookahead != '"');
+  lexer->advance(lexer, false);
+  lexer->mark_end(lexer);
+  return true;
+}
+
 static inline bool can_start_name(int32_t c) {
   return can_start_name_char(c) || c == '\\';
 }
@@ -244,7 +258,8 @@ static inline bool can_start_symbol(int32_t c) {
   return can_start_name(c) || c == '`';
 }
 
-// Reads a message tag, blank head or symbol starting at c, whichever is valid
+// Reads a message tag, blank head or symbol starting at c, whichever is valid.
+// A message tag is a name without context marks, or a string: f::"text".
 static bool scan_name_token(TSLexer *lexer, const bool *valid_symbols, bool skipped_whitespace,
                             int32_t c) {
   // A blank head or message tag follows its _ or :: with no whitespace, and
@@ -252,9 +267,9 @@ static bool scan_name_token(TSLexer *lexer, const bool *valid_symbols, bool skip
   // During error recovery every token is valid, so only symbols are read.
   bool may_lex_immediate = !skipped_whitespace && !valid_symbols[ERROR_SENTINEL];
 
-  if (may_lex_immediate && valid_symbols[MESSAGE_TAG] && can_start_name(c)) {
+  if (may_lex_immediate && valid_symbols[MESSAGE_TAG] && (can_start_name(c) || c == '"')) {
     lexer->result_symbol = MESSAGE_TAG;
-    return scan_name(lexer, c) != NAME_ABSENT;
+    return c == '"' ? scan_quoted_tag(lexer) : scan_name(lexer, c) != NAME_ABSENT;
   }
   if (may_lex_immediate && valid_symbols[BLANK_HEAD]) {
     lexer->result_symbol = BLANK_HEAD;
@@ -356,7 +371,7 @@ bool tree_sitter_wolfram_external_scanner_scan(void *payload, TSLexer *lexer, co
     return valid_symbols[symbol];
   }
 
-  if (can_start_symbol(c)) {
+  if (can_start_symbol(c) || c == '"') {
     return scan_name_token(lexer, valid_symbols, skipped_whitespace, c);
   }
 

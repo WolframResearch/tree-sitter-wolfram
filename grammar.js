@@ -227,7 +227,7 @@
       // Head of a blank (_h, __h, ___h), with no whitespace before it
       $._blank_head,
       // Tag after :: (usage and en in f::usage::en), with no whitespace
-      // before it: a name without context marks
+      // before it: a name without context marks, or a string (f::"text")
       $.message_tag,
       // Slot: # or #n or #name or #"name", where n >= 0 and a name has no
       // context marks
@@ -540,7 +540,7 @@
         )),
 
       // f::name is MessageName[f, "name"], f::name::lang is MessageName[f, "name", "lang"]
-      // The tags after :: are unquoted strings, not symbols
+      // A tag after :: is a string, with or without quotes, not a symbol
       message_name: ($) =>
         prec.left(PRECEDENCE_COLONCOLON, seq(
           $._expression,
