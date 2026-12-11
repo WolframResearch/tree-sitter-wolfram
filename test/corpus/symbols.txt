@@ -276,3 +276,16 @@ Context mark with whitespace around it is an error
 Foo ` Bar
 
 ---
+
+================
+Missing operand is a missing symbol
+================
+
+a+
+
+---
+
+(source_file
+  (infix
+    (symbol)
+    (MISSING symbol)))

@@ -413,6 +413,15 @@
 
       _leaf: ($) => choice($.symbol, $.integer, $.real, $.string, $.slot, $.slot_sequence, $.blank, $.blank_default, $.blank_sequence, $.blank_null_sequence, $.named_character, $.out),
 
+      // The external scanner lexes every symbol; the internal lexer never
+      // matches this rule, which covers only names of ASCII characters. The
+      // rule gives symbol a token number below every other operand. Where an
+      // operand is missing, as in a+, tree-sitter inserts the lowest-numbered
+      // token that lets the parse continue, and token numbers follow the
+      // order of the rules, with tokens declared only in externals last.
+      // Keep this rule above integer.
+      symbol: ($) => /[a-zA-Z$][a-zA-Z0-9$]*/,
+
       integer: ($) =>
         token(seq(DIGITS, then("^", "^", BASE_DIGITS), NUMBER_SUFFIX)),
 
