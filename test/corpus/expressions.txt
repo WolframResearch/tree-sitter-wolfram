@@ -1302,3 +1302,41 @@ MessageName - quoted tag in an implicit times operand
     (message_name
       (symbol)
       (message_tag))))
+
+================
+MessageName - comment before the tag is an error
+:error
+================
+
+f::(*c*)usage
+
+---
+
+================
+MessageName - whitespace before the second ::
+================
+
+f::usage ::en
+
+---
+
+(source_file
+  (message_name
+    (symbol)
+    (message_tag)
+    (message_tag)))
+
+================
+MessageName - comment before the second ::
+================
+
+f::usage(*c*)::en
+
+---
+
+(source_file
+  (message_name
+    (symbol)
+    (message_tag)
+    (comment)
+    (message_tag)))

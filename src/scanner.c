@@ -418,6 +418,11 @@ bool tree_sitter_wolfram_external_scanner_scan(void *payload, TSLexer *lexer, co
     return scan_slot(lexer);
   }
 
+  // A message tag is attached to its ::, so no comment can lie between them:
+  // f::(*c*)usage is a syntax error. A message tag is valid only directly
+  // after ::, or during error recovery, when every token is valid.
+  if (valid_symbols[MESSAGE_TAG] && !valid_symbols[ERROR_SENTINEL]) return false;
+
   if (c == '(') {
     lexer->advance(lexer, false);
     if (lexer->lookahead == '*') {

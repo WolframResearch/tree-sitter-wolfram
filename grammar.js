@@ -201,12 +201,6 @@
   // is written with op, except long names (\[Rule]) and |>: a plain "->"
   // would not accept a line continuation.
   (op = (operator) => alias(token(joined(...operator)), operator)),
-  // As token.immediate(string), and also accepts line continuations before
-  // the first character and between characters. The
-  // precedence makes the lexer choose this token over the plain string of the
-  // same characters where both are valid.
-  (immediate = (string) => alias(token.immediate(prec(1, seq(CONTINUATIONS, joined(...string)))), string)),
-
   (module.exports = grammar({
     name: "wolfram",
 
@@ -238,8 +232,9 @@
       $.blank_default,
       $.blank_sequence,
       $.blank_null_sequence,
-      // Tag after :: (usage and en in f::usage::en), with no whitespace
-      // before it: a name without context marks, or a string (f::"text")
+      // Tag after :: (usage and en in f::usage::en), attached to the ::, so
+      // with no whitespace or comment before it: a name without context
+      // marks, or a string (f::"text")
       $.message_tag,
       // Slot: # or #n or #name or #"name", where n >= 0 and a name has no
       // context marks
@@ -404,14 +399,11 @@
         )),
 
       _mul_message_name: ($) =>
-        prec.left(PRECEDENCE_COLONCOLON, seq(
+        prec.right(PRECEDENCE_COLONCOLON, seq(
           $._mul_operand,
           op("::"),
           $.message_tag,
-          optional(seq(
-            immediate("::"),
-            $.message_tag,
-          )),
+          optional(seq(op("::"), $.message_tag)),
         )),
 
       _mul_type_specifier: ($) =>
@@ -509,15 +501,14 @@
 
       // f::name is MessageName[f, "name"], f::name::lang is MessageName[f, "name", "lang"]
       // A tag after :: is a string, with or without quotes, not a symbol
+      // Each tag is attached to its ::. The :: need not be attached to what
+      // is before it: f ::name and f::name ::lang are valid.
       message_name: ($) =>
-        prec.left(PRECEDENCE_COLONCOLON, seq(
+        prec.right(PRECEDENCE_COLONCOLON, seq(
           $._expression,
           op("::"),
           $.message_tag,
-          optional(seq(
-            immediate("::"),
-            $.message_tag,
-          )),
+          optional(seq(op("::"), $.message_tag)),
         )),
 
       // 2 x or 2x is Times[2, x] (implicit multiplication)

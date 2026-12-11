@@ -1145,7 +1145,7 @@
       }
     },
     "_mul_message_name": {
-      "type": "PREC_LEFT",
+      "type": "PREC_RIGHT",
       "value": 184,
       "content": {
         "type": "SEQ",
@@ -1192,36 +1192,23 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "IMMEDIATE_TOKEN",
+                      "type": "TOKEN",
                       "content": {
-                        "type": "PREC",
-                        "value": 1,
-                        "content": {
-                          "type": "SEQ",
-                          "members": [
-                            {
-                              "type": "PATTERN",
-                              "value": "(\\\\(\\r\\n?|\\n)[ \\t]*)*"
-                            },
-                            {
-                              "type": "SEQ",
-                              "members": [
-                                {
-                                  "type": "STRING",
-                                  "value": ":"
-                                },
-                                {
-                                  "type": "PATTERN",
-                                  "value": "(\\\\(\\r\\n?|\\n)[ \\t]*)*"
-                                },
-                                {
-                                  "type": "STRING",
-                                  "value": ":"
-                                }
-                              ]
-                            }
-                          ]
-                        }
+                        "type": "SEQ",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": ":"
+                          },
+                          {
+                            "type": "PATTERN",
+                            "value": "(\\\\(\\r\\n?|\\n)[ \\t]*)*"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": ":"
+                          }
+                        ]
                       }
                     },
                     "named": false,
@@ -2583,7 +2570,7 @@
       }
     },
     "message_name": {
-      "type": "PREC_LEFT",
+      "type": "PREC_RIGHT",
       "value": 184,
       "content": {
         "type": "SEQ",
@@ -2630,36 +2617,23 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "IMMEDIATE_TOKEN",
+                      "type": "TOKEN",
                       "content": {
-                        "type": "PREC",
-                        "value": 1,
-                        "content": {
-                          "type": "SEQ",
-                          "members": [
-                            {
-                              "type": "PATTERN",
-                              "value": "(\\\\(\\r\\n?|\\n)[ \\t]*)*"
-                            },
-                            {
-                              "type": "SEQ",
-                              "members": [
-                                {
-                                  "type": "STRING",
-                                  "value": ":"
-                                },
-                                {
-                                  "type": "PATTERN",
-                                  "value": "(\\\\(\\r\\n?|\\n)[ \\t]*)*"
-                                },
-                                {
-                                  "type": "STRING",
-                                  "value": ":"
-                                }
-                              ]
-                            }
-                          ]
-                        }
+                        "type": "SEQ",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": ":"
+                          },
+                          {
+                            "type": "PATTERN",
+                            "value": "(\\\\(\\r\\n?|\\n)[ \\t]*)*"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": ":"
+                          }
+                        ]
                       }
                     },
                     "named": false,
