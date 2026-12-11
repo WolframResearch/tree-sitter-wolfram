@@ -323,7 +323,7 @@ Repeated on a symbol
 1:0 - 1:1       "{"
 1:1 - 1:4       postfix
 1:1 - 1:2         symbol `a`
-1:2 - 1:4         ".."
+1:2 - 1:4         "operator"
 1:4 - 1:5       "}"
 
 ================
@@ -340,7 +340,7 @@ Repeated on a spaced integer
 1:0 - 1:1       "{"
 1:1 - 1:5       postfix
 1:1 - 1:2         integer `2`
-1:3 - 1:5         ".."
+1:3 - 1:5         "operator"
 1:5 - 1:6       "}"
 
 ================
@@ -357,7 +357,7 @@ Repeated on an integer literal
 1:0 - 1:1       "{"
 1:1 - 1:4       postfix
 1:1 - 1:2         integer `2`
-1:2 - 1:4         ".."
+1:2 - 1:4         "operator"
 1:4 - 1:5       "}"
 
 ================
@@ -374,7 +374,7 @@ RepeatedNull on an integer literal
 1:0 - 1:1       "{"
 1:1 - 1:5       postfix
 1:1 - 1:2         integer `0`
-1:2 - 1:5         "..."
+1:2 - 1:5         "operator"
 1:5 - 1:6       "}"
 
 ================
@@ -390,7 +390,7 @@ Repeated integer times an integer
 1:0 - 1:4     implicit_times
 1:0 - 1:3       postfix
 1:0 - 1:1         integer `1`
-1:1 - 1:3         ".."
+1:1 - 1:3         "operator"
 1:3 - 1:4       integer `2`
 
 ================
@@ -406,7 +406,7 @@ RepeatedNull integer times an integer
 1:0 - 1:5     implicit_times
 1:0 - 1:4       postfix
 1:0 - 1:1         integer `1`
-1:1 - 1:4         "..."
+1:1 - 1:4         "operator"
 1:4 - 1:5       integer `2`
 
 ================
@@ -424,9 +424,9 @@ Repeated integer as a rule left-hand side
 1:0  - 1:1          "{"
 1:1  - 1:4          postfix
 1:1  - 1:2            integer `0`
-1:2  - 1:4            ".."
+1:2  - 1:4            "operator"
 1:4  - 1:5          "}"
-1:6  - 1:8        "->"
+1:6  - 1:8        "operator"
 1:9  - 1:10       integer `0`
 
 ================
@@ -448,7 +448,7 @@ f[a,
 1:3 - 1:4         ","
 2:0 - 2:3         postfix
 2:0 - 2:1           integer `2`
-2:1 - 2:3           ".."
+2:1 - 2:3           "operator"
 2:3 - 2:4       "]"
 
 ================
@@ -465,7 +465,7 @@ Precision mark followed by Repeated
 1:0 - 1:1       "{"
 1:1 - 1:6       postfix
 1:1 - 1:4         real `0.\``
-1:4 - 1:6         ".."
+1:4 - 1:6         "operator"
 1:6 - 1:7       "}"
 
 ================
@@ -480,7 +480,7 @@ Precision mark digits followed by Repeated
 0:0 - 2:0   source_file
 1:0 - 1:5     postfix
 1:0 - 1:3       real `1\`2`
-1:3 - 1:5       ".."
+1:3 - 1:5       "operator"
 
 ================
 Accuracy mark digits on a real followed by RepeatedNull
@@ -494,7 +494,7 @@ Accuracy mark digits on a real followed by RepeatedNull
 0:0 - 2:0   source_file
 1:0 - 1:9     postfix
 1:0 - 1:6       real `1.5\`\`2`
-1:6 - 1:9       "..."
+1:6 - 1:9       "operator"
 
 ================
 Fractional precision mark followed by Repeated
@@ -508,7 +508,7 @@ Fractional precision mark followed by Repeated
 0:0 - 2:0   source_file
 1:0 - 1:7     postfix
 1:0 - 1:5       real `1\`2.5`
-1:5 - 1:7       ".."
+1:5 - 1:7       "operator"
 
 ================
 Signed and leading-dot precision and accuracy values
@@ -558,7 +558,7 @@ Leading-dot precision value followed by Repeated
 0:0 - 2:0   source_file
 1:0 - 1:6     postfix
 1:0 - 1:4       real `1\`.5`
-1:4 - 1:6       ".."
+1:4 - 1:6       "operator"
 
 ================
 Real with a trailing dot before a long name

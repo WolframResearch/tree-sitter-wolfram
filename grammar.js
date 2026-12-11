@@ -18,52 +18,61 @@ const then = (...parts) => optional(seq(CONTINUATIONS, joined(...parts)));
 // One or more characters of a token
 const some = (character) => seq(character, repeat(seq(CONTINUATIONS, character)));
 const DIGITS = some(/[0-9]/);
-// An operator of two or more characters, such as op("->"), with line
+// An operator of two or more characters, such as op(":="), with line
 // continuations accepted between its characters. Its node type is the
-// operator itself, as for a plain string. Every such operator in the rules
-// is written with op, except long names (\[Rule]) and |>: a plain "->"
-// would not accept a line continuation.
+// operator itself, as for a plain string. Every such operator written in
+// the rules is written with op, except long names (\[Times]) and |>: a
+// plain ":=" would not accept a line continuation.
 const op = (operator) => alias(token(joined(...operator)), operator);
 // A blank: its underscores alone, or the underscores that the scanner found
 // a head attached to, then that head
 const blank = (underscores, headed, $) => choice(underscores, seq(headed, field("head", $.symbol)));
 
-// TEMPORARY: the operators of the table that the grammar had rules for
-// before it read the table, so that reading the table changes no parse.
-// Of the long names, only those listed here; of each operator, only its
-// first spelling (\[Name], not the character); and four operators as
-// infix where the table says binary.
-const LONG_NAMES_IN_USE = new Set(
-  [
-    "And", "Conjugate", "ConjugateTranspose", "CubeRoot", "Del", "DirectedEdge", "Divide", "Divides",
-    "DivisionSlash", "Equivalent", "Exists", "ForAll", "Function", "HermitianConjugate", "Implies", "Minus",
-    "MinusPlus", "Nand", "Nor", "Not", "NotExists", "Or", "PlusMinus", "RoundImplies", "Rule", "RuleDelayed",
-    "Sqrt", "Square", "Transpose", "TwoWayRule", "UndirectedEdge", "Xnor", "Xor",
-  ].map((name) => `\\[${name}]`),
-);
-const INFIX_IN_USE = new Set(["\\[Divide]", "\\[DivisionSlash]", "\\[PlusMinus]", "\\[MinusPlus]"]);
-const OPERATORS_IN_USE = OPERATORS.map(({ spellings: [spelling], ...operator }) => ({
-  ...operator,
-  kind: operator.kind === "binary" && INFIX_IN_USE.has(spelling) ? "infix" : operator.kind,
-  spellings: [spelling],
-})).filter(({ spellings: [spelling] }) => !spelling.startsWith("\\[") || LONG_NAMES_IN_USE.has(spelling));
+// The spelling of an operator as a rule inside a token: a long name or a
+// single character is a plain string, and any other spelling accepts line
+// continuations between its characters
+const spelled = (spelling) => (spelling.startsWith("\\[") || spelling.length === 1 ? spelling : joined(...spelling));
 
 // The rules of every operator of one kind in the table. `left` is the left
 // operand of a binary, infix or postfix operator. With `tightOnly`, only
 // the operators that bind tighter than implicit Times.
-const operatorRules = ($, kind, left, tightOnly = false) =>
-  OPERATORS_IN_USE.filter(
+//
+// The parser tells operators apart only where they differ in kind or in
+// precedence, so all the operators of one kind and one precedence are one
+// token, and so one rule: one token for each of the 327 operators would
+// more than double the size of the parse table. The node of every operator
+// of the table has the type "operator"; its text tells which operator it is.
+const operatorRules = ($, kind, left, tightOnly = false) => {
+  const levels = OPERATORS.filter(
     (operator) => operator.kind === kind && (!tightOnly || operator.precedence > PREC.FakeImplicitTimes),
-  ).flatMap(({ precedence, associativity, spellings }) =>
-    spellings.map((spelling) => {
-      // A long name or a single character is a plain string
-      const operator = spelling.startsWith("\\[") || spelling.length === 1 ? spelling : op(spelling);
-      if (kind === "prefix") return prec(precedence, seq(operator, $._expression));
+  ).reduce(
+    (levels, operator) => levels.set(operator.precedence, [...(levels.get(operator.precedence) ?? []), operator]),
+    new Map(),
+  );
+  return [...levels.values()].flatMap((level) => {
+    const [{ precedence, associativity }] = level;
+    const spellings = level.flatMap((operator) => operator.spellings);
+    // The scanner lexes some operators in some places, so each of them is a
+    // token of its own, which the scanner and the internal lexer share
+    const internal = spellings.filter((spelling) => !EXTERNAL_OPERATORS.includes(spelling)).map(spelled);
+    const tokens = [
+      ...(internal.length === 0 ? [] : [token(internal.length === 1 ? internal[0] : choice(...internal))]),
+      ...spellings.filter((spelling) => EXTERNAL_OPERATORS.includes(spelling)),
+    ];
+    return tokens.map((operatorToken) => {
+      const operator = alias(operatorToken, "operator");
+      // A prefix operator takes its operand before a postfix operator of
+      // the same precedence does, as in CodeParser
+      if (kind === "prefix") return prec.left(precedence, seq(operator, $._expression));
       if (kind === "postfix") return prec(precedence, seq(left, operator));
       const rule = seq(left, operator, $._expression);
       return associativity === "right" ? prec.right(precedence, rule) : prec.left(precedence, rule);
-    }),
-  );
+    });
+  });
+};
+
+// The operators of the table that are also in `externals`
+const EXTERNAL_OPERATORS = ["/"];
 
 module.exports = grammar({
   name: "wolfram",
@@ -302,7 +311,10 @@ module.exports = grammar({
 
     file_name: ($) => /([a-zA-Z0-9`\/.\\!\-_:$*~?]|\[[^\s\]]*\])+/,
 
-    named_character: ($) => /\\\[[A-Z][a-zA-Z]*\]/,
+    // A long name that is neither letter-like nor an operator of the grammar.
+    // The lexical precedence is below that of an operator token, which
+    // matches the same characters where the long name is an operator.
+    named_character: ($) => token(prec(-1, /\\\[[A-Z][a-zA-Z]*\]/)),
 
     out: ($) => token(seq(some("%"), then(DIGITS))),
 

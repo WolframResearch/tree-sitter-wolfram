@@ -266,10 +266,10 @@ a \[DirectedEdge] b
     (symbol)))
 
 ================
-Named character - operator character with no operator rule is an operand
+Named character - long name with no operator rule is an operand
 ================
 
-a \[Element] b
+a \[Integral] b
 
 ---
 
