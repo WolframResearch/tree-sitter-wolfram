@@ -259,6 +259,128 @@ static enum TokenType scan_blank(TSLexer *lexer) {
   return (symbol_follows(lexer, c) ? headed : bare)[underscores - 1];
 }
 
+// Returned by the readers of a number's parts in place of the next character,
+// once the lexer has read a character that is not part of the number. The
+// number then ends at the last marked end. No part starts with this value, so
+// the readers that follow read nothing.
+#define NUMBER_ENDED (-1)
+
+// A digit of a number; in a base above 10, set by based, a letter also
+static inline bool is_number_digit(int32_t c, bool based) {
+  return is_digit(c) || (based && is_ascii_letter(c));
+}
+
+// Reads the lookahead and returns the next character, as peek does, without
+// marking the token's end. The character read belongs to the token only if
+// the end is marked after a later one.
+static int32_t advance_unmarked(TSLexer *lexer) {
+  lexer->advance(lexer, false);
+  return peek(lexer);
+}
+
+// Reads digits with an optional point, starting at c: 12, 12., 12.5 or .5.
+// The mantissa of a number has this form, and so does the value of a
+// precision or accuracy mark. Sets *found if it read any, and *point if they
+// hold a point. Returns the character after them, or NUMBER_ENDED.
+//
+// A point directly before another point is not read: 1.. is 1 and then the
+// operator .. (Repeated). A point with no digit on either side is not read.
+//
+// Only the character directly after a point decides this. In 1.\<newline>.
+// a line continuation separates the points, and the first point belongs to
+// the number, as it does in the kernel, which then rejects the second. So the
+// end is marked after the point of 1. before any continuation is read; the
+// end cannot be moved back once marked.
+static int32_t scan_decimal(TSLexer *lexer, int32_t c, bool based, bool *found, bool *point) {
+  *found = false;
+  while (is_number_digit(c, based)) {
+    c = advance_in_token(lexer);
+    *found = true;
+  }
+  if (c != '.') return c;
+
+  lexer->advance(lexer, false);
+  if (lexer->lookahead == '.') return NUMBER_ENDED;
+  if (*found) {
+    lexer->mark_end(lexer);
+    *point = true;
+  }
+  c = peek(lexer);
+  if (!is_number_digit(c, based)) return *found ? c : NUMBER_ENDED;
+
+  *found = *point = true;
+  while (is_number_digit(c, based)) {
+    c = advance_in_token(lexer);
+  }
+  return c;
+}
+
+// Reads the base of a number at its first ^, and the mantissa in that base:
+// the ^^ff.8 of 16^^ff.8. Sets *point if the mantissa holds a point. Without
+// a mantissa the ^^ is not part of the number.
+static int32_t scan_based_mantissa(TSLexer *lexer, bool *point) {
+  bool found;
+
+  if (advance_unmarked(lexer) != '^') return NUMBER_ENDED;
+  int32_t c = scan_decimal(lexer, advance_unmarked(lexer), true, &found, point);
+  return found ? c : NUMBER_ENDED;
+}
+
+// Reads a precision mark (`) or accuracy mark (``) at c, and its value if
+// there is one: an optional sign, then digits with an optional point. A sign
+// is part of the number only if a value follows it: 1`+3 is one number, and
+// 1`+x is 1` plus x.
+static int32_t scan_number_mark(TSLexer *lexer, int32_t c) {
+  bool found, point;
+
+  if (c != '`') return c;
+  c = advance_in_token(lexer);
+  if (c == '`') c = advance_in_token(lexer);
+
+  bool has_sign = c == '+' || c == '-';
+  if (has_sign) c = advance_unmarked(lexer);
+  c = scan_decimal(lexer, c, false, &found, &point);
+  return has_sign && !found ? NUMBER_ENDED : c;
+}
+
+// Reads a scientific-notation exponent at c: *^ with an optional sign, then
+// digits. Without digits none of it is part of the number.
+static void scan_exponent(TSLexer *lexer, int32_t c) {
+  if (c != '*' || advance_unmarked(lexer) != '^') return;
+  c = advance_unmarked(lexer);
+  if (c == '+' || c == '-') c = advance_unmarked(lexer);
+  while (is_digit(c)) {
+    c = advance_in_token(lexer);
+  }
+}
+
+// Reads a number starting at c, a digit or a point:
+//
+//   [base ^^] mantissa [mark [[sign] value]] [*^ [sign] exponent]
+//
+// This is the only definition of a number: grammar.js has no rule for one.
+// The internal lexer cannot read a number, because it cannot look past a
+// point to see whether a second point follows.
+//
+// Each reader marks the token's end after every character known to belong to
+// the number, and reads on without marking where that depends on what
+// follows. The token is whatever lies before the last mark, so reading too
+// far costs nothing.
+//
+// The token is a real if the mantissa holds a point, and an integer
+// otherwise. Returns false if no number starts at c.
+static bool scan_number(TSLexer *lexer, int32_t c) {
+  bool found, point = false;
+
+  c = scan_decimal(lexer, c, false, &found, &point);
+  if (!found) return false;
+  if (c == '^' && !point) c = scan_based_mantissa(lexer, &point);
+  scan_exponent(lexer, scan_number_mark(lexer, c));
+
+  lexer->result_symbol = point ? REAL : INTEGER;
+  return true;
+}
+
 // Reads a slot at a #: # or #n or #name or #"name". Returns false for ##,
 // which starts a slot sequence, lexed by the internal lexer.
 static bool scan_slot(TSLexer *lexer) {
@@ -374,48 +496,11 @@ bool tree_sitter_wolfram_external_scanner_scan(void *payload, TSLexer *lexer, co
     c = skip_whitespace(lexer, true, &skipped_whitespace);
   }
 
-  // A number whose digits end immediately before `..` takes no trailing dot:
-  // the `..` is Repeated (or the start of `...`, RepeatedNull). The internal
-  // lexer cannot see past the dot, so without this it reads `2..` as the real
-  // `2.` followed by a Dot. A trailing dot can follow the leading digits
-  // (`2..`) or the digits of a precision or accuracy mark (`2`3..`, `2.5``3..`).
-  // The token end is marked after each character of the number, and not after
-  // the dots. Every other number returns false and goes to the internal lexer.
-  // The token type matches what the internal lexer would give the same
-  // characters.
-  if ((valid_symbols[INTEGER] || valid_symbols[REAL]) && is_digit(c)) {
-    enum TokenType symbol = INTEGER;
-
-    while (is_digit(c)) {
-      c = advance_in_token(lexer);
-    }
-
-    if (c == '.') {
-      lexer->advance(lexer, false);
-      c = peek(lexer);
-      if (c == '.') {
-        lexer->result_symbol = INTEGER;
-        return valid_symbols[INTEGER];
-      }
-      symbol = REAL;
-      while (is_digit(c)) {
-        c = advance_in_token(lexer);
-      }
-    }
-
-    if (c != '`') return false;
-    c = advance_in_token(lexer);
-    if (c == '`') c = advance_in_token(lexer);
-    while (is_digit(c)) {
-      c = advance_in_token(lexer);
-    }
-
-    if (c != '.') return false;
-    lexer->advance(lexer, false);
-    if (peek(lexer) != '.') return false;
-
-    lexer->result_symbol = symbol;
-    return valid_symbols[symbol];
+  // Both number tokens are valid in the same places. A point starts a number
+  // only if a digit follows; otherwise scan_number returns false and the
+  // internal lexer reads the point as an operator.
+  if (valid_symbols[INTEGER] && (is_digit(c) || c == '.')) {
+    return scan_number(lexer, c);
   }
 
   if (c == '_' && valid_symbols[UNDER]) {

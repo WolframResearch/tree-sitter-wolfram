@@ -186,15 +186,6 @@
   // One or more characters of a token
   (some = (character) => seq(character, repeat(seq(CONTINUATIONS, character)))),
   (DIGITS = some(/[0-9]/)),
-  // Digits of a number in a base up to 36
-  (BASE_DIGITS = some(/[0-9a-zA-Z]/)),
-  // What may follow the mantissa of a number: a precision (`) or accuracy
-  // (``) mark with an optional integer or real value, then a
-  // scientific-notation exponent
-  (NUMBER_SUFFIX = seq(
-    then(seq("`", then("`"), then(seq(DIGITS, then("."), then(DIGITS))))),
-    then("*", "^", then(/[-+]/), DIGITS),
-  )),
   // An operator of two or more characters, such as op("->"), with line
   // continuations accepted between its characters. Its node type is the
   // operator itself, as for a plain string. Every such operator in the rules
@@ -218,6 +209,10 @@
     externals: ($) => [
       $.comment,
       $._statement_sep,
+      // A number. The scanner lexes all of every number, because a point
+      // belongs to a number only if no second point follows it (1.. is 1
+      // and then Repeated), and the internal lexer cannot look ahead. A real
+      // has a point in its mantissa; an integer has none.
       $.integer,
       $.real,
       // Name segments joined by context marks: x, a`b, `a`b, \[Alpha]1
@@ -430,24 +425,9 @@
       // rule gives symbol a token number below every other operand. Where an
       // operand is missing, as in a+, tree-sitter inserts the lowest-numbered
       // token that lets the parse continue, and token numbers follow the
-      // order of the rules, with tokens declared only in externals last.
-      // Keep this rule above integer.
+      // order of the rules, with tokens declared only in externals, such
+      // as integer, last.
       symbol: ($) => /[a-zA-Z$][a-zA-Z0-9$]*/,
-
-      integer: ($) =>
-        token(seq(DIGITS, then("^", "^", BASE_DIGITS), NUMBER_SUFFIX)),
-
-      real: ($) =>
-        token(
-          seq(
-            choice(
-              joined(DIGITS, "^", "^", choice(seq(joined(BASE_DIGITS, "."), then(BASE_DIGITS)), joined(".", BASE_DIGITS))),
-              seq(joined(DIGITS, "."), then(DIGITS)),
-              joined(".", DIGITS),
-            ),
-            NUMBER_SUFFIX,
-          ),
-        ),
 
       string: ($) => /\"([^\"\\]|\\(.|\n))*\"/,
 
