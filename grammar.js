@@ -212,7 +212,8 @@
       // A number. The scanner lexes all of every number, because a point
       // belongs to a number only if no second point follows it (1.. is 1
       // and then Repeated), and the internal lexer cannot look ahead. A real
-      // has a point in its mantissa; an integer has none.
+      // has a point in its mantissa or a precision or accuracy mark; an
+      // integer has neither.
       $.integer,
       $.real,
       // Name segments joined by context marks: x, a`b, `a`b, \[Alpha]1

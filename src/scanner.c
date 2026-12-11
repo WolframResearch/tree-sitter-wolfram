@@ -329,11 +329,12 @@ static int32_t scan_based_mantissa(TSLexer *lexer, bool *point) {
 // Reads a precision mark (`) or accuracy mark (``) at c, and its value if
 // there is one: an optional sign, then digits with an optional point. A sign
 // is part of the number only if a value follows it: 1`+3 is one number, and
-// 1`+x is 1` plus x.
-static int32_t scan_number_mark(TSLexer *lexer, int32_t c) {
+// 1`+x is 1` plus x. Sets *mark if it read a mark.
+static int32_t scan_number_mark(TSLexer *lexer, int32_t c, bool *mark) {
   bool found, point;
 
   if (c != '`') return c;
+  *mark = true;
   c = advance_in_token(lexer);
   if (c == '`') c = advance_in_token(lexer);
 
@@ -367,17 +368,17 @@ static void scan_exponent(TSLexer *lexer, int32_t c) {
 // follows. The token is whatever lies before the last mark, so reading too
 // far costs nothing.
 //
-// The token is a real if the mantissa holds a point, and an integer
-// otherwise. Returns false if no number starts at c.
+// The token is a real if the mantissa holds a point or a mark follows it, as
+// in 2`10, and an integer otherwise. Returns false if no number starts at c.
 static bool scan_number(TSLexer *lexer, int32_t c) {
-  bool found, point = false;
+  bool found, point = false, mark = false;
 
   c = scan_decimal(lexer, c, false, &found, &point);
   if (!found) return false;
   if (c == '^' && !point) c = scan_based_mantissa(lexer, &point);
-  scan_exponent(lexer, scan_number_mark(lexer, c));
+  scan_exponent(lexer, scan_number_mark(lexer, c, &mark));
 
-  lexer->result_symbol = point ? REAL : INTEGER;
+  lexer->result_symbol = point || mark ? REAL : INTEGER;
   return true;
 }
 
