@@ -2431,30 +2431,6 @@
     }
   },
   {
-    "type": "!",
-    "named": false
-  },
-  {
-    "type": "!!",
-    "named": false
-  },
-  {
-    "type": "!=",
-    "named": false
-  },
-  {
-    "type": "&",
-    "named": false
-  },
-  {
-    "type": "&&",
-    "named": false
-  },
-  {
-    "type": "'",
-    "named": false
-  },
-  {
     "type": "(",
     "named": false
   },
@@ -2467,99 +2443,11 @@
     "named": false
   },
   {
-    "type": "**",
-    "named": false
-  },
-  {
-    "type": "*=",
-    "named": false
-  },
-  {
-    "type": "+",
-    "named": false
-  },
-  {
-    "type": "++",
-    "named": false
-  },
-  {
-    "type": "+=",
-    "named": false
-  },
-  {
     "type": ",",
     "named": false
   },
   {
-    "type": "-",
-    "named": false
-  },
-  {
-    "type": "--",
-    "named": false
-  },
-  {
-    "type": "-=",
-    "named": false
-  },
-  {
-    "type": "->",
-    "named": false
-  },
-  {
-    "type": ".",
-    "named": false
-  },
-  {
-    "type": "..",
-    "named": false
-  },
-  {
-    "type": "...",
-    "named": false
-  },
-  {
-    "type": "/",
-    "named": false
-  },
-  {
-    "type": "/*",
-    "named": false
-  },
-  {
-    "type": "/.",
-    "named": false
-  },
-  {
-    "type": "//",
-    "named": false
-  },
-  {
-    "type": "//.",
-    "named": false
-  },
-  {
-    "type": "//=",
-    "named": false
-  },
-  {
-    "type": "//@",
-    "named": false
-  },
-  {
     "type": "/:",
-    "named": false
-  },
-  {
-    "type": "/;",
-    "named": false
-  },
-  {
-    "type": "/=",
-    "named": false
-  },
-  {
-    "type": "/@",
     "named": false
   },
   {
@@ -2575,10 +2463,6 @@
     "named": false
   },
   {
-    "type": ":>",
-    "named": false
-  },
-  {
     "type": ";",
     "named": false
   },
@@ -2587,23 +2471,7 @@
     "named": false
   },
   {
-    "type": "<",
-    "named": false
-  },
-  {
-    "type": "<->",
-    "named": false
-  },
-  {
     "type": "<<",
-    "named": false
-  },
-  {
-    "type": "<=",
-    "named": false
-  },
-  {
-    "type": "<>",
     "named": false
   },
   {
@@ -2615,27 +2483,7 @@
     "named": false
   },
   {
-    "type": "=!=",
-    "named": false
-  },
-  {
     "type": "=.",
-    "named": false
-  },
-  {
-    "type": "==",
-    "named": false
-  },
-  {
-    "type": "===",
-    "named": false
-  },
-  {
-    "type": ">",
-    "named": false
-  },
-  {
-    "type": ">=",
     "named": false
   },
   {
@@ -2647,26 +2495,6 @@
     "named": false
   },
   {
-    "type": "?",
-    "named": false
-  },
-  {
-    "type": "@",
-    "named": false
-  },
-  {
-    "type": "@*",
-    "named": false
-  },
-  {
-    "type": "@@",
-    "named": false
-  },
-  {
-    "type": "@@@",
-    "named": false
-  },
-  {
     "type": "[",
     "named": false
   },
@@ -2675,143 +2503,11 @@
     "named": false
   },
   {
-    "type": "\\[And]",
-    "named": false
-  },
-  {
-    "type": "\\[ConjugateTranspose]",
-    "named": false
-  },
-  {
-    "type": "\\[Conjugate]",
-    "named": false
-  },
-  {
-    "type": "\\[CubeRoot]",
-    "named": false
-  },
-  {
-    "type": "\\[Del]",
-    "named": false
-  },
-  {
-    "type": "\\[DirectedEdge]",
-    "named": false
-  },
-  {
-    "type": "\\[Divide]",
-    "named": false
-  },
-  {
-    "type": "\\[Divides]",
-    "named": false
-  },
-  {
-    "type": "\\[DivisionSlash]",
-    "named": false
-  },
-  {
-    "type": "\\[Equivalent]",
-    "named": false
-  },
-  {
-    "type": "\\[Exists]",
-    "named": false
-  },
-  {
-    "type": "\\[ForAll]",
-    "named": false
-  },
-  {
-    "type": "\\[Function]",
-    "named": false
-  },
-  {
-    "type": "\\[HermitianConjugate]",
-    "named": false
-  },
-  {
-    "type": "\\[Implies]",
-    "named": false
-  },
-  {
     "type": "\\[InvisibleTimes]",
     "named": false
   },
   {
-    "type": "\\[MinusPlus]",
-    "named": false
-  },
-  {
-    "type": "\\[Minus]",
-    "named": false
-  },
-  {
-    "type": "\\[Nand]",
-    "named": false
-  },
-  {
-    "type": "\\[Nor]",
-    "named": false
-  },
-  {
-    "type": "\\[NotExists]",
-    "named": false
-  },
-  {
-    "type": "\\[Not]",
-    "named": false
-  },
-  {
-    "type": "\\[Or]",
-    "named": false
-  },
-  {
-    "type": "\\[PlusMinus]",
-    "named": false
-  },
-  {
-    "type": "\\[RoundImplies]",
-    "named": false
-  },
-  {
-    "type": "\\[RuleDelayed]",
-    "named": false
-  },
-  {
-    "type": "\\[Rule]",
-    "named": false
-  },
-  {
-    "type": "\\[Sqrt]",
-    "named": false
-  },
-  {
-    "type": "\\[Square]",
-    "named": false
-  },
-  {
     "type": "\\[Times]",
-    "named": false
-  },
-  {
-    "type": "\\[Transpose]",
-    "named": false
-  },
-  {
-    "type": "\\[TwoWayRule]",
-    "named": false
-  },
-  {
-    "type": "\\[UndirectedEdge]",
-    "named": false
-  },
-  {
-    "type": "\\[Xnor]",
-    "named": false
-  },
-  {
-    "type": "\\[Xor]",
     "named": false
   },
   {
@@ -2820,18 +2516,6 @@
   },
   {
     "type": "]]",
-    "named": false
-  },
-  {
-    "type": "^",
-    "named": false
-  },
-  {
-    "type": "^:=",
-    "named": false
-  },
-  {
-    "type": "^=",
     "named": false
   },
   {
@@ -2876,6 +2560,10 @@
     "named": true
   },
   {
+    "type": "operator",
+    "named": false
+  },
+  {
     "type": "out",
     "named": true
   },
@@ -2908,19 +2596,7 @@
     "named": false
   },
   {
-    "type": "|",
-    "named": false
-  },
-  {
-    "type": "|->",
-    "named": false
-  },
-  {
     "type": "|>",
-    "named": false
-  },
-  {
-    "type": "||",
     "named": false
   },
   {
@@ -2929,10 +2605,6 @@
   },
   {
     "type": "~",
-    "named": false
-  },
-  {
-    "type": "~~",
     "named": false
   }
 ]

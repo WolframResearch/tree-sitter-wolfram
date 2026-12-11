@@ -1,0 +1,259 @@
+================
+Equilibrium is an infix operator
+================
+
+a \[Equilibrium] b
+
+---
+
+(source_file
+  (infix
+    (symbol)
+    (symbol)))
+
+================
+Distributed is an infix operator
+================
+
+x \[Distributed] NormalDistribution[0, 1]
+
+---
+
+(source_file
+  (infix
+    (symbol)
+    (call
+      (symbol)
+      (infix
+        (integer)
+        (integer)))))
+
+================
+Distributed binds less tightly than Equal
+================
+
+x \[Distributed] a == b
+
+---
+
+(source_file
+  (infix
+    (symbol)
+    (infix
+      (symbol)
+      (symbol))))
+
+================
+Equilibrium has the precedence of Equal
+================
+
+a == b \[Equilibrium] c + d
+
+---
+
+(source_file
+  (infix
+    (infix
+      (symbol)
+      (symbol))
+    (infix
+      (symbol)
+      (symbol))))
+
+================
+Operator written as its character
+:cst
+================
+
+a ∈ b
+
+---
+
+0:0 - 2:0   source_file
+1:0 - 1:7     infix
+1:0 - 1:1       symbol `a`
+1:2 - 1:5       "operator"
+1:6 - 1:7       symbol `b`
+
+================
+Operator written as a private use character (Distributed)
+:cst
+================
+
+x  y
+
+---
+
+0:0 - 2:0   source_file
+1:0 - 1:7     infix
+1:0 - 1:1       symbol `x`
+1:2 - 1:5       "operator"
+1:6 - 1:7       symbol `y`
+
+================
+The character U+2192 is RightArrow, not Rule
+================
+
+a → b || c
+
+---
+
+(source_file
+  (infix
+    (infix
+      (symbol)
+      (symbol))
+    (symbol)))
+
+================
+Divide is binary and left-associative
+================
+
+a \[Divide] b \[Divide] c
+
+---
+
+(source_file
+  (binary
+    (binary
+      (symbol)
+      (symbol))
+    (symbol)))
+
+================
+Divides is infix
+================
+
+a \[Divides] b
+
+---
+
+(source_file
+  (infix
+    (symbol)
+    (symbol)))
+
+================
+PlusMinus between operands is binary
+================
+
+a \[PlusMinus] b
+
+---
+
+(source_file
+  (binary
+    (symbol)
+    (symbol)))
+
+================
+PlusMinus before an operand is prefix
+================
+
+\[PlusMinus] a
+
+---
+
+(source_file
+  (prefix
+    (symbol)))
+
+================
+Right-associative binary long name
+================
+
+a \[SuchThat] b \[SuchThat] c
+
+---
+
+(source_file
+  (binary
+    (symbol)
+    (binary
+      (symbol)
+      (symbol))))
+
+================
+Long name operator that binds tighter than implicit Times
+================
+
+2 a \[Cross] b
+
+---
+
+(source_file
+  (implicit_times
+    (integer)
+    (infix
+      (symbol)
+      (symbol))))
+
+================
+Long name operator that binds less tightly than implicit Times
+================
+
+2 a \[Element] b c
+
+---
+
+(source_file
+  (infix
+    (implicit_times
+      (integer)
+      (symbol))
+    (implicit_times
+      (symbol)
+      (symbol))))
+
+================
+Prefix operator takes its operand before a postfix operator of the same precedence
+================
+
+\[InvisiblePrefixScriptBase] a \[InvisiblePostfixScriptBase]
+
+---
+
+(source_file
+  (postfix
+    (prefix
+      (symbol))))
+
+================
+Every operator of the table has the node type operator
+:cst
+================
+
+-a + b!
+
+---
+
+0:0 - 2:0   source_file
+1:0 - 1:7     infix
+1:0 - 1:2       prefix
+1:0 - 1:1         "operator"
+1:1 - 1:2         symbol `a`
+1:3 - 1:4       "operator"
+1:5 - 1:7       postfix
+1:5 - 1:6         symbol `b`
+1:6 - 1:7         "operator"
+
+================
+Operators with a rule of their own keep their own node type
+:cst
+================
+
+a := b; c * d
+
+---
+
+0:0  - 2:0    source_file
+1:0  - 1:13     infix
+1:0  - 1:6        binary
+1:0  - 1:1          symbol `a`
+1:2  - 1:4          ":="
+1:5  - 1:6          symbol `b`
+1:6  - 1:7        ";"
+1:8  - 1:13       infix
+1:8  - 1:9          symbol `c`
+1:10 - 1:11         "*"
+1:12 - 1:13         symbol `d`
