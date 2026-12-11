@@ -201,6 +201,10 @@
   // is written with op, except long names (\[Rule]) and |>: a plain "->"
   // would not accept a line continuation.
   (op = (operator) => alias(token(joined(...operator)), operator)),
+  // A blank: its underscores alone, or the underscores that the scanner found
+  // a head attached to, then that head
+  (blank = (underscores, headed, $) => choice(underscores, seq(headed, field("head", $.symbol)))),
+
   (module.exports = grammar({
     name: "wolfram",
 
@@ -224,14 +228,18 @@
       // ahead from the end of the symbol to decide this, so the grammar needs
       // no other way to tell x_ from x _, which is Times[x, Blank[]].
       $._pattern_name,
-      // Blanks, each lexed whole: the underscores, then for all but _. an
-      // optional attached head, which is a symbol. _h is Blank[h]; _ h and
-      // _(**)h are Times[Blank[], h].
-      $.blank,
-      // _. is Optional[Blank[]]
+      // The underscores of a blank: _, __ or ___. A blank may have a head, a
+      // symbol attached to the underscores: _h is Blank[h]; _ h and _(**)h
+      // are Times[Blank[], h]. The scanner reads ahead from the underscores,
+      // and lexes them as the _headed token if a head is attached.
+      $._under,
+      $._under_headed,
+      $._under_under,
+      $._under_under_headed,
+      $._under_under_under,
+      $._under_under_under_headed,
+      // _. is Optional[Blank[]], lexed whole
       $.blank_default,
-      $.blank_sequence,
-      $.blank_null_sequence,
       // Tag after :: (usage and en in f::usage::en), attached to the ::, so
       // with no whitespace or comment before it: a name without context
       // marks, or a string (f::"text")
@@ -445,6 +453,16 @@
 
       // ## or ##n — SlotSequence
       slot_sequence: ($) => token(seq(joined("#", "#"), then(DIGITS))),
+
+      // _ with optional head: _, _Integer
+      blank: ($) => blank(alias($._under, "_"), alias($._under_headed, "_"), $),
+
+      // __ with optional head: __, __Integer
+      blank_sequence: ($) => blank(alias($._under_under, "__"), alias($._under_under_headed, "__"), $),
+
+      // ___ with optional head: ___, ___Integer
+      blank_null_sequence: ($) =>
+        blank(alias($._under_under_under, "___"), alias($._under_under_under_headed, "___"), $),
 
       // Operand of <<, >> and >>>: a string, or a file name without quotes.
       // An unquoted file name holds letters, digits, the characters

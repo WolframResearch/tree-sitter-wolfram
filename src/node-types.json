@@ -123,6 +123,54 @@
     }
   },
   {
+    "type": "blank",
+    "named": true,
+    "fields": {
+      "head": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "symbol",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "blank_null_sequence",
+    "named": true,
+    "fields": {
+      "head": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "symbol",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "blank_sequence",
+    "named": true,
+    "fields": {
+      "head": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "symbol",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "call",
     "named": true,
     "fields": {
@@ -2711,19 +2759,19 @@
     "named": false
   },
   {
-    "type": "blank",
-    "named": true
+    "type": "_",
+    "named": false
+  },
+  {
+    "type": "__",
+    "named": false
+  },
+  {
+    "type": "___",
+    "named": false
   },
   {
     "type": "blank_default",
-    "named": true
-  },
-  {
-    "type": "blank_null_sequence",
-    "named": true
-  },
-  {
-    "type": "blank_sequence",
     "named": true
   },
   {

@@ -13,10 +13,13 @@ enum TokenType {
   REAL,
   SYMBOL,
   PATTERN_NAME,
-  BLANK,
+  UNDER,
+  UNDER_HEADED,
+  UNDER_UNDER,
+  UNDER_UNDER_HEADED,
+  UNDER_UNDER_UNDER,
+  UNDER_UNDER_UNDER_HEADED,
   BLANK_DEFAULT,
-  BLANK_SEQUENCE,
-  BLANK_NULL_SEQUENCE,
   MESSAGE_TAG,
   SLOT,
   ERROR_SENTINEL
@@ -222,14 +225,26 @@ static bool scan_symbol(TSLexer *lexer, int32_t c, int32_t *after) {
   }
 }
 
-// Reads a blank at its first _: one to three underscores, then either the dot
-// of _. or an optional head, which is a symbol. The head and the dot are
-// attached to the underscores, so a blank is one token: no whitespace or
-// comment can lie inside it.
+// Returns whether a symbol starts at c, reading ahead without marking the
+// token's end.
+static bool symbol_follows(TSLexer *lexer, int32_t c) {
+  if (c == '`') {
+    lexer->advance(lexer, false);
+    c = peek(lexer);
+  }
+  if (c == '\\') return scan_letterlike_long_name(lexer);
+  return can_start_name_char(c);
+}
+
+// Reads the underscores of a blank at the first one: _, __ or ___, or all of
+// _. (a blank with a default). Reads ahead for a head, a symbol attached to
+// the underscores, and returns the _HEADED token type if there is one. The
+// head is then the next token, lexed as a symbol.
 static enum TokenType scan_blank(TSLexer *lexer) {
-  static const enum TokenType types[] = {BLANK, BLANK_SEQUENCE, BLANK_NULL_SEQUENCE};
+  static const enum TokenType bare[] = {UNDER, UNDER_UNDER, UNDER_UNDER_UNDER};
+  static const enum TokenType headed[] = {UNDER_HEADED, UNDER_UNDER_HEADED,
+                                          UNDER_UNDER_UNDER_HEADED};
   unsigned underscores = 1;
-  int32_t after;
 
   int32_t c = advance_in_token(lexer);
   while (c == '_' && underscores < 3) {
@@ -241,8 +256,7 @@ static enum TokenType scan_blank(TSLexer *lexer) {
     lexer->mark_end(lexer);
     return BLANK_DEFAULT;
   }
-  scan_symbol(lexer, c, &after);
-  return types[underscores - 1];
+  return (symbol_follows(lexer, c) ? headed : bare)[underscores - 1];
 }
 
 // Reads a slot at a #: # or #n or #name or #"name". Returns false for ##,
@@ -404,7 +418,7 @@ bool tree_sitter_wolfram_external_scanner_scan(void *payload, TSLexer *lexer, co
     return valid_symbols[symbol];
   }
 
-  if (c == '_' && valid_symbols[BLANK]) {
+  if (c == '_' && valid_symbols[UNDER]) {
     lexer->result_symbol = scan_blank(lexer);
     return valid_symbols[lexer->result_symbol];
   }

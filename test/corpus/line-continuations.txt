@@ -166,7 +166,8 @@ Integer
 (source_file
   (pattern
     name: (symbol)
-    constraint: (blank)))
+    constraint: (blank
+      head: (symbol))))
 
 ================
 Line continuation between :: and a message tag
@@ -415,7 +416,8 @@ x_\
 (source_file
   (pattern
     name: (symbol)
-    constraint: (blank)))
+    constraint: (blank
+      head: (symbol))))
 
 ================
 Line continuation between a pattern name and its blank
@@ -435,7 +437,8 @@ _, x\
         constraint: (blank))
       (pattern
         name: (symbol)
-        constraint: (blank_sequence)))))
+        constraint: (blank_sequence
+          head: (symbol))))))
 
 ================
 Line continuation inside blanks

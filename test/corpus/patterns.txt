@@ -18,7 +18,8 @@ _Integer
 ---
 
 (source_file
-  (blank))
+  (blank
+    (symbol)))
 
 ================
 BlankSequence
@@ -66,7 +67,8 @@ x_Integer
 (source_file
   (pattern
     name: (symbol)
-    constraint: (blank)))
+    constraint: (blank
+      head: (symbol))))
 
 ================
 Named pattern - BlankSequence
@@ -112,7 +114,8 @@ a _.
     (blank))
   (implicit_times
     (symbol)
-    (blank))
+    (blank
+      (symbol)))
   (implicit_times
     (symbol)
     (blank_sequence))
@@ -454,11 +457,13 @@ Repeated - pattern in list
 1:1  - 1:7          infix
 1:1  - 1:3            pattern
 1:1  - 1:2              name: symbol `x`
-1:2  - 1:3              constraint: blank `_`
+1:2  - 1:3              constraint: blank
+1:2  - 1:3                "_"
 1:3  - 1:4            ","
 1:5  - 1:7            pattern
 1:5  - 1:6              name: symbol `y`
-1:6  - 1:7              constraint: blank `_`
+1:6  - 1:7              constraint: blank
+1:6  - 1:7                "_"
 1:7  - 1:8          "}"
 1:8  - 1:10       ".."
 
@@ -478,11 +483,13 @@ RepeatedNull - pattern in list
 1:1  - 1:7          infix
 1:1  - 1:3            pattern
 1:1  - 1:2              name: symbol `x`
-1:2  - 1:3              constraint: blank `_`
+1:2  - 1:3              constraint: blank
+1:2  - 1:3                "_"
 1:3  - 1:4            ","
 1:5  - 1:7            pattern
 1:5  - 1:6              name: symbol `y`
-1:6  - 1:7              constraint: blank `_`
+1:6  - 1:7              constraint: blank
+1:6  - 1:7                "_"
 1:7  - 1:8          "}"
 1:8  - 1:11       "..."
 
@@ -500,9 +507,11 @@ Repeated in list pattern
 1:0 - 1:5       group
 1:0 - 1:1         "{"
 1:1 - 1:4         infix
-1:1 - 1:2           blank `_`
+1:1 - 1:2           blank
+1:1 - 1:2             "_"
 1:2 - 1:3           ","
-1:3 - 1:4           blank `_`
+1:3 - 1:4           blank
+1:3 - 1:4             "_"
 1:4 - 1:5         "}"
 1:5 - 1:7       ".."
 
@@ -541,8 +550,10 @@ _Integer | _Real
 
 (source_file
   (infix
-    (blank)
-    (blank)))
+    (blank
+      (symbol))
+    (blank
+      (symbol))))
 
 ================
 Named pattern with head - BlankSequence
@@ -555,7 +566,8 @@ x__Integer
 (source_file
   (pattern
     name: (symbol)
-    constraint: (blank_sequence)))
+    constraint: (blank_sequence
+      head: (symbol))))
 
 ================
 Named pattern with head - BlankNullSequence
@@ -568,7 +580,8 @@ x___Integer
 (source_file
   (pattern
     name: (symbol)
-    constraint: (blank_null_sequence)))
+    constraint: (blank_null_sequence
+      head: (symbol))))
 
 ================
 Default in sum
@@ -596,7 +609,8 @@ _\[Alpha]
 ---
 
 (source_file
-  (blank))
+  (blank
+    (symbol)))
 
 ================
 Blank with dollar head
@@ -607,7 +621,8 @@ _$Foo
 ---
 
 (source_file
-  (blank))
+  (blank
+    (symbol)))
 
 ================
 BlankSequence with context-qualified head
@@ -618,7 +633,8 @@ __Foo`Bar
 ---
 
 (source_file
-  (blank_sequence))
+  (blank_sequence
+    (symbol)))
 
 ================
 Named pattern - BlankNullSequence with relative-context head
@@ -631,7 +647,8 @@ x___`Ctx`h
 (source_file
   (pattern
     name: (symbol)
-    constraint: (blank_null_sequence)))
+    constraint: (blank_null_sequence
+      head: (symbol))))
 
 ================
 Blank, space, symbol - implicit product
@@ -672,7 +689,8 @@ x(*c*)_Integer
   (implicit_times
     (symbol)
     (comment)
-    (blank)))
+    (blank
+      (symbol))))
 
 ================
 Comment between a pattern and a symbol detaches the head
@@ -698,3 +716,5 @@ Comment between a blank and a dot is an error
 x_(*c*).
 
 ---
+
+
