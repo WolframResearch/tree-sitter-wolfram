@@ -1837,29 +1837,12 @@
             }
           },
           {
-            "type": "ALIAS",
-            "content": {
-              "type": "TOKEN",
-              "content": {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "STRING",
-                    "value": "["
-                  },
-                  {
-                    "type": "PATTERN",
-                    "value": "(\\\\(\\r\\n?|\\n)[ \\t]*)*"
-                  },
-                  {
-                    "type": "STRING",
-                    "value": "["
-                  }
-                ]
-              }
-            },
-            "named": false,
-            "value": "[["
+            "type": "STRING",
+            "value": "["
+          },
+          {
+            "type": "STRING",
+            "value": "["
           },
           {
             "type": "CHOICE",
@@ -1878,29 +1861,12 @@
             ]
           },
           {
-            "type": "ALIAS",
-            "content": {
-              "type": "TOKEN",
-              "content": {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "STRING",
-                    "value": "]"
-                  },
-                  {
-                    "type": "PATTERN",
-                    "value": "(\\\\(\\r\\n?|\\n)[ \\t]*)*"
-                  },
-                  {
-                    "type": "STRING",
-                    "value": "]"
-                  }
-                ]
-              }
-            },
-            "named": false,
-            "value": "]]"
+            "type": "STRING",
+            "value": "]"
+          },
+          {
+            "type": "STRING",
+            "value": "]"
           }
         ]
       }
@@ -8633,29 +8599,12 @@
             }
           },
           {
-            "type": "ALIAS",
-            "content": {
-              "type": "TOKEN",
-              "content": {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "STRING",
-                    "value": "["
-                  },
-                  {
-                    "type": "PATTERN",
-                    "value": "(\\\\(\\r\\n?|\\n)[ \\t]*)*"
-                  },
-                  {
-                    "type": "STRING",
-                    "value": "["
-                  }
-                ]
-              }
-            },
-            "named": false,
-            "value": "[["
+            "type": "STRING",
+            "value": "["
+          },
+          {
+            "type": "STRING",
+            "value": "["
           },
           {
             "type": "CHOICE",
@@ -8674,29 +8623,12 @@
             ]
           },
           {
-            "type": "ALIAS",
-            "content": {
-              "type": "TOKEN",
-              "content": {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "STRING",
-                    "value": "]"
-                  },
-                  {
-                    "type": "PATTERN",
-                    "value": "(\\\\(\\r\\n?|\\n)[ \\t]*)*"
-                  },
-                  {
-                    "type": "STRING",
-                    "value": "]"
-                  }
-                ]
-              }
-            },
-            "named": false,
-            "value": "]]"
+            "type": "STRING",
+            "value": "]"
+          },
+          {
+            "type": "STRING",
+            "value": "]"
           }
         ]
       }

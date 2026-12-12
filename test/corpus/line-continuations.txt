@@ -523,3 +523,18 @@ age"
   (message_name
     (symbol)
     (message_tag)))
+
+================
+Line continuation between the brackets of a part
+================
+
+a[\
+[1]\
+]
+
+---
+
+(source_file
+  (part
+    head: (symbol)
+    arguments: (integer)))

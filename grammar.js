@@ -249,12 +249,15 @@ module.exports = grammar({
         "]",
       )),
 
+    // NOTE: mirrored in `part`; keep the two in sync.
     _mul_part: ($) =>
       prec(PREC.Call, seq(
         field("head", $._mul_operand),
-        op("[["),
+        "[",
+        "[",
         optional(field("arguments", $._sequence)),
-        op("]]"),
+        "]",
+        "]",
       )),
 
     _mul_message_name: ($) =>
@@ -468,14 +471,28 @@ module.exports = grammar({
         ),
       ),
 
+    // a[[i]] is Part[a, i]. The brackets are four separate tokens, as in
+    // CodeParser: whitespace, a comment or a line continuation may lie
+    // between the two brackets of a pair, so a[ [i] ] is also Part[a, i].
+    // No expression starts with [, so a second [ directly inside the first
+    // always opens a part.
+    //
+    // A token for ]] would also conflict with ] in the lexer. tree-sitter
+    // does not merge two parse states if that adds a token that conflicts
+    // with one already valid, so the states inside [[ ]] would stay apart
+    // from the states inside every other bracket, which they otherwise
+    // equal: as tokens, [[ and ]] grow the parse table from 1073 states to
+    // 1592.
     part: ($) =>
       prec(
         PREC.Call,
         seq(
           field("head", $._expression),
-          op("[["),
+          "[",
+          "[",
           optional(field("arguments", $._sequence)),
-          op("]]"),
+          "]",
+          "]",
         ),
       ),
 
@@ -519,7 +536,7 @@ module.exports = grammar({
         // `a / b [c]` unambiguous.
         // |> is a plain string, so |\<newline>> does not close an
         // association: as op("|>") it alone grows the parse table from
-        // 976 to 1298 states
+        // 1073 to 1604 states
         seq(op("<|"), optional($._sequence), "|>"),
       ),
   },

@@ -67,6 +67,79 @@ a[[1, 2]]
       (integer))))
 
 ================
+Part extraction - whitespace between the brackets
+================
+
+a[ [1] ]
+
+---
+
+(source_file
+  (part
+    head: (symbol)
+    arguments: (integer)))
+
+================
+Part extraction - comments between the brackets
+================
+
+a[(* c *)[1](* d *)]
+
+---
+
+(source_file
+  (part
+    head: (symbol)
+    (comment)
+    arguments: (integer)
+    (comment)))
+
+================
+Part extraction - call inside a part
+================
+
+a[[f[1]]]
+
+---
+
+(source_file
+  (part
+    head: (symbol)
+    arguments: (call
+      head: (symbol)
+      arguments: (integer))))
+
+================
+Part extraction - part inside a call
+================
+
+f[a[[1]]]
+
+---
+
+(source_file
+  (call
+    head: (symbol)
+    arguments: (part
+      head: (symbol)
+      arguments: (integer))))
+
+================
+Part extraction - part of a part
+================
+
+a[[1]][[2]]
+
+---
+
+(source_file
+  (part
+    head: (part
+      head: (symbol)
+      arguments: (integer))
+    arguments: (integer)))
+
+================
 Span - both bounds
 ================
 

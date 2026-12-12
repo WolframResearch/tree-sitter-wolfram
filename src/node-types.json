@@ -2499,10 +2499,6 @@
     "named": false
   },
   {
-    "type": "[[",
-    "named": false
-  },
-  {
     "type": "\\[InvisibleTimes]",
     "named": false
   },
@@ -2512,10 +2508,6 @@
   },
   {
     "type": "]",
-    "named": false
-  },
-  {
-    "type": "]]",
     "named": false
   },
   {
