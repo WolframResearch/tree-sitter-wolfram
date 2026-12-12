@@ -1817,6 +1817,10 @@
           "named": true
         },
         {
+          "type": "shebang",
+          "named": true
+        },
+        {
           "type": "slot",
           "named": true
         },
@@ -2597,6 +2601,10 @@
   },
   {
     "type": "real",
+    "named": true
+  },
+  {
+    "type": "shebang",
     "named": true
   },
   {

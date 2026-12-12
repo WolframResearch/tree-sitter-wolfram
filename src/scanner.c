@@ -8,6 +8,7 @@
 // In the order of `externals` in grammar.js
 enum TokenType {
   COMMENT,
+  SHEBANG,
   STATEMENT_SEP,
   INTEGER,
   REAL,
@@ -393,11 +394,28 @@ static bool scan_number(TSLexer *lexer, int32_t c) {
   return true;
 }
 
+// Reads the rest of a shebang line at its !, whose # the lexer has read, up
+// to the end of the line. The newline is not part of the token. A backslash
+// at the end of the line does not continue it: wolframscript and Get read
+// the next line as code.
+static bool scan_shebang(TSLexer *lexer) {
+  while (lexer->lookahead != '\n' && lexer->lookahead != '\r' && !lexer->eof(lexer)) {
+    lexer->advance(lexer, false);
+  }
+  lexer->result_symbol = SHEBANG;
+  lexer->mark_end(lexer);
+  return true;
+}
+
 // Reads a slot at a #: # or #n or #name or #"name". Returns false for ##,
-// which starts a slot sequence, lexed by the internal lexer.
-static bool scan_slot(TSLexer *lexer) {
+// which starts a slot sequence, lexed by the internal lexer. If
+// at_file_start, the # is the first character of the file, and #! there
+// starts a shebang line, which it reads instead. As in CodeParser, a line
+// continuation may lie between the # and the !.
+static bool scan_slot(TSLexer *lexer, bool at_file_start) {
   int32_t c = advance_in_token(lexer);
   if (c == '#') return false;
+  if (at_file_start && c == '!') return scan_shebang(lexer);
 
   if (is_digit(c)) {
     while (is_digit(c)) {
@@ -486,6 +504,14 @@ static int32_t skip_whitespace(TSLexer *lexer, bool newlines, bool *skipped_whit
 bool tree_sitter_wolfram_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
   bool skipped_whitespace = false;
 
+  // A shebang is valid only before the first token of the file. A comment or
+  // whitespace may come before that token, and #! after either is code.
+  // Column 0 before any skipping excludes both: a comment ends in ), and the
+  // scanner skips whitespace itself. During error recovery every token is
+  // valid, so a shebang is not lexed then.
+  bool at_file_start = valid_symbols[SHEBANG] && !valid_symbols[ERROR_SENTINEL] &&
+                       lexer->lookahead == '#' && lexer->get_column(lexer) == 0;
+
   // Skip horizontal whitespace, but stop at a newline. A newline at a position
   // where a statement separator is valid (i.e. between complete top-level
   // expressions) is significant: it splits statements rather than acting as the
@@ -536,7 +562,7 @@ bool tree_sitter_wolfram_external_scanner_scan(void *payload, TSLexer *lexer, co
 
   if (valid_symbols[SLOT] && c == '#') {
     lexer->result_symbol = SLOT;
-    return scan_slot(lexer);
+    return scan_slot(lexer, at_file_start);
   }
 
   // A message tag is attached to its ::, so no comment can lie between them:

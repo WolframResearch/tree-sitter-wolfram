@@ -1,0 +1,113 @@
+================
+Shebang line before code
+================
+#!/usr/bin/env wolframscript
+x
+
+---
+
+(source_file
+  (shebang)
+  (symbol))
+
+================
+Factorial of a slot after a space at the start of the file
+================
+ #!x
+
+---
+
+(source_file
+  (implicit_times
+    (postfix
+      (slot))
+    (symbol)))
+
+================
+Factorial of a slot at the start of a later line
+================
+x
+#!y
+
+---
+
+(source_file
+  (symbol)
+  (implicit_times
+    (postfix
+      (slot))
+    (symbol)))
+
+================
+Factorial of a slot after a comment at the start of the file
+================
+(**)#!x
+
+---
+
+(source_file
+  (comment)
+  (implicit_times
+    (postfix
+      (slot))
+    (symbol)))
+
+================
+Shebang line alone
+================
+#!/usr/bin/env wolframscript
+
+---
+
+(source_file
+  (shebang))
+
+================
+Slot at the start of the file
+================
+#1 + #
+
+---
+
+(source_file
+  (infix
+    (slot)
+    (slot)))
+
+================
+Shebang line with a line continuation between # and !
+================
+#\
+!x
+
+---
+
+(source_file
+  (shebang))
+
+================
+Shebang line that ends in a backslash
+================
+#!/x\
+y
+
+---
+
+(source_file
+  (shebang)
+  (symbol))
+
+================
+Slot before a backslash and ! at the start of the file
+================
+#\!x
+
+---
+
+(source_file
+  (implicit_times
+    (postfix
+      (slot)
+      (ERROR
+        (UNEXPECTED '!')))
+    (symbol)))

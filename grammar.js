@@ -91,6 +91,11 @@ module.exports = grammar({
   // which scripts/letterlike-long-names.wls generates from CodeParser.
   externals: ($) => [
     $.comment,
+    // A first line that starts with #!, as in a script run by wolframscript:
+    // #!/usr/bin/env wolframscript. wolframscript and Get skip it. Lexed
+    // only at the first character of the file, up to the end of the line;
+    // #! anywhere else is Factorial[Slot[1]].
+    $.shebang,
     $._statement_sep,
     // A number. The scanner lexes all of every number, because a point
     // belongs to a number only if no second point follows it (1.. is 1
@@ -150,6 +155,7 @@ module.exports = grammar({
     // ("f[] g[]") has no separator and so remains a single implicit_times.
     source_file: ($) =>
       seq(
+        optional($.shebang),
         repeat($._statement_sep),
         optional(seq(
           $._expression,
