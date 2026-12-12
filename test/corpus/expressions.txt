@@ -140,6 +140,190 @@ a[[1]][[2]]
     arguments: (integer)))
 
 ================
+Part extraction - double bracket characters
+================
+
+a〚1〛
+
+---
+
+(source_file
+  (part
+    head: (symbol)
+    arguments: (integer)))
+
+================
+Part extraction - double bracket characters, multiple indices
+================
+
+a〚1, 2〛
+
+---
+
+(source_file
+  (part
+    head: (symbol)
+    arguments: (infix
+      (integer)
+      (integer))))
+
+================
+Part extraction - double bracket long names
+================
+
+a\[LeftDoubleBracket]1\[RightDoubleBracket]
+
+---
+
+(source_file
+  (part
+    head: (symbol)
+    arguments: (integer)))
+
+================
+Part extraction - double bracket characters without indices
+================
+
+a〚〛
+
+---
+
+(source_file
+  (part
+    head: (symbol)))
+
+================
+Part extraction - double bracket part of a double bracket part
+================
+
+a〚1〛\[LeftDoubleBracket]2\[RightDoubleBracket]
+
+---
+
+(source_file
+  (part
+    head: (part
+      head: (symbol)
+      arguments: (integer))
+    arguments: (integer)))
+
+================
+Part extraction - both bracket forms nested
+================
+
+a[[b〚1〛]]
+a〚b[[1]]〛
+f[a〚g[1]〛]
+
+---
+
+(source_file
+  (part
+    head: (symbol)
+    arguments: (part
+      head: (symbol)
+      arguments: (integer)))
+  (part
+    head: (symbol)
+    arguments: (part
+      head: (symbol)
+      arguments: (integer)))
+  (call
+    head: (symbol)
+    arguments: (part
+      head: (symbol)
+      arguments: (call
+        head: (symbol)
+        arguments: (integer)))))
+
+================
+Implicit times - double bracket part binds to right operand
+================
+
+2 a〚1〛
+
+---
+
+(source_file
+  (implicit_times
+    (integer)
+    (part
+      head: (symbol)
+      arguments: (integer))))
+
+================
+Part extraction - double bracket closer after [[ is an error
+:error
+================
+
+a[[1〛
+
+---
+
+================
+Part extraction - ]] after a double bracket opener is an error
+:error
+================
+
+a〚1]]
+
+---
+
+================
+Part extraction - ] after a double bracket opener is an error
+:error
+================
+
+a〚1]
+
+---
+
+================
+Part extraction - double bracket closer after [ is an error
+:error
+================
+
+a[1〛
+
+---
+
+================
+Part extraction - double bracket closer without an opener is an error
+:error
+================
+
+a 〛
+
+---
+
+================
+Part extraction - double bracket closer long name without an opener is an error
+:error
+================
+
+f[a\[RightDoubleBracket], b]
+
+---
+
+================
+Part extraction - double bracket closer without an opener before an operator is an error
+:error
+================
+
+a 〛 + b
+
+---
+
+================
+Part extraction - double bracket part without a head is an error
+:error
+================
+
+〚1〛
+
+---
+
+================
 Span - both bounds
 ================
 

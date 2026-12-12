@@ -71,6 +71,11 @@ const operatorRules = ($, kind, left, tightOnly = false) => {
   });
 };
 
+// The brackets of a part that are one character each, in both spellings.
+// Their node types are the characters.
+const LEFT_DOUBLE_BRACKET = alias(token(choice("\u301A", "\\[LeftDoubleBracket]")), "\u301A");
+const RIGHT_DOUBLE_BRACKET = alias(token(choice("\u301B", "\\[RightDoubleBracket]")), "\u301B");
+
 // The operators of the table that are also in `externals`
 const EXTERNAL_OPERATORS = ["/"];
 
@@ -129,6 +134,9 @@ module.exports = grammar({
     // else, would take /. (ReplaceAll) and =. (Unset) there.
     "/",
     "=",
+    // Never lexed by the scanner. A rule that ends in this token can never
+    // complete: see `_unclosable`.
+    $._never,
     // Never valid in a parse state, so valid only during error recovery,
     // when every token is
     $._error_sentinel,
@@ -177,6 +185,7 @@ module.exports = grammar({
         $.group,
         $.message_name,
         $.tilde,
+        $._unclosable,
       ),
 
     // RHS operand of implicit_times ("tight operand"). Implicit Times binds at
@@ -253,11 +262,10 @@ module.exports = grammar({
     _mul_part: ($) =>
       prec(PREC.Call, seq(
         field("head", $._mul_operand),
-        "[",
-        "[",
-        optional(field("arguments", $._sequence)),
-        "]",
-        "]",
+        choice(
+          seq("[", "[", optional(field("arguments", $._sequence)), "]", "]"),
+          seq(LEFT_DOUBLE_BRACKET, optional(field("arguments", $._sequence)), RIGHT_DOUBLE_BRACKET),
+        ),
       )),
 
     _mul_message_name: ($) =>
@@ -440,7 +448,7 @@ module.exports = grammar({
         prec.left(PREC.LongNameInvisibleTimes, seq($._expression, "\\[InvisibleTimes]", $._expression)),
       ),
 
-    // Contents of f[...], a[[...]], T::[...], {...} and <|...|>: one
+    // Contents of f[...], a[[...]], a〚...〛, T::[...], {...} and <|...|>: one
     // expression, or expressions separated by commas. A comma is valid only
     // directly inside these brackets, so it is not an operator of
     // `_expression`: `a, b` outside brackets and f[a +, b] are errors.
@@ -477,24 +485,47 @@ module.exports = grammar({
     // No expression starts with [, so a second [ directly inside the first
     // always opens a part.
     //
+    // a〚i〛 is also Part[a, i]. Each of its brackets is one character, with
+    // the long names \[LeftDoubleBracket] and \[RightDoubleBracket]. The
+    // closer must be of the same form as the opener: a[[i〛 and a〚i]] are
+    // errors. See `_unclosable` for the cost of this closer in parse states.
+    //
     // A token for ]] would also conflict with ] in the lexer. tree-sitter
     // does not merge two parse states if that adds a token that conflicts
     // with one already valid, so the states inside [[ ]] would stay apart
     // from the states inside every other bracket, which they otherwise
-    // equal: as tokens, [[ and ]] grow the parse table from 1073 states to
-    // 1592.
+    // equal: as tokens, [[ and ]] grow the parse table from 1100 states to
+    // 1618.
     part: ($) =>
       prec(
         PREC.Call,
         seq(
           field("head", $._expression),
-          "[",
-          "[",
-          optional(field("arguments", $._sequence)),
-          "]",
-          "]",
+          choice(
+            seq("[", "[", optional(field("arguments", $._sequence)), "]", "]"),
+            seq(LEFT_DOUBLE_BRACKET, optional(field("arguments", $._sequence)), RIGHT_DOUBLE_BRACKET),
+          ),
         ),
       ),
+
+    // Never completes, because the scanner never lexes its last token. It
+    // makes the closer of a double bracket part a valid token after every
+    // expression, in every bracket and at top level. Without it the closer
+    // is valid only inside a double bracket part, and it matches the same
+    // characters as `named_character` in its long name spelling. tree-sitter
+    // does not merge two parse states if that adds a token that conflicts
+    // with one already valid, so the states inside a double bracket part
+    // would stay apart from the states inside every other bracket: the
+    // parse table would have 1628 states.
+    //
+    // A closer outside a double bracket part is still an error, because no
+    // token can follow it. The rule ends in two tokens that are never lexed
+    // and not in one: tree-sitter recovers from an error by inserting a
+    // missing token if a rule is complete after it, and a missing token
+    // that has no node would hide the error. The precedence is below that
+    // of every other rule, so the expression before the closer is always
+    // completed first.
+    _unclosable: ($) => prec(-2, seq($._expression, RIGHT_DOUBLE_BRACKET, $._never, $._never)),
 
     span: ($) =>
       choice(
@@ -536,7 +567,7 @@ module.exports = grammar({
         // `a / b [c]` unambiguous.
         // |> is a plain string, so |\<newline>> does not close an
         // association: as op("|>") it alone grows the parse table from
-        // 1073 to 1604 states
+        // 1100 to 1642 states
         seq(op("<|"), optional($._sequence), "|>"),
       ),
   },

@@ -25,6 +25,7 @@ enum TokenType {
   SLOT,
   SLASH,
   EQUAL,
+  NEVER,
   ERROR_SENTINEL
 };
 
