@@ -143,6 +143,18 @@ Slot - named
   (slot))
 
 ================
+Slot - a name may contain context marks
+:skip
+================
+
+#a`b
+
+---
+
+(source_file
+  (slot))
+
+================
 SlotSequence
 ================
 

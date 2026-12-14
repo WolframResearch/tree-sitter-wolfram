@@ -36,6 +36,8 @@ static inline bool is_horizontal_space(int32_t c) {
   return c == ' ' || c == '\t' || c == '\r' || c == '\f' || c == '\v';
 }
 
+// Reads the rest of a comment after its (*. Comments nest, as in
+// (* a (* b *) c *), which the internal lexer cannot match.
 static bool scan_comment(TSLexer *lexer) {
   int depth = 1;
 
@@ -260,6 +262,9 @@ static bool symbol_follows(TSLexer *lexer, int32_t c) {
 // _. (a blank with a default). Reads ahead for a head, a symbol attached to
 // the underscores, and returns the _HEADED token type if there is one. The
 // head is then the next token, lexed as a symbol.
+//
+// The point of _. belongs to the blank even before a digit: _.5 is
+// Times[Optional[Blank[]], 5]. Lexed apart, .5 would be a number.
 static enum TokenType scan_blank(TSLexer *lexer) {
   static const enum TokenType bare[] = {UNDER, UNDER_UNDER, UNDER_UNDER_UNDER};
   static const enum TokenType headed[] = {UNDER_HEADED, UNDER_UNDER_HEADED,
@@ -427,6 +432,9 @@ static bool scan_shebang(TSLexer *lexer) {
 // at_file_start, the # is the first character of the file, and #! there
 // starts a shebang line, which it reads instead. As in CodeParser, a line
 // continuation may lie between the # and the !.
+//
+// A name does not take context marks here, though the kernel accepts them:
+// #a`b is Slot["a`b"]. See the skipped Slot test in literals.txt.
 static bool scan_slot(TSLexer *lexer, bool at_file_start) {
   int32_t c = advance_in_token(lexer);
   if (c == '#') return false;

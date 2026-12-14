@@ -354,6 +354,32 @@ Get operator - unquoted path
     operand: (file_name)))
 
 ================
+Get operator - a bracket inside a bracket of a file name
+:skip
+================
+
+<<a[b[c]]
+
+---
+
+(source_file
+  (prefix
+    operator: (operator)
+    operand: (file_name)))
+
+================
+Get operator - an operator after an unquoted file name is an error
+:skip
+:error
+================
+
+<<a+b
+
+---
+
+
+
+================
 Put operator - unquoted file name
 ================
 

@@ -537,3 +537,19 @@ a[\
   (part
     expression: (symbol)
     index: (integer)))
+
+================
+Line continuation inside a long name
+:skip
+================
+
+a \[Ti\
+mes] b
+
+---
+
+(source_file
+  (infix
+    left: (symbol)
+    operator: (operator)
+    right: (symbol)))

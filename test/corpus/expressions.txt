@@ -563,6 +563,24 @@ a;;b;;
     (span)))
 
 ================
+Span - a third ;; starts a new span
+:skip
+================
+
+a;;b;;c;;d
+
+---
+
+(source_file
+  (implicit_times
+    (span
+      start: (symbol)
+      end: (symbol)
+      step: (symbol))
+    (span
+      end: (symbol))))
+
+================
 Nested function call
 ================
 
@@ -733,6 +751,23 @@ Association
       left: (symbol)
       operator: (operator)
       right: (integer))
+    element: (binary
+      left: (symbol)
+      operator: (operator)
+      right: (integer))))
+
+================
+Association - a line continuation inside the closer
+:skip
+================
+
+<|a -> 1|\
+>
+
+---
+
+(source_file
+  (association
     element: (binary
       left: (symbol)
       operator: (operator)
