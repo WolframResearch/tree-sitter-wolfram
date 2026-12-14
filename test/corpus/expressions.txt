@@ -348,8 +348,8 @@ a[[1;;4]]
   (part
     expression: (symbol)
     index: (span
-      (integer)
-      (integer))))
+      start: (integer)
+      end: (integer))))
 
 ================
 Span - start only
@@ -363,7 +363,7 @@ a[[1;;]]
   (part
     expression: (symbol)
     index: (span
-      (integer))))
+      start: (integer))))
 
 ================
 Span - end only
@@ -377,7 +377,7 @@ a[[;;4]]
   (part
     expression: (symbol)
     index: (span
-      (integer))))
+      end: (integer))))
 
 ================
 Span - no bounds
@@ -402,11 +402,11 @@ a+b;;c
 
 (source_file
   (span
-    (infix
+    start: (infix
       left: (symbol)
       operator: (operator)
       right: (symbol))
-    (symbol)))
+    end: (symbol)))
 
 ================
 Span - infix left bound (minus)
@@ -418,11 +418,11 @@ a-b;;c
 
 (source_file
   (span
-    (infix
+    start: (infix
       left: (symbol)
       operator: (operator)
       right: (symbol))
-    (symbol)))
+    end: (symbol)))
 
 ================
 Span - implicit times left bound
@@ -449,10 +449,118 @@ Span - prefix left bound
 
 (source_file
   (span
-    (prefix
+    start: (prefix
       operator: (operator)
       operand: (symbol))
-    (symbol)))
+    end: (symbol)))
+
+================
+Span - step
+================
+
+a;;b;;c
+
+---
+
+(source_file
+  (span
+    start: (symbol)
+    end: (symbol)
+    step: (symbol)))
+
+================
+Span - step without start and end
+================
+
+l[[;; ;;2]]
+
+---
+
+(source_file
+  (part
+    expression: (symbol)
+    index: (span
+      step: (integer))))
+
+================
+Span - step without end
+================
+
+a;; ;;2
+
+---
+
+(source_file
+  (span
+    start: (symbol)
+    step: (integer)))
+
+================
+Span - step without start
+================
+
+;;b;;c
+
+---
+
+(source_file
+  (span
+    end: (symbol)
+    step: (symbol)))
+
+================
+Span - step is an implicit times
+================
+
+a+b;;c;;d e
+
+---
+
+(source_file
+  (span
+    start: (infix
+      left: (symbol)
+      operator: (operator)
+      right: (symbol))
+    end: (symbol)
+    step: (implicit_times
+      (symbol)
+      (symbol))))
+
+================
+Span - step before a lower operator
+================
+
+a;;b;;c = d;;e
+
+---
+
+(source_file
+  (binary
+    left: (span
+      start: (symbol)
+      end: (symbol)
+      step: (symbol))
+    operator: (operator)
+    right: (span
+      start: (symbol)
+      end: (symbol))))
+
+================
+Span - a second ;; that no operand follows starts a new span
+:skip
+================
+
+a;;b;;
+
+---
+
+(source_file
+  (implicit_times
+    (span
+      start: (symbol)
+      end: (symbol))
+    (span)))
 
 ================
 Nested function call

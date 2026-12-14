@@ -564,25 +564,35 @@ module.exports = grammar({
     // completed first.
     _unclosable: ($) => prec(-2, seq($._expression, RIGHT_DOUBLE_BRACKET, $._never, $._never)),
 
-    span: ($) =>
-      choice(
-        prec.right(
-          PREC.SemiSemi,
-          seq($._expression, op(";;"), $._expression),
-        ),
-        prec.right(
-          PREC.SemiSemi,
-          seq($._expression, op(";;")),
-        ),
-        prec.right(
-          PREC.SemiSemi,
-          seq(op(";;"), $._expression),
-        ),
-        prec.right(
-          PREC.SemiSemi,
-          op(";;"),
-        ),
-      ),
+    // a;;b is Span[a, b] and a;;b;;c is Span[a, b, c]: one node, with the
+    // operands in the fields `start`, `end` and `step`. The start and the end
+    // may each be absent: ;;b is Span[1, b], a;; is Span[a, All] and
+    // a;; ;;c is Span[a, All, c]. An absent operand has no node.
+    //
+    // Span is not associative: a;;b;;c is neither a;;(b;;c) nor (a;;b);;c.
+    // The operands are still `_expression`, so after a;;b a second ;; could
+    // also start a span nested as the end. The forms with a step have a
+    // precedence one above the forms without (no operator of the table has
+    // it), so the second ;; continues the span and the nested span loses.
+    //
+    // Not handled: a ;; that follows a complete span starts a new span, the
+    // two joined by an implicit Times. That is a second ;; that no operand
+    // follows (a;;b;; is Times[Span[a, b], Span[1, All]]) and a third ;;
+    // (a;;b;;c;;d is Times[Span[a, b, c], Span[1, d]]). Both parse as
+    // nested spans, because the choice needs the token after the ;;.
+    span: ($) => {
+      const start = field("start", $._expression);
+      const end = field("end", $._expression);
+      const step = seq(op(";;"), field("step", $._expression));
+      const forms = (precedence, ...tail) =>
+        [
+          seq(start, op(";;"), end, ...tail),
+          seq(start, op(";;"), ...tail),
+          seq(op(";;"), end, ...tail),
+          seq(op(";;"), ...tail),
+        ].map((form) => prec.right(precedence, form));
+      return choice(...forms(PREC.SemiSemi), ...forms(PREC.SemiSemi + 1, step));
+    },
 
     // NOTE: mirrored in `_mul_tilde` (tilde binds tighter than implicit Times);
     // keep the two in sync.
