@@ -114,6 +114,32 @@ const sequence = ($, name) =>
     ),
   );
 
+// The rules that `_mul_operand` narrows. Each takes its left operand, so
+// that the rule and its `_mul_` counterpart differ only in that operand.
+const applicationRule = ($, head) =>
+  prec(PREC.Call, seq(field("head", head), "[", optional(sequence($, "element")), "]"));
+
+const partRule = ($, expression) =>
+  prec(
+    PREC.Call,
+    seq(
+      field("expression", expression),
+      choice(
+        seq("[", "[", optional(sequence($, "index")), "]", "]"),
+        seq(LEFT_DOUBLE_BRACKET, optional(sequence($, "index")), RIGHT_DOUBLE_BRACKET),
+      ),
+    ),
+  );
+
+const messageNameRule = ($, symbol) =>
+  prec.right(PREC.ColonColon, seq(symbol, op("::"), $.message_tag, optional(seq(op("::"), $.message_tag))));
+
+const typeSpecifierRule = ($, type) =>
+  prec.left(PREC.ColonColon, seq(type, op("::"), "[", optional(sequence($, "element")), "]"));
+
+const tildeRule = ($, left) =>
+  prec.left(PREC.Tilde, seq(left, "~", field("function", $._expression), "~", $._expression));
+
 // The operators of the table that are also in `externals`
 const EXTERNAL_OPERATORS = ["/"];
 
@@ -289,53 +315,19 @@ module.exports = grammar({
 
     // Tight ternary tilde `a~f~b` = f[a, b] (precedence > implicit Times).
     // Only the left operand is narrowed; function and right operand are full.
-    _mul_tilde: ($) =>
-      prec.left(PREC.Tilde, seq(
-        $._mul_operand,
-        "~",
-        field("function", $._expression),
-        "~",
-        $._expression,
-      )),
+    _mul_tilde: ($) => tildeRule($, $._mul_operand),
 
     // Tight postfix operators (precedence > implicit Times): the operators of
     // `postfix` that bind tighter than implicit Times, so not & .. ... =.
     _mul_postfix: ($) => choice(...operatorRules($, "postfix", $._mul_operand, true)),
 
-    _mul_application: ($) =>
-      prec(PREC.Call, seq(
-        field("head", $._mul_operand),
-        "[",
-        optional(sequence($, "element")),
-        "]",
-      )),
+    _mul_application: ($) => applicationRule($, $._mul_operand),
 
-    // NOTE: mirrored in `part`; keep the two in sync.
-    _mul_part: ($) =>
-      prec(PREC.Call, seq(
-        field("expression", $._mul_operand),
-        choice(
-          seq("[", "[", optional(sequence($, "index")), "]", "]"),
-          seq(LEFT_DOUBLE_BRACKET, optional(sequence($, "index")), RIGHT_DOUBLE_BRACKET),
-        ),
-      )),
+    _mul_part: ($) => partRule($, $._mul_operand),
 
-    _mul_message_name: ($) =>
-      prec.right(PREC.ColonColon, seq(
-        $._mul_operand,
-        op("::"),
-        $.message_tag,
-        optional(seq(op("::"), $.message_tag)),
-      )),
+    _mul_message_name: ($) => messageNameRule($, $._mul_operand),
 
-    _mul_type_specifier: ($) =>
-      prec.left(PREC.ColonColon, seq(
-        $._mul_operand,
-        op("::"),
-        "[",
-        optional(sequence($, "element")),
-        "]",
-      )),
+    _mul_type_specifier: ($) => typeSpecifierRule($, $._mul_operand),
 
     _leaf: ($) => choice($.symbol, $.integer, $.real, $.rational, $.string, $.slot, $.slot_sequence, $.blank, $.blank_default, $.blank_sequence, $.blank_null_sequence, $.named_character, $.out),
 
@@ -423,13 +415,7 @@ module.exports = grammar({
     // A tag after :: is a string, with or without quotes, not a symbol
     // Each tag is attached to its ::. The :: need not be attached to what
     // is before it: f ::name and f::name ::lang are valid.
-    message_name: ($) =>
-      prec.right(PREC.ColonColon, seq(
-        $._expression,
-        op("::"),
-        $.message_tag,
-        optional(seq(op("::"), $.message_tag)),
-      )),
+    message_name: ($) => messageNameRule($, $._expression),
 
     // 2 x or 2x is Times[2, x] (implicit multiplication)
     // Dynamic precedence -1 ensures explicit operators (infix +, -, etc.) win
@@ -438,14 +424,7 @@ module.exports = grammar({
       prec.dynamic(-1, prec.left(PREC.FakeImplicitTimes, seq($._expression, $._mul_operand))),
 
     // "Type"::["arg1", "arg2"] is TypeSpecifier["Type", "arg1", "arg2"]
-    type_specifier: ($) =>
-      prec.left(PREC.ColonColon, seq(
-        $._expression,
-        op("::"),
-        "[",
-        optional(sequence($, "element")),
-        "]",
-      )),
+    type_specifier: ($) => typeSpecifierRule($, $._expression),
 
     // =[content] is FreeformEvaluate["content"]
     // The content between [ and ] is raw text, not parsed as expressions
@@ -504,16 +483,7 @@ module.exports = grammar({
     // h[e1, e2, ...]: the head h applied to the elements. Named for the
     // written form, not for evaluation: the head of f[x] need not be a
     // function that is called.
-    application: ($) =>
-      prec(
-        PREC.Call,
-        seq(
-          field("head", $._expression),
-          "[",
-          optional(sequence($, "element")),
-          "]",
-        ),
-      ),
+    application: ($) => applicationRule($, $._expression),
 
     // a[[i]] is Part[a, i]. The brackets are four separate tokens, as in
     // CodeParser: whitespace, a comment or a line continuation may lie
@@ -532,17 +502,7 @@ module.exports = grammar({
     // from the states inside every other bracket, which they otherwise
     // equal: as tokens, [[ and ]] grow the parse table from 1100 states to
     // 1618.
-    part: ($) =>
-      prec(
-        PREC.Call,
-        seq(
-          field("expression", $._expression),
-          choice(
-            seq("[", "[", optional(sequence($, "index")), "]", "]"),
-            seq(LEFT_DOUBLE_BRACKET, optional(sequence($, "index")), RIGHT_DOUBLE_BRACKET),
-          ),
-        ),
-      ),
+    part: ($) => partRule($, $._expression),
 
     // Never completes, because the scanner never lexes its last token. It
     // makes the closer of a double bracket part a valid token after every
@@ -593,16 +553,7 @@ module.exports = grammar({
       return choice(...forms(PREC.SemiSemi), ...forms(PREC.SemiSemi + 1, step));
     },
 
-    // NOTE: mirrored in `_mul_tilde` (tilde binds tighter than implicit Times);
-    // keep the two in sync.
-    tilde: ($) =>
-      prec.left(PREC.Tilde, seq(
-        $._expression,
-        "~",
-        field("function", $._expression),
-        "~",
-        $._expression,
-      )),
+    tilde: ($) => tildeRule($, $._expression),
 
     // {e1, e2, ...} is List[e1, e2, ...]
     list: ($) => seq("{", optional(sequence($, "element")), "}"),
