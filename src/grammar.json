@@ -74,20 +74,11 @@
       "members": [
         {
           "type": "SYMBOL",
-          "name": "_non_prefix_expression"
+          "name": "_leaf"
         },
         {
           "type": "SYMBOL",
           "name": "prefix"
-        }
-      ]
-    },
-    "_non_prefix_expression": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "_leaf"
         },
         {
           "type": "SYMBOL",

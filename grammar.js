@@ -235,16 +235,8 @@ module.exports = grammar({
 
     _expression: ($) =>
       choice(
-        $._non_prefix_expression,
-        $.prefix,
-      ),
-
-    // Expressions that don't start with a prefix operator.
-    // Used as the RHS of implicit_times: between two complete expressions,
-    // tokens like + - are always infix, and ! ++ -- are always postfix on the LHS.
-    _non_prefix_expression: ($) =>
-      choice(
         $._leaf,
+        $.prefix,
         $.postfix,
         $.binary,
         $.infix,
