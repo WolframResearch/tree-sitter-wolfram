@@ -22,7 +22,7 @@ x \[Distributed] NormalDistribution[0, 1]
 (source_file
   (infix
     (symbol)
-    (call
+    (application
       (symbol)
       (integer)
       (integer))))

@@ -72,7 +72,7 @@ Line continuation inside a list
 ---
 
 (source_file
-  (group
+  (list
     element: (integer)
     element: (integer)
     element: (integer)))
@@ -103,7 +103,7 @@ b]
 ---
 
 (source_file
-  (call
+  (application
     head: (symbol)
     element: (symbol)
     element: (symbol)))
@@ -133,7 +133,7 @@ Letter-like named character after a line continuation
 ---
 
 (source_file
-  (group
+  (list
     element: (integer)
     element: (symbol)))
 
@@ -323,7 +323,7 @@ b, #\
 ---
 
 (source_file
-  (group
+  (list
     element: (slot)
     element: (slot)
     element: (slot)))
@@ -339,7 +339,7 @@ Line continuation inside a slot sequence
 ---
 
 (source_file
-  (group
+  (list
     element: (slot_sequence)
     element: (slot_sequence)))
 
@@ -370,7 +370,7 @@ Line continuation inside three-character operators
 ---
 
 (source_file
-  (group
+  (list
     element: (infix
       (symbol)
       (symbol))
@@ -421,7 +421,7 @@ _, x\
 ---
 
 (source_file
-  (group
+  (list
     element: (pattern
       name: (symbol)
       constraint: (blank))
@@ -441,7 +441,7 @@ _, _\
 ---
 
 (source_file
-  (group
+  (list
     element: (blank_sequence)
     element: (blank_default)))
 

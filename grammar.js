@@ -186,7 +186,7 @@ module.exports = grammar({
   rules: {
     // Top-level expressions are separated by statement separators (significant
     // newlines emitted by the external scanner). A statement separator is only
-    // valid here, never inside brackets, so newlines inside groups stay
+    // valid here, never inside brackets, so newlines inside brackets stay
     // insignificant and still form implicit_times. Same-line juxtaposition
     // ("f[] g[]") has no separator and so remains a single implicit_times.
     source_file: ($) =>
@@ -215,7 +215,7 @@ module.exports = grammar({
         $.postfix,
         $.binary,
         $.infix,
-        $.call,
+        $.application,
         $.part,
         $.span,
         $.pattern,
@@ -224,7 +224,9 @@ module.exports = grammar({
         $.type_specifier,
         $.implicit_times,
         $.freeform_evaluate,
-        $.group,
+        $.list,
+        $.association,
+        $.parenthesized,
         $.message_name,
         $.tilde,
         $._unclosable,
@@ -242,7 +244,7 @@ module.exports = grammar({
     //     `a+b;;c` into a*(+b;;c) instead of span(a+b, c).
     //  2. The LEFT/head operand of every operator reachable here must again be
     //     a _mul_operand (never a full _expression), otherwise the product's
-    //     own LHS could be swallowed (e.g. `2 a[b]` making `2 a` the call head).
+    //     own LHS could be swallowed (e.g. `2 a[b]` making `2 a` the head of the application).
     // Right-hand / bracketed sub-expressions stay full _expression.
     //
     // Because prefix is excluded and heads are restricted, the choice between
@@ -252,7 +254,9 @@ module.exports = grammar({
     _mul_operand: ($) =>
       choice(
         $._leaf,
-        $.group,
+        $.list,
+        $.association,
+        $.parenthesized,
         $.pattern,
         $.optional,
         $.freeform_evaluate,
@@ -260,7 +264,7 @@ module.exports = grammar({
         alias($._mul_infix, $.infix),
         alias($._mul_postfix, $.postfix),
         alias($._mul_tilde, $.tilde),
-        alias($._mul_call, $.call),
+        alias($._mul_application, $.application),
         alias($._mul_part, $.part),
         alias($._mul_message_name, $.message_name),
         alias($._mul_type_specifier, $.type_specifier),
@@ -292,7 +296,7 @@ module.exports = grammar({
     // `postfix` that bind tighter than implicit Times, so not & .. ... =.
     _mul_postfix: ($) => choice(...operatorRules($, "postfix", $._mul_operand, true)),
 
-    _mul_call: ($) =>
+    _mul_application: ($) =>
       prec(PREC.Call, seq(
         field("head", $._mul_operand),
         "[",
@@ -490,7 +494,10 @@ module.exports = grammar({
         prec.left(PREC.LongNameInvisibleTimes, seq($._expression, "\\[InvisibleTimes]", $._expression)),
       ),
 
-    call: ($) =>
+    // h[e1, e2, ...]: the head h applied to the elements. Named for the
+    // written form, not for evaluation: the head of f[x] need not be a
+    // function that is called.
+    application: ($) =>
       prec(
         PREC.Call,
         seq(
@@ -580,17 +587,17 @@ module.exports = grammar({
         $._expression,
       )),
 
-    group: ($) =>
-      choice(
-        seq("{", optional(sequence($, "element")), "}"),
-        // Parentheses hold one expression, not a sequence: (a, b) is an error
-        seq("(", optional($._expression), ")"),
-        // No bare `[...]` group: WL has no such syntax, and omitting it keeps
-        // `a / b [c]` unambiguous.
-        // |> is a plain string, so |\<newline>> does not close an
-        // association: as op("|>") it alone grows the parse table from
-        // 1100 to 1642 states
-        seq(op("<|"), optional(sequence($, "element")), "|>"),
-      ),
+    // {e1, e2, ...} is List[e1, e2, ...]
+    list: ($) => seq("{", optional(sequence($, "element")), "}"),
+
+    // <|e1, e2, ...|> is Association[e1, e2, ...]. |> is a plain string, so
+    // |\<newline>> does not close an association: as op("|>") it alone grows
+    // the parse table from 1100 to 1642 states.
+    association: ($) => seq(op("<|"), optional(sequence($, "element")), "|>"),
+
+    // Parentheses hold one expression, not a sequence: (a, b) is an error.
+    // There is no node for a bare `[...]`: WL has no such syntax, and omitting
+    // it keeps `a / b [c]` unambiguous.
+    parenthesized: ($) => seq("(", optional($._expression), ")"),
   },
 });

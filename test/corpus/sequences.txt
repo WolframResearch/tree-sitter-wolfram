@@ -7,7 +7,7 @@ f[a,,b]
 ---
 
 (source_file
-  (call
+  (application
     head: (symbol)
     element: (symbol)
     element: (implicit_null)
@@ -22,7 +22,7 @@ f[a,]
 ---
 
 (source_file
-  (call
+  (application
     head: (symbol)
     element: (symbol)
     element: (implicit_null)))
@@ -36,7 +36,7 @@ f[,a]
 ---
 
 (source_file
-  (call
+  (application
     head: (symbol)
     element: (implicit_null)
     element: (symbol)))
@@ -50,7 +50,7 @@ f[,]
 ---
 
 (source_file
-  (call
+  (application
     head: (symbol)
     element: (implicit_null)
     element: (implicit_null)))
@@ -64,7 +64,7 @@ f[,,]
 ---
 
 (source_file
-  (call
+  (application
     head: (symbol)
     element: (implicit_null)
     element: (implicit_null)
@@ -79,7 +79,7 @@ Empty list element after the last comma
 ---
 
 (source_file
-  (group
+  (list
     element: (symbol)
     element: (symbol)
     element: (implicit_null)))
@@ -93,7 +93,7 @@ Comma with no list elements
 ---
 
 (source_file
-  (group
+  (list
     element: (implicit_null)
     element: (implicit_null)))
 
@@ -106,7 +106,7 @@ f[a, (* c *) ]
 ---
 
 (source_file
-  (call
+  (application
     head: (symbol)
     element: (symbol)
     (comment)
@@ -122,7 +122,7 @@ f[a,
 ---
 
 (source_file
-  (call
+  (application
     head: (symbol)
     element: (symbol)
     element: (implicit_null)))
@@ -164,7 +164,7 @@ Empty element in an association
 ---
 
 (source_file
-  (group
+  (association
     element: (binary
       (symbol)
       (integer))
@@ -181,7 +181,7 @@ Empty element in a call that is an implicit Times operand
 (source_file
   (implicit_times
     (integer)
-    (call
+    (application
       head: (symbol)
       element: (symbol)
       element: (implicit_null))))
@@ -195,7 +195,7 @@ f[a;,b]
 ---
 
 (source_file
-  (call
+  (application
     head: (symbol)
     element: (infix
       (symbol))
@@ -243,7 +243,7 @@ Empty list element between two elements
 ---
 
 (source_file
-  (group
+  (list
     element: (symbol)
     element: (implicit_null)
     element: (symbol)))
@@ -257,7 +257,7 @@ Comma with no association elements
 ---
 
 (source_file
-  (group
+  (association
     element: (implicit_null)
     element: (implicit_null)))
 
@@ -270,7 +270,7 @@ f[, -b]
 ---
 
 (source_file
-  (call
+  (application
     head: (symbol)
     element: (implicit_null)
     element: (prefix
@@ -319,10 +319,10 @@ f[]
 ---
 
 (source_file
-  (call
+  (application
     head: (symbol))
-  (group)
-  (group))
+  (list)
+  (association))
 
 ================
 Whitespace before an empty element
@@ -333,7 +333,7 @@ f[ , a, ]
 ---
 
 (source_file
-  (call
+  (application
     head: (symbol)
     element: (implicit_null)
     element: (symbol)
@@ -367,7 +367,7 @@ f[a, \[Alpha]`b, \[Not]c]
     expression: (symbol)
     index: (integer)
     index: (symbol))
-  (call
+  (application
     head: (symbol)
     element: (symbol)
     element: (symbol)
@@ -383,7 +383,7 @@ Alternatives after a comma is not an empty element
 ---
 
 (source_file
-  (group
+  (list
     element: (symbol)
     element: (infix
       (symbol)

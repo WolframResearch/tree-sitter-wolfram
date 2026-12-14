@@ -96,7 +96,7 @@ f[#1 + #2] &
 
 (source_file
   (postfix
-    (call
+    (application
       head: (symbol)
       element: (infix
         (slot)
@@ -165,12 +165,12 @@ Tilde infix - call form
 
 (source_file
   (tilde
-    (group
+    (list
       element: (integer)
       element: (integer)
       element: (integer))
     function: (symbol)
-    (group
+    (list
       element: (integer)
       element: (integer))))
 

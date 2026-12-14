@@ -299,7 +299,7 @@ f[x_ : 1]
 ---
 
 (source_file
-  (call
+  (application
     head: (symbol)
     element: (optional
       pattern: (pattern
@@ -349,7 +349,7 @@ f[x_, y_] := x + y
 
 (source_file
   (binary
-    (call
+    (application
       head: (symbol)
       element: (pattern
         name: (symbol)
@@ -372,7 +372,7 @@ f[x_] /; x > 0 := x
 (source_file
   (binary
     (binary
-      (call
+      (application
         head: (symbol)
         element: (pattern
           name: (symbol)
@@ -451,7 +451,7 @@ Repeated - pattern in list
 
 0:0  - 2:0    source_file
 1:0  - 1:10     postfix
-1:0  - 1:8        group
+1:0  - 1:8        list
 1:0  - 1:1          "{"
 1:1  - 1:3          element: pattern
 1:1  - 1:2            name: symbol `x`
@@ -476,7 +476,7 @@ RepeatedNull - pattern in list
 
 0:0  - 2:0    source_file
 1:0  - 1:11     postfix
-1:0  - 1:8        group
+1:0  - 1:8        list
 1:0  - 1:1          "{"
 1:1  - 1:3          element: pattern
 1:1  - 1:2            name: symbol `x`
@@ -501,7 +501,7 @@ Repeated in list pattern
 
 0:0 - 2:0   source_file
 1:0 - 1:7     postfix
-1:0 - 1:5       group
+1:0 - 1:5       list
 1:0 - 1:1         "{"
 1:1 - 1:2         element: blank
 1:1 - 1:2           "_"
@@ -521,7 +521,7 @@ f[x_, k_:kdef] := x + k
 
 (source_file
   (binary
-    (call
+    (application
       head: (symbol)
       element: (pattern
         name: (symbol)

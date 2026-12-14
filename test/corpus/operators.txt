@@ -68,13 +68,13 @@ f[x_] := f[x] = x^2
 
 (source_file
   (binary
-    (call
+    (application
       head: (symbol)
       element: (pattern
         name: (symbol)
         constraint: (blank)))
     (binary
-      (call
+      (application
         head: (symbol)
         element: (symbol))
       (binary
@@ -91,12 +91,12 @@ installMakeBoxes[] := Simulation /: MakeBoxes[spec] := body
 
 (source_file
   (binary
-    (call
+    (application
       head: (symbol))
     (binary
       (binary
         (symbol)
-        (call
+        (application
           head: (symbol)
           element: (symbol)))
       (symbol))))
@@ -157,7 +157,7 @@ f /@ g[x]
 (source_file
   (binary
     (symbol)
-    (call
+    (application
       head: (symbol)
       element: (symbol))))
 
@@ -267,7 +267,7 @@ ReplaceAll and Unset where no digit follows the point
 ---
 
 0:0  - 2:0    source_file
-1:0  - 1:11     group
+1:0  - 1:11     list
 1:0  - 1:1        "{"
 1:1  - 1:5        element: binary
 1:1  - 1:2          symbol `x`

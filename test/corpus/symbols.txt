@@ -73,7 +73,7 @@ my`contex`f[my`var`x]
 ---
 
 (source_file
-  (call
+  (application
     head: (symbol)
     element: (symbol)))
 
@@ -119,7 +119,7 @@ Letter-like named character in a call head
 ---
 
 (source_file
-  (call
+  (application
     head: (symbol)
     element: (symbol)))
 
@@ -143,7 +143,7 @@ Letter-like named characters in a list
 ---
 
 (source_file
-  (group
+  (list
     element: (symbol)
     element: (symbol)))
 

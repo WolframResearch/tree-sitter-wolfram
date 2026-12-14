@@ -7,7 +7,7 @@ f[]
 ---
 
 (source_file
-  (call
+  (application
     head: (symbol)))
 
 ================
@@ -19,7 +19,7 @@ f[x]
 ---
 
 (source_file
-  (call
+  (application
     head: (symbol)
     element: (symbol)))
 
@@ -32,7 +32,7 @@ f[x, y]
 ---
 
 (source_file
-  (call
+  (application
     head: (symbol)
     element: (symbol)
     element: (symbol)))
@@ -103,7 +103,7 @@ a[[f[1]]]
 (source_file
   (part
     expression: (symbol)
-    index: (call
+    index: (application
       head: (symbol)
       element: (integer))))
 
@@ -116,7 +116,7 @@ f[a[[1]]]
 ---
 
 (source_file
-  (call
+  (application
     head: (symbol)
     element: (part
       expression: (symbol)
@@ -225,11 +225,11 @@ f[a〚g[1]〛]
     index: (part
       expression: (symbol)
       index: (integer)))
-  (call
+  (application
     head: (symbol)
     element: (part
       expression: (symbol)
-      index: (call
+      index: (application
         head: (symbol)
         element: (integer)))))
 
@@ -460,9 +460,9 @@ f[g[x]]
 ---
 
 (source_file
-  (call
+  (application
     head: (symbol)
-    element: (call
+    element: (application
       head: (symbol)
       element: (symbol))))
 
@@ -502,7 +502,7 @@ f[x] := x
 
 (source_file
   (binary
-    (call
+    (application
       head: (symbol)
       element: (symbol))
     (symbol)))
@@ -594,7 +594,7 @@ f @@ {1, 2}
 (source_file
   (binary
     (symbol)
-    (group
+    (list
       element: (integer)
       element: (integer))))
 
@@ -607,7 +607,7 @@ Association
 ---
 
 (source_file
-  (group
+  (association
     element: (binary
       (symbol)
       (integer))
@@ -624,7 +624,7 @@ List
 ---
 
 (source_file
-  (group
+  (list
     element: (integer)
     element: (integer)
     element: (integer)))
@@ -638,7 +638,7 @@ Parenthesized expression
 ---
 
 (source_file
-  (group
+  (parenthesized
     (infix
       (symbol)
       (symbol))))
@@ -652,7 +652,7 @@ f["hello"]
 ---
 
 (source_file
-  (call
+  (application
     head: (symbol)
     element: (string)))
 
@@ -719,7 +719,7 @@ f /: f[x_] =.
   (postfix
     (binary
       (symbol)
-      (call
+      (application
         head: (symbol)
         element: (pattern
           name: (symbol)
@@ -737,7 +737,7 @@ f /: f[x_] := 1
   (binary
     (binary
       (symbol)
-      (call
+      (application
         head: (symbol)
         element: (pattern
           name: (symbol)
@@ -756,7 +756,7 @@ f /: f[x_] = 1
   (binary
     (binary
       (symbol)
-      (call
+      (application
         head: (symbol)
         element: (pattern
           name: (symbol)
@@ -813,7 +813,7 @@ f[x]::usage
 
 (source_file
   (message_name
-    (call
+    (application
       head: (symbol)
       element: (symbol))
     (message_tag)))
@@ -975,11 +975,11 @@ Implicit times - groups
 
 (source_file
   (implicit_times
-    (group
+    (parenthesized
       (infix
         (symbol)
         (integer)))
-    (group
+    (parenthesized
       (infix
         (symbol)
         (integer)))))
@@ -995,9 +995,9 @@ g[]
 ---
 
 (source_file
-  (call
+  (application
     head: (symbol))
-  (call
+  (application
     head: (symbol)))
 
 ================
@@ -1040,7 +1040,7 @@ b)
 ---
 
 (source_file
-  (group
+  (parenthesized
     (implicit_times
       (symbol)
       (symbol))))
@@ -1055,7 +1055,7 @@ b]
 ---
 
 (source_file
-  (call
+  (application
     head: (symbol)
     element: (implicit_times
       (symbol)
@@ -1251,7 +1251,7 @@ Implicit times - call binds to right operand
 (source_file
   (implicit_times
     (integer)
-    (call
+    (application
       head: (symbol)
       element: (symbol))))
 
@@ -1371,7 +1371,7 @@ a / b [c]
 (source_file
   (binary
     (symbol)
-    (call
+    (application
       head: (symbol)
       element: (symbol))))
 
@@ -1385,7 +1385,7 @@ Call binds tighter than a preceding prefix operator
 
 (source_file
   (prefix
-    (call
+    (application
       head: (symbol)
       element: (integer))))
 
