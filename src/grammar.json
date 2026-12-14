@@ -278,32 +278,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[Divide]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "÷"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[DivisionSlash]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "∕"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "STRING",
+                    "value": "/"
                   },
                   "named": true,
                   "value": "operator"
@@ -340,8 +316,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "STRING",
-                    "value": "/"
+                    "type": "SYMBOL",
+                    "name": "_binary_operator_122"
                   },
                   "named": true,
                   "value": "operator"
@@ -558,23 +534,48 @@
                       "type": "PREC",
                       "value": 0,
                       "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "@"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[InvisibleApplication]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          }
-                        ]
+                        "type": "STRING",
+                        "value": "@"
                       }
                     }
+                  },
+                  "named": true,
+                  "value": "operator"
+                }
+              },
+              {
+                "type": "FIELD",
+                "name": "right",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_expression"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "PREC_RIGHT",
+          "value": 165,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "FIELD",
+                "name": "left",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_mul_operand"
+                }
+              },
+              {
+                "type": "FIELD",
+                "name": "operator",
+                "content": {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_binary_operator_165"
                   },
                   "named": true,
                   "value": "operator"
@@ -656,24 +657,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[Application]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_binary_operator_166"
                   },
                   "named": true,
                   "value": "operator"
@@ -992,304 +977,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[UpArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "↑"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[DownArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "↓"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[UpDownArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "↕"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[UpTeeArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "↥"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[DownTeeArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "↧"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[UpArrowDownArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⇅"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[DoubleUpArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⇑"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[DoubleDownArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⇓"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[DoubleUpDownArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⇕"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[DownArrowUpArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⇵"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[LongLeftArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⟵"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[LongRightArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⟶"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[LongLeftRightArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⟷"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[DoubleLongLeftArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⟸"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[DoubleLongRightArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⟹"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[DoubleLongLeftRightArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⟺"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[UpArrowBar]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⤒"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[DownArrowBar]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⤓"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[ShortUpArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[ShortDownArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[RightUpVector]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "↾"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[LeftUpVector]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "↿"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[RightDownVector]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⇂"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[LeftDownVector]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⇃"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[RightUpDownVector]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⥏"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[LeftUpDownVector]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⥑"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[RightUpVectorBar]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⥔"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[RightDownVectorBar]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⥕"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[LeftUpVectorBar]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⥘"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[LeftDownVectorBar]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⥙"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[RightUpTeeVector]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⥜"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[RightDownTeeVector]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⥝"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[LeftUpTeeVector]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⥠"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[LeftDownTeeVector]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⥡"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[UpEquilibrium]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⥮"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[ReverseUpEquilibrium]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⥯"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_148"
                   },
                   "named": true,
                   "value": "operator"
@@ -1326,24 +1015,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[CenterDot]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "·"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_110"
                   },
                   "named": true,
                   "value": "operator"
@@ -1380,32 +1053,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[CircleDot]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⊙"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[PermutationProduct]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_134"
                   },
                   "named": true,
                   "value": "operator"
@@ -1442,32 +1091,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[TensorWedge]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[Cross]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_130"
                   },
                   "named": true,
                   "value": "operator"
@@ -1504,24 +1129,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[TensorProduct]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_128"
                   },
                   "named": true,
                   "value": "operator"
@@ -1558,24 +1167,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[SmallCircle]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "∘"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_136"
                   },
                   "named": true,
                   "value": "operator"
@@ -1612,24 +1205,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[Divides]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "∣"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_122"
                   },
                   "named": true,
                   "value": "operator"
@@ -1666,24 +1243,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[Backslash]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "∖"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_120"
                   },
                   "named": true,
                   "value": "operator"
@@ -1720,24 +1281,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[Diamond]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⋄"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_118"
                   },
                   "named": true,
                   "value": "operator"
@@ -1774,24 +1319,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[Wedge]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⋀"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_116"
                   },
                   "named": true,
                   "value": "operator"
@@ -1828,24 +1357,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[Vee]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⋁"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_114"
                   },
                   "named": true,
                   "value": "operator"
@@ -1882,24 +1395,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[CircleTimes]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⊗"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_112"
                   },
                   "named": true,
                   "value": "operator"
@@ -2142,48 +1639,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[Transpose]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[Conjugate]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[ConjugateTranspose]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[HermitianConjugate]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_postfix_operator_156"
                   },
                   "named": true,
                   "value": "operator"
@@ -2212,24 +1669,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[InvisiblePostfixScriptBase]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_postfix_operator_186"
                   },
                   "named": true,
                   "value": "operator"
@@ -2465,20 +1906,8 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "TOKEN",
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "〚"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[LeftDoubleBracket]"
-                          }
-                        ]
-                      }
+                      "type": "SYMBOL",
+                      "name": "_left_double_bracket"
                     },
                     "named": false,
                     "value": "〚"
@@ -2564,20 +1993,8 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "TOKEN",
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "〛"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[RightDoubleBracket]"
-                          }
-                        ]
-                      }
+                      "type": "SYMBOL",
+                      "name": "_right_double_bracket"
                     },
                     "named": false,
                     "value": "〛"
@@ -2996,15 +2413,8 @@
       "value": "([a-zA-Z0-9`\\/.\\\\!\\-_:$*~?]|\\[[^\\s\\]]*\\])+"
     },
     "named_character": {
-      "type": "TOKEN",
-      "content": {
-        "type": "PREC",
-        "value": -1,
-        "content": {
-          "type": "PATTERN",
-          "value": "\\\\\\[[A-Z][a-zA-Z]*\\]"
-        }
-      }
+      "type": "PATTERN",
+      "value": "\\\\\\[[A-Z][a-zA-Z]*\\]"
     },
     "out": {
       "type": "TOKEN",
@@ -3509,50 +2919,40 @@
                           {
                             "type": "STRING",
                             "value": "+"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[PlusMinus]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "±"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[MinusPlus]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "∓"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[Minus]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "−"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[CircleTimes]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⊗"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[Coproduct]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "∐"
                           }
                         ]
                       }
                     }
+                  },
+                  "named": true,
+                  "value": "operator"
+                }
+              },
+              {
+                "type": "FIELD",
+                "name": "operand",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_expression"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "PREC_LEFT",
+          "value": 124,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "FIELD",
+                "name": "operator",
+                "content": {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_prefix_operator_124"
                   },
                   "named": true,
                   "value": "operator"
@@ -3608,18 +3008,40 @@
                                 "value": "!"
                               }
                             ]
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[Not]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "¬"
                           }
                         ]
                       }
                     }
+                  },
+                  "named": true,
+                  "value": "operator"
+                }
+              },
+              {
+                "type": "FIELD",
+                "name": "operand",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_expression"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "PREC_LEFT",
+          "value": 64,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "FIELD",
+                "name": "operator",
+                "content": {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_prefix_operator_64"
                   },
                   "named": true,
                   "value": "operator"
@@ -3720,24 +3142,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 1,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[Sum]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "∑"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_prefix_operator_90"
                   },
                   "named": true,
                   "value": "operator"
@@ -3766,32 +3172,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 1,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[Sqrt]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "√"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[CubeRoot]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "∛"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_prefix_operator_146"
                   },
                   "named": true,
                   "value": "operator"
@@ -3820,32 +3202,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 1,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[DifferentialD]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[CapitalDifferentialD]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_prefix_operator_144"
                   },
                   "named": true,
                   "value": "operator"
@@ -3874,24 +3232,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 1,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[Del]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "∇"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_prefix_operator_140"
                   },
                   "named": true,
                   "value": "operator"
@@ -3920,24 +3262,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 1,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[Square]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_prefix_operator_138"
                   },
                   "named": true,
                   "value": "operator"
@@ -3966,32 +3292,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 1,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[Product]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "∏"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[ContinuedFractionK]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_prefix_operator_104"
                   },
                   "named": true,
                   "value": "operator"
@@ -4020,40 +3322,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 1,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[ForAll]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "∀"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[Exists]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "∃"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotExists]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "∄"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_prefix_operator_66"
                   },
                   "named": true,
                   "value": "operator"
@@ -4082,24 +3352,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 1,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[Piecewise]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_prefix_operator_142"
                   },
                   "named": true,
                   "value": "operator"
@@ -4128,24 +3382,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 1,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[InvisiblePrefixScriptBase]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_prefix_operator_186"
                   },
                   "named": true,
                   "value": "operator"
@@ -4174,32 +3412,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 1,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[ExpectationE]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[ProbabilityPr]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_prefix_operator_92"
                   },
                   "named": true,
                   "value": "operator"
@@ -4605,48 +3819,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[Transpose]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[Conjugate]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[ConjugateTranspose]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[HermitianConjugate]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_postfix_operator_156"
                   },
                   "named": true,
                   "value": "operator"
@@ -4675,24 +3849,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[InvisiblePostfixScriptBase]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_postfix_operator_186"
                   },
                   "named": true,
                   "value": "operator"
@@ -4772,32 +3930,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[Divide]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "÷"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[DivisionSlash]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "∕"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "STRING",
+                    "value": "/"
                   },
                   "named": true,
                   "value": "operator"
@@ -4834,8 +3968,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "STRING",
-                    "value": "/"
+                    "type": "SYMBOL",
+                    "name": "_binary_operator_122"
                   },
                   "named": true,
                   "value": "operator"
@@ -4990,18 +4124,48 @@
                                 "value": ">"
                               }
                             ]
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[Function]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
                           }
                         ]
                       }
                     }
+                  },
+                  "named": true,
+                  "value": "operator"
+                }
+              },
+              {
+                "type": "FIELD",
+                "name": "right",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_expression"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "PREC_RIGHT",
+          "value": 9,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "FIELD",
+                "name": "left",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_expression"
+                }
+              },
+              {
+                "type": "FIELD",
+                "name": "operator",
+                "content": {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_binary_operator_9"
                   },
                   "named": true,
                   "value": "operator"
@@ -5208,26 +4372,48 @@
                                 "value": ">"
                               }
                             ]
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[Rule]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[RuleDelayed]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
                           }
                         ]
                       }
                     }
+                  },
+                  "named": true,
+                  "value": "operator"
+                }
+              },
+              {
+                "type": "FIELD",
+                "name": "right",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_expression"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "PREC_RIGHT",
+          "value": 31,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "FIELD",
+                "name": "left",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_expression"
+                }
+              },
+              {
+                "type": "FIELD",
+                "name": "operator",
+                "content": {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_binary_operator_31"
                   },
                   "named": true,
                   "value": "operator"
@@ -5529,44 +4715,69 @@
                       "type": "PREC",
                       "value": 0,
                       "content": {
-                        "type": "CHOICE",
+                        "type": "SEQ",
                         "members": [
                           {
-                            "type": "SEQ",
-                            "members": [
-                              {
-                                "type": "STRING",
-                                "value": "<"
-                              },
-                              {
-                                "type": "PATTERN",
-                                "value": "(\\\\(\\r\\n?|\\n)[ \\t]*)*"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "-"
-                              },
-                              {
-                                "type": "PATTERN",
-                                "value": "(\\\\(\\r\\n?|\\n)[ \\t]*)*"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": ">"
-                              }
-                            ]
+                            "type": "STRING",
+                            "value": "<"
+                          },
+                          {
+                            "type": "PATTERN",
+                            "value": "(\\\\(\\r\\n?|\\n)[ \\t]*)*"
                           },
                           {
                             "type": "STRING",
-                            "value": "\\[TwoWayRule]"
+                            "value": "-"
+                          },
+                          {
+                            "type": "PATTERN",
+                            "value": "(\\\\(\\r\\n?|\\n)[ \\t]*)*"
                           },
                           {
                             "type": "STRING",
-                            "value": ""
+                            "value": ">"
                           }
                         ]
                       }
                     }
+                  },
+                  "named": true,
+                  "value": "operator"
+                }
+              },
+              {
+                "type": "FIELD",
+                "name": "right",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_expression"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "PREC_RIGHT",
+          "value": 33,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "FIELD",
+                "name": "left",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_expression"
+                }
+              },
+              {
+                "type": "FIELD",
+                "name": "operator",
+                "content": {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_binary_operator_33"
                   },
                   "named": true,
                   "value": "operator"
@@ -5608,23 +4819,48 @@
                       "type": "PREC",
                       "value": 0,
                       "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "@"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[InvisibleApplication]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          }
-                        ]
+                        "type": "STRING",
+                        "value": "@"
                       }
                     }
+                  },
+                  "named": true,
+                  "value": "operator"
+                }
+              },
+              {
+                "type": "FIELD",
+                "name": "right",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_expression"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "PREC_RIGHT",
+          "value": 165,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "FIELD",
+                "name": "left",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_expression"
+                }
+              },
+              {
+                "type": "FIELD",
+                "name": "operator",
+                "content": {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_binary_operator_165"
                   },
                   "named": true,
                   "value": "operator"
@@ -5830,32 +5066,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[Implies]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[RoundImplies]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⥰"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_binary_operator_55"
                   },
                   "named": true,
                   "value": "operator"
@@ -5892,32 +5104,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[PlusMinus]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "±"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[MinusPlus]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "∓"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_binary_operator_86"
                   },
                   "named": true,
                   "value": "operator"
@@ -5954,32 +5142,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[DirectedEdge]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[UndirectedEdge]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_binary_operator_79"
                   },
                   "named": true,
                   "value": "operator"
@@ -6016,24 +5180,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[CircleMinus]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⊖"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_binary_operator_94"
                   },
                   "named": true,
                   "value": "operator"
@@ -6070,24 +5218,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[SuchThat]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "∍"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_binary_operator_47"
                   },
                   "named": true,
                   "value": "operator"
@@ -6124,56 +5256,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[Perpendicular]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⟂"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[LeftTee]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⊣"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[DoubleLeftTee]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⫤"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[UpTee]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⊥"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[DownTee]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⊤"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_binary_operator_48"
                   },
                   "named": true,
                   "value": "operator"
@@ -6210,24 +5294,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[Because]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "∵"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_binary_operator_12"
                   },
                   "named": true,
                   "value": "operator"
@@ -6264,24 +5332,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[Therefore]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "∴"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_binary_operator_15"
                   },
                   "named": true,
                   "value": "operator"
@@ -6318,32 +5370,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[RightTee]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⊢"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[DoubleRightTee]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⊨"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_binary_operator_51"
                   },
                   "named": true,
                   "value": "operator"
@@ -6380,24 +5408,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[Application]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_binary_operator_166"
                   },
                   "named": true,
                   "value": "operator"
@@ -6715,18 +5727,48 @@
                           {
                             "type": "STRING",
                             "value": "+"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[Minus]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "−"
                           }
                         ]
                       }
                     }
+                  },
+                  "named": true,
+                  "value": "operator"
+                }
+              },
+              {
+                "type": "FIELD",
+                "name": "right",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_expression"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "PREC_LEFT",
+          "value": 86,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "FIELD",
+                "name": "left",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_expression"
+                }
+              },
+              {
+                "type": "FIELD",
+                "name": "operator",
+                "content": {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_86"
                   },
                   "named": true,
                   "value": "operator"
@@ -6967,44 +6009,61 @@
                       "type": "PREC",
                       "value": 0,
                       "content": {
-                        "type": "CHOICE",
+                        "type": "SEQ",
                         "members": [
                           {
-                            "type": "SEQ",
-                            "members": [
-                              {
-                                "type": "STRING",
-                                "value": "&"
-                              },
-                              {
-                                "type": "PATTERN",
-                                "value": "(\\\\(\\r\\n?|\\n)[ \\t]*)*"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "&"
-                              }
-                            ]
+                            "type": "STRING",
+                            "value": "&"
+                          },
+                          {
+                            "type": "PATTERN",
+                            "value": "(\\\\(\\r\\n?|\\n)[ \\t]*)*"
                           },
                           {
                             "type": "STRING",
-                            "value": "\\[And]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "∧"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[Nand]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⊼"
+                            "value": "&"
                           }
                         ]
                       }
                     }
+                  },
+                  "named": true,
+                  "value": "operator"
+                }
+              },
+              {
+                "type": "FIELD",
+                "name": "right",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_expression"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "PREC_LEFT",
+          "value": 62,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "FIELD",
+                "name": "left",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_expression"
+                }
+              },
+              {
+                "type": "FIELD",
+                "name": "operator",
+                "content": {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_62"
                   },
                   "named": true,
                   "value": "operator"
@@ -7046,44 +6105,61 @@
                       "type": "PREC",
                       "value": 0,
                       "content": {
-                        "type": "CHOICE",
+                        "type": "SEQ",
                         "members": [
                           {
-                            "type": "SEQ",
-                            "members": [
-                              {
-                                "type": "STRING",
-                                "value": "|"
-                              },
-                              {
-                                "type": "PATTERN",
-                                "value": "(\\\\(\\r\\n?|\\n)[ \\t]*)*"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": "|"
-                              }
-                            ]
+                            "type": "STRING",
+                            "value": "|"
+                          },
+                          {
+                            "type": "PATTERN",
+                            "value": "(\\\\(\\r\\n?|\\n)[ \\t]*)*"
                           },
                           {
                             "type": "STRING",
-                            "value": "\\[Or]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "∨"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[Nor]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⊽"
+                            "value": "|"
                           }
                         ]
                       }
                     }
+                  },
+                  "named": true,
+                  "value": "operator"
+                }
+              },
+              {
+                "type": "FIELD",
+                "name": "right",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_expression"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "PREC_LEFT",
+          "value": 58,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "FIELD",
+                "name": "left",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_expression"
+                }
+              },
+              {
+                "type": "FIELD",
+                "name": "operator",
+                "content": {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_58"
                   },
                   "named": true,
                   "value": "operator"
@@ -7397,184 +6473,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[Element]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "∈"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[Subset]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⊂"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[Superset]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⊃"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[SubsetEqual]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⊆"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[SupersetEqual]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⊇"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotElement]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "∉"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotSubset]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⊄"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotSuperset]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⊅"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotSubsetEqual]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⊈"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotSupersetEqual]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⊉"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[SquareSubset]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⊏"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[SquareSuperset]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⊐"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotSquareSubset]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotSquareSuperset]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[SquareSubsetEqual]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⊑"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[SquareSupersetEqual]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⊒"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotSquareSubsetEqual]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⋢"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotSquareSupersetEqual]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⋣"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[ReverseElement]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "∋"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotReverseElement]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "∌"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[Distributed]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_68"
                   },
                   "named": true,
                   "value": "operator"
@@ -7611,24 +6511,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[ImplicitPlus]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_88"
                   },
                   "named": true,
                   "value": "operator"
@@ -7665,32 +6549,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[Xor]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⊻"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[Xnor]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_60"
                   },
                   "named": true,
                   "value": "operator"
@@ -7727,272 +6587,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[LeftArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "←"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[RightArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "→"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[LeftRightArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "↔"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[LeftTeeArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "↤"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[RightTeeArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "↦"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[RightArrowLeftArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⇄"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[LeftArrowRightArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⇆"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[DoubleLeftArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⇐"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[DoubleRightArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⇒"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[DoubleLeftRightArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⇔"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[LeftArrowBar]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⇤"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[RightArrowBar]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⇥"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[ShortRightArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[ShortLeftArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[UpperLeftArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "↖"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[UpperRightArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "↗"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[LowerRightArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "↘"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[LowerLeftArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "↙"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[LeftVector]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "↼"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[RightVector]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⇀"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[LeftRightVector]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⥎"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[LeftVectorBar]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⥒"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[RightVectorBar]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⥓"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[LeftTeeVector]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⥚"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[RightTeeVector]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⥛"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[DownLeftVector]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "↽"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[DownRightVector]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⇁"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[DownLeftRightVector]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⥐"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[DownLeftVectorBar]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⥖"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[DownRightVectorBar]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⥗"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[DownLeftTeeVector]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⥞"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[DownRightTeeVector]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⥟"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_72"
                   },
                   "named": true,
                   "value": "operator"
@@ -8029,304 +6625,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[UpArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "↑"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[DownArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "↓"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[UpDownArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "↕"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[UpTeeArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "↥"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[DownTeeArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "↧"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[UpArrowDownArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⇅"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[DoubleUpArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⇑"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[DoubleDownArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⇓"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[DoubleUpDownArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⇕"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[DownArrowUpArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⇵"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[LongLeftArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⟵"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[LongRightArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⟶"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[LongLeftRightArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⟷"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[DoubleLongLeftArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⟸"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[DoubleLongRightArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⟹"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[DoubleLongLeftRightArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⟺"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[UpArrowBar]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⤒"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[DownArrowBar]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⤓"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[ShortUpArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[ShortDownArrow]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[RightUpVector]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "↾"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[LeftUpVector]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "↿"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[RightDownVector]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⇂"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[LeftDownVector]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⇃"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[RightUpDownVector]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⥏"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[LeftUpDownVector]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⥑"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[RightUpVectorBar]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⥔"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[RightDownVectorBar]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⥕"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[LeftUpVectorBar]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⥘"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[LeftDownVectorBar]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⥙"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[RightUpTeeVector]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⥜"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[RightDownTeeVector]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⥝"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[LeftUpTeeVector]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⥠"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[LeftDownTeeVector]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⥡"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[UpEquilibrium]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⥮"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[ReverseUpEquilibrium]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⥯"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_148"
                   },
                   "named": true,
                   "value": "operator"
@@ -8363,24 +6663,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[CenterDot]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "·"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_110"
                   },
                   "named": true,
                   "value": "operator"
@@ -8417,24 +6701,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[Equivalent]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⧦"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_56"
                   },
                   "named": true,
                   "value": "operator"
@@ -8471,32 +6739,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[CircleDot]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⊙"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[PermutationProduct]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_134"
                   },
                   "named": true,
                   "value": "operator"
@@ -8533,24 +6777,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[Conditioned]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_52"
                   },
                   "named": true,
                   "value": "operator"
@@ -8587,40 +6815,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[Union]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⋃"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[SquareUnion]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⊔"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[UnionPlus]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⊎"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_82"
                   },
                   "named": true,
                   "value": "operator"
@@ -8657,32 +6853,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[Intersection]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⋂"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[SquareIntersection]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⊓"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_84"
                   },
                   "named": true,
                   "value": "operator"
@@ -8719,32 +6891,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[TensorWedge]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[Cross]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_130"
                   },
                   "named": true,
                   "value": "operator"
@@ -8781,24 +6929,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[TensorProduct]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_128"
                   },
                   "named": true,
                   "value": "operator"
@@ -8835,24 +6967,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[SmallCircle]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "∘"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_136"
                   },
                   "named": true,
                   "value": "operator"
@@ -8889,24 +7005,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[Divides]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "∣"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_122"
                   },
                   "named": true,
                   "value": "operator"
@@ -8943,24 +7043,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[VerticalSeparator]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_16"
                   },
                   "named": true,
                   "value": "operator"
@@ -8997,24 +7081,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[Backslash]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "∖"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_120"
                   },
                   "named": true,
                   "value": "operator"
@@ -9051,24 +7119,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[Diamond]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⋄"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_118"
                   },
                   "named": true,
                   "value": "operator"
@@ -9105,24 +7157,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[Wedge]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⋀"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_116"
                   },
                   "named": true,
                   "value": "operator"
@@ -9159,24 +7195,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[Vee]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⋁"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_114"
                   },
                   "named": true,
                   "value": "operator"
@@ -9213,24 +7233,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[CircleTimes]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⊗"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_112"
                   },
                   "named": true,
                   "value": "operator"
@@ -9267,24 +7271,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[Star]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⋆"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_106"
                   },
                   "named": true,
                   "value": "operator"
@@ -9321,24 +7309,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[VerticalTilde]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "≀"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_102"
                   },
                   "named": true,
                   "value": "operator"
@@ -9375,24 +7347,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[Coproduct]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "∐"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_100"
                   },
                   "named": true,
                   "value": "operator"
@@ -9429,24 +7385,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[Cap]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⌢"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_98"
                   },
                   "named": true,
                   "value": "operator"
@@ -9483,24 +7423,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[Cup]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⌣"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_96"
                   },
                   "named": true,
                   "value": "operator"
@@ -9537,24 +7461,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[CirclePlus]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⊕"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_94"
                   },
                   "named": true,
                   "value": "operator"
@@ -9591,48 +7499,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[VerticalBar]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[DoubleVerticalBar]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "∥"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotVerticalBar]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotDoubleVerticalBar]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "∦"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_74"
                   },
                   "named": true,
                   "value": "operator"
@@ -9676,414 +7544,6 @@
                       "content": {
                         "type": "CHOICE",
                         "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[LeftTriangle]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⊲"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[RightTriangle]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⊳"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotLeftTriangle]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⋪"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotRightTriangle]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⋫"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[LeftTriangleEqual]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⊴"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[RightTriangleEqual]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⊵"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotLeftTriangleEqual]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⋬"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotRightTriangleEqual]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⋭"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[LeftTriangleBar]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⧏"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[RightTriangleBar]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⧐"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotLeftTriangleBar]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotRightTriangleBar]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[TildeEqual]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "≃"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotTildeEqual]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "≄"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[TildeFullEqual]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "≅"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotTildeFullEqual]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "≇"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[Tilde]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "∼"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotTilde]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "≁"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[EqualTilde]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "≂"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotEqualTilde]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[TildeTilde]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "≈"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotTildeTilde]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "≉"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[Proportional]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "∝"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[Proportion]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "∷"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[Congruent]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "≡"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotCongruent]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "≢"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[Equilibrium]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⇌"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[ReverseEquilibrium]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⇋"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[DotEqual]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "≐"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[Precedes]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "≺"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[Succeeds]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "≻"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[PrecedesEqual]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⪯"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[SucceedsEqual]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⪰"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[PrecedesTilde]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "≾"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[SucceedsTilde]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "≿"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[PrecedesSlantEqual]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "≼"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[SucceedsSlantEqual]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "≽"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotPrecedes]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⊀"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotSucceeds]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⊁"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotPrecedesEqual]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotSucceedsEqual]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotPrecedesTilde]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⋨"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotSucceedsTilde]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⋩"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotPrecedesSlantEqual]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⋠"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotSucceedsSlantEqual]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⋡"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[CupCap]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "≍"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotCupCap]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "≭"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[HumpEqual]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "≏"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[HumpDownHump]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "≎"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotHumpEqual]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotHumpDownHump]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          },
                           {
                             "type": "SEQ",
                             "members": [
@@ -10159,322 +7619,48 @@
                           {
                             "type": "STRING",
                             "value": "<"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[Equal]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[GreaterEqual]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "≥"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[GreaterEqualLess]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⋛"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[GreaterFullEqual]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "≧"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[GreaterGreater]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "≫"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[GreaterLess]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "≷"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[GreaterSlantEqual]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⩾"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[GreaterTilde]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "≳"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[LessEqual]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "≤"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[LessEqualGreater]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⋚"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[LessFullEqual]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "≦"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[LessGreater]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "≶"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[LessLess]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "≪"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[LessSlantEqual]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⩽"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[LessTilde]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "≲"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[LongEqual]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NestedGreaterGreater]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⪢"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NestedLessLess]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "⪡"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotEqual]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "≠"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotGreater]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "≯"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotGreaterEqual]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "≱"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotGreaterFullEqual]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "≩"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotGreaterGreater]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotGreaterLess]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "≹"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotGreaterSlantEqual]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotGreaterTilde]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "≵"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotLess]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "≮"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotLessEqual]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "≰"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotLessFullEqual]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "≨"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotLessGreater]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "≸"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotLessLess]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotLessSlantEqual]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotLessTilde]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "≴"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotNestedGreaterGreater]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[NotNestedLessLess]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[VectorGreater]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[VectorGreaterEqual]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[VectorLess]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[VectorLessEqual]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ""
                           }
                         ]
                       }
                     }
+                  },
+                  "named": true,
+                  "value": "operator"
+                }
+              },
+              {
+                "type": "FIELD",
+                "name": "right",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_expression"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "PREC_LEFT",
+          "value": 76,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "FIELD",
+                "name": "left",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_expression"
+                }
+              },
+              {
+                "type": "FIELD",
+                "name": "operator",
+                "content": {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_76"
                   },
                   "named": true,
                   "value": "operator"
@@ -10511,24 +7697,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "PREC",
-                      "value": 0,
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "\\[Colon]"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "∶"
-                          }
-                        ]
-                      }
-                    }
+                    "type": "SYMBOL",
+                    "name": "_infix_operator_22"
                   },
                   "named": true,
                   "value": "operator"
@@ -10680,11 +7850,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "STRING",
-                      "value": "\\[Times]"
-                    }
+                    "type": "SYMBOL",
+                    "name": "_times"
                   },
                   "named": true,
                   "value": "operator"
@@ -10721,11 +7888,8 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "TOKEN",
-                    "content": {
-                      "type": "STRING",
-                      "value": "\\[InvisibleTimes]"
-                    }
+                    "type": "SYMBOL",
+                    "name": "_invisible_times"
                   },
                   "named": true,
                   "value": "operator"
@@ -10969,20 +8133,8 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "TOKEN",
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "〚"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[LeftDoubleBracket]"
-                          }
-                        ]
-                      }
+                      "type": "SYMBOL",
+                      "name": "_left_double_bracket"
                     },
                     "named": false,
                     "value": "〚"
@@ -11068,20 +8220,8 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "TOKEN",
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "〛"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "\\[RightDoubleBracket]"
-                          }
-                        ]
-                      }
+                      "type": "SYMBOL",
+                      "name": "_right_double_bracket"
                     },
                     "named": false,
                     "value": "〛"
@@ -11106,20 +8246,8 @@
           {
             "type": "ALIAS",
             "content": {
-              "type": "TOKEN",
-              "content": {
-                "type": "CHOICE",
-                "members": [
-                  {
-                    "type": "STRING",
-                    "value": "〛"
-                  },
-                  {
-                    "type": "STRING",
-                    "value": "\\[RightDoubleBracket]"
-                  }
-                ]
-              }
+              "type": "SYMBOL",
+              "name": "_right_double_bracket"
             },
             "named": false,
             "value": "〛"
@@ -11994,6 +9122,270 @@
     {
       "type": "SYMBOL",
       "name": "_error_sentinel"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_left_double_bracket"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_right_double_bracket"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_times"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_invisible_times"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_binary_operator_122"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_binary_operator_55"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_binary_operator_86"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_binary_operator_79"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_binary_operator_31"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_binary_operator_9"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_binary_operator_33"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_binary_operator_165"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_binary_operator_94"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_binary_operator_47"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_binary_operator_48"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_binary_operator_12"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_binary_operator_15"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_binary_operator_51"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_binary_operator_166"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_infix_operator_68"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_infix_operator_88"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_infix_operator_62"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_infix_operator_58"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_infix_operator_60"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_infix_operator_72"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_infix_operator_148"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_infix_operator_110"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_infix_operator_56"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_infix_operator_134"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_infix_operator_52"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_infix_operator_82"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_infix_operator_84"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_infix_operator_130"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_infix_operator_128"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_infix_operator_136"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_infix_operator_122"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_infix_operator_16"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_infix_operator_120"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_infix_operator_118"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_infix_operator_116"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_infix_operator_114"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_infix_operator_112"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_infix_operator_106"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_infix_operator_102"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_infix_operator_100"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_infix_operator_98"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_infix_operator_96"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_infix_operator_94"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_infix_operator_74"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_infix_operator_76"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_infix_operator_22"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_infix_operator_86"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_postfix_operator_156"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_postfix_operator_186"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_prefix_operator_124"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_prefix_operator_90"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_prefix_operator_64"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_prefix_operator_146"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_prefix_operator_144"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_prefix_operator_140"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_prefix_operator_138"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_prefix_operator_104"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_prefix_operator_66"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_prefix_operator_142"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_prefix_operator_186"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_prefix_operator_92"
     }
   ],
   "inline": [],

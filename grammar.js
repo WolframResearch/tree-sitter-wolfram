@@ -1,5 +1,5 @@
 // scripts/operators.wls generates operators.json from CodeParser's data.
-const { precedence: PREC, operators: OPERATORS } = require("./operators.json");
+const { precedence: PREC, operators: OPERATORS, scanned: SCANNED_LEVELS } = require("./operators.json");
 
 // tutorial/InputSyntax, "The Extent of Input Expressions"
 //
@@ -23,20 +23,29 @@ const DIGITS = some(/[0-9]/);
 // `op(":=")` makes the token of an operator of two or more characters, which
 // accepts line continuations between its characters. A plain ":=" would not
 // accept them. The node type is still the operator itself, as for a plain
-// string. The rules write every such operator with `op`, except long names
-// such as `\[Times]`, and `|>` (see `association`).
+// string. The rules write every such operator with `op`, except `|>` (see
+// `association`).
 const op = (operator) => alias(token(joined(...operator)), operator);
 // `blank` makes the rule of a blank. The scanner lexes the underscores as
 // one of two tokens, depending on whether a head is attached to them: see
 // `externals`.
 const blank = (underscores, headed, $) => choice(underscores, seq(headed, field("head", $.symbol)));
 
-// `spelled` turns the spelling of an operator into a rule for use inside a
-// token. A long name or a single character stays a plain string, and any
-// other spelling accepts line continuations between its characters. The
-// kernel also accepts a line continuation inside a long name: see the
-// skipped test in `line-continuations.txt`.
-const spelled = (spelling) => (spelling.startsWith("\\[") || spelling.length === 1 ? spelling : joined(...spelling));
+// `spelled` turns the ASCII spelling of an operator into a rule for use
+// inside a token. A single character stays a plain string, and any other
+// spelling accepts line continuations between its characters.
+const spelled = (spelling) => (spelling.length === 1 ? spelling : joined(...spelling));
+
+// The scanner lexes an operator that is one non-ASCII character, written as
+// the character (`→`), as its long name (`\[Rule]`) or as a character code
+// (`\:2192`). In the internal lexer the long names alone would take about a
+// thousand states: see `externals`.
+const isScanned = (spelling) => spelling.startsWith("\\[") || spelling.codePointAt(0) > 127;
+
+// The scanner returns one token for all the scanned operators of one kind
+// and precedence. `SCANNED_LEVELS` lists those kinds and precedences, and
+// this is the name of the token of one.
+const scannedToken = ({ kind, precedence }) => `_${kind}_operator_${precedence}`;
 
 // `operatorNode` puts the operator of a `binary`, `infix`, `prefix` or
 // `postfix` node in an `operator` node, whatever the operator is: see
@@ -53,10 +62,10 @@ const operatorNode = ($, spelling) =>
 //
 // The parser needs to tell two operators apart only where they differ in
 // kind or in precedence. So all the operators of one kind and one
-// precedence share one token, and so one rule. A token for each operator
-// would more than double the size of the parse table. Because operators
-// share tokens, every operator is an `operator` node, and its text
-// identifies the operator.
+// precedence share tokens, and so rules. A token for each operator would
+// more than double the size of the parse table. Because operators share
+// tokens, every operator is an `operator` node, and its text identifies the
+// operator.
 const operatorRules = ($, kind, left, tightOnly = false) => {
   const levels = OPERATORS.filter(
     (operator) => operator.kind === kind && (!tightOnly || operator.precedence > PREC.FakeImplicitTimes),
@@ -67,23 +76,29 @@ const operatorRules = ($, kind, left, tightOnly = false) => {
   return [...levels.values()].flatMap((level) => {
     const [{ precedence, associativity }] = level;
     const spellings = level.flatMap((operator) => operator.spellings);
-    // The scanner lexes the operators of `EXTERNAL_OPERATORS` in some
-    // places, so each of them keeps a token of its own, which the scanner
-    // and the internal lexer share.
+    // A level has up to three kinds of token. The internal lexer lexes its
+    // ASCII spellings as one token. The scanner lexes its non-ASCII
+    // characters as another. The scanner also lexes the operators of
+    // `EXTERNAL_OPERATORS` in some places, so each of them keeps a token of
+    // its own, which the scanner and the internal lexer share.
     //
-    // Some spellings, such as `!`, `++` and `-`, are both a prefix operator
-    // and an operator of another kind, so two tokens match them. Both are
-    // valid where an operand may follow a complete expression: after `a;`
-    // and `a;;`. There the kernel reads the prefix operator: `a; !b` parses
-    // as `CompoundExpression[a, Not[b]]`, and `a;!` is incomplete. The
-    // lexical precedence of the prefix token makes the lexer choose it.
-    const internal = spellings.filter((spelling) => !EXTERNAL_OPERATORS.includes(spelling)).map(spelled);
+    // Some spellings, such as `!`, `++`, `-` and `\[Minus]`, are both a
+    // prefix operator and an operator of another kind, so two tokens match
+    // them. Both are valid where an operand may follow a complete
+    // expression: after `a;` and `a;;`. There the kernel reads the prefix
+    // operator: `a; !b` parses as `CompoundExpression[a, Not[b]]`, and `a;!`
+    // is incomplete. The lexical precedence of the prefix token makes the
+    // internal lexer choose it, and the scanner chooses it too.
+    const internal = spellings
+      .filter((spelling) => !EXTERNAL_OPERATORS.includes(spelling) && !isScanned(spelling))
+      .map(spelled);
     const lexicalPrecedence = kind === "prefix" ? 1 : 0;
     const tokens = [
       ...(internal.length === 0
         ? []
         : [token(prec(lexicalPrecedence, internal.length === 1 ? internal[0] : choice(...internal)))]),
       ...spellings.filter((spelling) => EXTERNAL_OPERATORS.includes(spelling)),
+      ...(spellings.some(isScanned) ? [$[scannedToken({ kind, precedence })]] : []),
     ];
     return tokens.map((operatorToken) => {
       const operator = operatorNode($, operatorToken);
@@ -102,10 +117,10 @@ const operatorRules = ($, kind, left, tightOnly = false) => {
   });
 };
 
-// These tokens match the brackets of `a〚i〛`, as the character or as its long
-// name. Their node types are the characters.
-const LEFT_DOUBLE_BRACKET = alias(token(choice("\u301A", "\\[LeftDoubleBracket]")), "\u301A");
-const RIGHT_DOUBLE_BRACKET = alias(token(choice("\u301B", "\\[RightDoubleBracket]")), "\u301B");
+// These are the brackets of `a〚i〛`, which the scanner lexes: see
+// `externals`. Their node types are the characters.
+const leftDoubleBracket = ($) => alias($._left_double_bracket, "\u301A");
+const rightDoubleBracket = ($) => alias($._right_double_bracket, "\u301B");
 
 // `sequence` parses the contents of `f[...]`, `a[[...]]`, `a〚...〛`,
 // `T::[...]`, `{...}` and `<|...|>`, i.e. expressions separated by commas,
@@ -152,7 +167,7 @@ const partRule = ($, expression) =>
       field("expression", expression),
       choice(
         seq("[", "[", optional(sequence($, "index")), "]", "]"),
-        seq(LEFT_DOUBLE_BRACKET, optional(sequence($, "index")), RIGHT_DOUBLE_BRACKET),
+        seq(leftDoubleBracket($), optional(sequence($, "index")), rightDoubleBracket($)),
       ),
     ),
   );
@@ -230,6 +245,28 @@ module.exports = grammar({
     // No parse state accepts this token, so it is valid only during error
     // recovery, when every token is.
     $._error_sentinel,
+    // The tokens below are each one non-ASCII character, written as the
+    // character, as its long name or as a character code: `〚`,
+    // `\[LeftDoubleBracket]` or `\:301a`. The scanner already decodes all
+    // three forms to read symbol names, and finds the token of a character
+    // in a table. In the internal lexer, the long names of the operators
+    // took about a thousand states. `tree-sitter generate` turns off
+    // compiler optimization for src/parser.c if the internal lexer has more
+    // than 300 states, which slows parsing by about 10%. The non-ASCII
+    // characters also lengthened the list that the internal lexer searches
+    // at the start of every token.
+    //
+    // The brackets of `a〚i〛`.
+    $._left_double_bracket,
+    $._right_double_bracket,
+    // `\[Times]` and `\[InvisibleTimes]`: see `infix`.
+    $._times,
+    $._invisible_times,
+    // The scanned operators of the table: see `operatorRules`.
+    // scripts/operators.wls generates the scanner's table,
+    // src/operator_characters.h, which refers to these tokens by their
+    // order here.
+    ...SCANNED_LEVELS.map((level) => $[scannedToken(level)]),
   ],
 
   rules: {
@@ -373,11 +410,12 @@ module.exports = grammar({
 
     // tutorial/InputSyntax, "Entering Characters"
     //
-    // This token matches a long name that is neither letter-like nor an
-    // operator of the grammar. Its lexical precedence is below that of an
-    // operator token, which matches the same characters where the long name
-    // is an operator.
-    named_character: ($) => token(prec(-1, /\\\[[A-Z][a-zA-Z]*\]/)),
+    // This token matches a long name that the scanner does not lex. The
+    // scanner lexes a letter-like long name as part of a symbol, and the
+    // long name of an operator where that operator is valid. Elsewhere the
+    // long name of an operator is a `named_character`, though the kernel
+    // rejects it: see the skipped test in `operators.txt`.
+    named_character: ($) => /\\\[[A-Z][a-zA-Z]*\]/,
 
     // ref/Out
     out: ($) => token(seq(some("%"), then(DIGITS))),
@@ -511,8 +549,8 @@ module.exports = grammar({
         // `CompoundExpression[a, b]`.
         prec.left(PREC.Semi - 1, seq(field("left", $._expression), operatorNode($, ";"))),
         prec.left(PREC.Star, seq(field("left", $._expression), operatorNode($, "*"), field("right", $._expression))),
-        prec.left(PREC.LongNameTimes, seq(field("left", $._expression), operatorNode($, "\\[Times]"), field("right", $._expression))),
-        prec.left(PREC.LongNameInvisibleTimes, seq(field("left", $._expression), operatorNode($, "\\[InvisibleTimes]"), field("right", $._expression))),
+        prec.left(PREC.LongNameTimes, seq(field("left", $._expression), operatorNode($, $._times), field("right", $._expression))),
+        prec.left(PREC.LongNameInvisibleTimes, seq(field("left", $._expression), operatorNode($, $._invisible_times), field("right", $._expression))),
       ),
 
     // tutorial/InputSyntax, "Bracketed Objects"
@@ -543,9 +581,10 @@ module.exports = grammar({
     // This rule never completes, because the scanner never lexes its last
     // tokens. It makes the closer `〛` valid after every expression, in every
     // bracket and at top level. Otherwise `〛` would be valid only inside
-    // `a〚...〛`, and its long name spelling matches the same characters as
-    // `named_character`, so the states inside `a〚...〛` would not merge with
-    // those inside other brackets (see `part`).
+    // `a〚...〛`. The scanner lexes it, and tree-sitter never merges two parse
+    // states if a token of the scanner is valid in only one of them. So the
+    // states inside `a〚...〛` would not merge with those inside other
+    // brackets (see `part`), and the parse table would grow by about half.
     //
     // A `〛` outside `a〚...〛` is still an error, because no token can follow
     // it. The rule ends in two never-lexed tokens, not one: tree-sitter
@@ -553,7 +592,7 @@ module.exports = grammar({
     // rule, and a missing token has no node, so it would hide the error. The
     // precedence is below that of every other rule, so the parser completes
     // the expression before `〛` first.
-    _unclosable: ($) => prec(-2, seq($._expression, RIGHT_DOUBLE_BRACKET, $._never, $._never)),
+    _unclosable: ($) => prec(-2, seq($._expression, rightDoubleBracket($), $._never, $._never)),
 
     // ref/Span
     //

@@ -57,4 +57,20 @@ mod tests {
             .set_language(&super::LANGUAGE.into())
             .expect("Error loading Wolfram parser");
     }
+
+    /// `tree-sitter generate` turns off compiler optimization for the whole
+    /// of `parser.c` if the internal lexer has more than 300 states, and
+    /// parsing is then about 10% slower. The external scanner lexes every
+    /// operator written as a long name or a non-ASCII character to keep the
+    /// internal lexer below that size.
+    #[test]
+    fn test_parser_is_compiled_with_optimization() {
+        let parser = include_str!("../../src/parser.c");
+        assert!(
+            !parser.contains("#pragma optimize")
+                && !parser.contains("#pragma clang optimize")
+                && !parser.contains("#pragma GCC optimize"),
+            "src/parser.c turns off compiler optimization: the internal lexer has too many states"
+        );
+    }
 }

@@ -205,6 +205,34 @@ a \[Times] b
     right: (symbol)))
 
 ================
+Times character
+================
+
+a × b
+
+---
+
+(source_file
+  (infix
+    left: (symbol)
+    operator: (operator)
+    right: (symbol)))
+
+================
+Invisible times character
+================
+
+a⁢b
+
+---
+
+(source_file
+  (infix
+    left: (symbol)
+    operator: (operator)
+    right: (symbol)))
+
+================
 Named character - And operator
 ================
 

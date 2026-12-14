@@ -4,6 +4,7 @@
 #include <wctype.h>
 
 #include "long_names.h"
+#include "operator_characters.h"
 
 // The order of these tokens must match `externals` in grammar.js.
 enum TokenType {
@@ -30,7 +31,14 @@ enum TokenType {
   IMPLICIT_NULL_BEFORE_COMMA,
   IMPLICIT_NULL_BEFORE_CLOSER,
   NEVER,
-  ERROR_SENTINEL
+  ERROR_SENTINEL,
+  LEFT_DOUBLE_BRACKET,
+  RIGHT_DOUBLE_BRACKET,
+  TIMES,
+  INVISIBLE_TIMES,
+  // The token of the first scanned level. The tokens of the others follow
+  // it, in the order of `OPERATOR_CHARACTERS`' level numbers.
+  FIRST_SCANNED_LEVEL
 };
 
 static inline bool is_horizontal_space(int32_t c) {
@@ -99,8 +107,20 @@ static inline bool is_ascii_letter(int32_t c) {
 // backslash do not denote a character.
 #define NOT_A_CHARACTER (-1)
 
-// The character `〛`, `\[RightDoubleBracket]`, which closes a part.
-#define RIGHT_DOUBLE_BRACKET 0x301B
+// The characters `〚` and `〛`, `\[LeftDoubleBracket]` and
+// `\[RightDoubleBracket]`, which enclose the indices of a part.
+#define LEFT_DOUBLE_BRACKET_CHARACTER 0x301A
+#define RIGHT_DOUBLE_BRACKET_CHARACTER 0x301B
+
+// The characters `×` and U+2062, `\[Times]` and `\[InvisibleTimes]`.
+// grammar.js writes their rules by hand, so they are not in
+// `OPERATOR_CHARACTERS`.
+#define TIMES_CHARACTER 0x00D7
+#define INVISIBLE_TIMES_CHARACTER 0x2062
+
+// `operator_token` returns this value for a character that no valid token
+// matches.
+#define NO_TOKEN (-1)
 
 // Searches the sorted `LONG_NAMES` by bisection, and returns the character
 // code of `\[name]`, or `NOT_A_CHARACTER` if there is no such long name. It does not call
@@ -138,6 +158,55 @@ static bool is_listed_not_letterlike(int32_t c) {
     }
   }
   return false;
+}
+
+// Returns `token` if it is valid, or `NO_TOKEN`.
+static inline int token_if_valid(int token, const bool *valid_symbols) {
+  return valid_symbols[token] ? token : NO_TOKEN;
+}
+
+// Returns the token of a scanned level if it is valid, or `NO_TOKEN`.
+static inline int level_token(uint8_t level, const bool *valid_symbols) {
+  return level == NO_LEVEL ? NO_TOKEN : token_if_valid(FIRST_SCANNED_LEVEL + level, valid_symbols);
+}
+
+// Returns the token that the non-ASCII character with code `c` is where it
+// occurs: a double bracket or an operator, whichever is valid. Returns
+// `NO_TOKEN` if none is. A character such as `\[Minus]` is both a prefix
+// operator and an operator of another kind. Where both are valid, after `a;`
+// and `a;;`, it is the prefix operator, as in the kernel:
+// `a; \[Minus]b` parses as `CompoundExpression[a, Times[-1, b]]`.
+static int operator_token(int32_t c, const bool *valid_symbols) {
+  switch (c) {
+    case LEFT_DOUBLE_BRACKET_CHARACTER:
+      return token_if_valid(LEFT_DOUBLE_BRACKET, valid_symbols);
+    case RIGHT_DOUBLE_BRACKET_CHARACTER:
+      return token_if_valid(RIGHT_DOUBLE_BRACKET, valid_symbols);
+    case TIMES_CHARACTER:
+      return token_if_valid(TIMES, valid_symbols);
+    case INVISIBLE_TIMES_CHARACTER:
+      return token_if_valid(INVISIBLE_TIMES, valid_symbols);
+    default:
+      break;
+  }
+
+  size_t low = 0;
+  size_t high = sizeof(OPERATOR_CHARACTERS) / sizeof(OPERATOR_CHARACTERS[0]);
+
+  while (low < high) {
+    size_t middle = low + (high - low) / 2;
+    const struct OperatorCharacter *character = &OPERATOR_CHARACTERS[middle];
+    if (c == character->code_point) {
+      int prefix = level_token(character->prefix_level, valid_symbols);
+      return prefix != NO_TOKEN ? prefix : level_token(character->other_level, valid_symbols);
+    }
+    if (c < character->code_point) {
+      high = middle;
+    } else {
+      low = middle + 1;
+    }
+  }
+  return NO_TOKEN;
 }
 
 // Returns whether the character with code `c` can start a symbol name: an
@@ -193,7 +262,8 @@ static int32_t advance_in_token(TSLexer *lexer) {
 
 // Reads a long name `\[Name]` at its `[`, whose backslash the lexer has
 // read, and returns the code of the character that it denotes, or
-// `NOT_A_CHARACTER`.
+// `NOT_A_CHARACTER`. It does not accept a line continuation inside the name,
+// though the kernel does: see the skipped test in `line-continuations.txt`.
 static int32_t read_long_name(TSLexer *lexer) {
   char name[LONG_NAME_MAX_LENGTH + 1];
   unsigned length = 0;
@@ -594,8 +664,10 @@ static bool scan_box_string(TSLexer *lexer) {
   return false;
 }
 
+// Returns whether a name starts at `c`. An escape of a letter-like character
+// has been read by then: see `LETTERLIKE_READ`.
 static inline bool can_start_name(int32_t c) {
-  return is_letterlike(c) || c == '\\';
+  return is_letterlike(c) || c == LETTERLIKE_READ;
 }
 
 static inline bool can_start_symbol(int32_t c) {
@@ -650,51 +722,48 @@ static int32_t skip_whitespace(TSLexer *lexer, bool newlines, bool *skipped_whit
 }
 
 // Lexes an absent expression of a comma sequence, a token of no width, if
-// one is valid at c: directly before a comma, or after a comma and directly
+// one is valid at `c`: directly before a comma, or after a comma and directly
 // before a closing bracket. Whitespace, comments and line continuations
-// before the comma or bracket come before the token. Sets `*lexed` to whether
-// the scan is over, with `*result` as its result. Otherwise an escape of a
-// letter-like character may have been read, and the return value is the `c`
-// to go on with.
-static int32_t scan_implicit_null(TSLexer *lexer, const bool *valid_symbols, int32_t c, bool *lexed,
-                                  bool *result) {
-  *lexed = true;
+// before the comma or bracket come before the token. `closes_part` is whether
+// a `〛` is at `c`, and `escaped` whether the lexer has read it as an escape.
+// Sets `*result` to the scan's result and returns true if the scan is over.
+static bool scan_implicit_null(TSLexer *lexer, const bool *valid_symbols, int32_t c, bool closes_part,
+                               bool escaped, bool *result) {
   *result = true;
   if (c == ',' && valid_symbols[IMPLICIT_NULL_BEFORE_COMMA]) {
     lexer->mark_end(lexer);
     lexer->result_symbol = IMPLICIT_NULL_BEFORE_COMMA;
-    return c;
+    return true;
   }
-  if (valid_symbols[IMPLICIT_NULL_BEFORE_CLOSER]) {
-    lexer->result_symbol = IMPLICIT_NULL_BEFORE_CLOSER;
-    if (c == ']' || c == '}' || c == RIGHT_DOUBLE_BRACKET) {
-      lexer->mark_end(lexer);
-      return c;
-    }
-    if (c == '|') {
-      // `|>` closes an association, and any other `|` is an operator.
-      lexer->mark_end(lexer);
-      lexer->advance(lexer, false);
-      *result = lexer->lookahead == '>';
-      return c;
-    }
-    if (c == '\\' && lexer->lookahead != '(') {
-      // `\[RightDoubleBracket]` closes a part. `skip_whitespace` marked the
-      // token's end before the backslash. The internal lexer reads
-      // `\[RightDoubleBracket]` but not `\:301b` or another escape of `〛`,
-      // so only the long name closes the part. An escape of a letter-like
-      // character starts a symbol, and any other escape is left to the
-      // internal lexer. A `\(` starts a box string: see `scan_box_string`.
-      bool long_name = lexer->lookahead == '[';
-      int32_t escaped = read_escape(lexer);
-      *result = long_name && escaped == RIGHT_DOUBLE_BRACKET;
-      if (*result || !is_letterlike(escaped)) return c;
-      *lexed = false;
-      return LETTERLIKE_READ;
-    }
+  if (!valid_symbols[IMPLICIT_NULL_BEFORE_CLOSER]) return false;
+
+  lexer->result_symbol = IMPLICIT_NULL_BEFORE_CLOSER;
+  if (c == ']' || c == '}' || closes_part) {
+    // `skip_whitespace` marked the token's end before the backslash of an
+    // escape.
+    if (!escaped) lexer->mark_end(lexer);
+    return true;
   }
-  *lexed = false;
-  return c;
+  if (c == '|') {
+    // `|>` closes an association, and any other `|` is an operator.
+    lexer->mark_end(lexer);
+    lexer->advance(lexer, false);
+    *result = lexer->lookahead == '>';
+    return true;
+  }
+  return false;
+}
+
+// Lexes the double bracket or operator that the non-ASCII character with
+// code `c` is, if one is valid. `escaped` is whether the lexer has read the
+// character as an escape. Otherwise it is the lookahead.
+static bool scan_operator(TSLexer *lexer, const bool *valid_symbols, int32_t c, bool escaped) {
+  int token = operator_token(c, valid_symbols);
+  if (token == NO_TOKEN) return false;
+  if (!escaped) lexer->advance(lexer, false);
+  lexer->mark_end(lexer);
+  lexer->result_symbol = (TSSymbol)token;
+  return true;
 }
 
 bool tree_sitter_wolfram_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
@@ -729,12 +798,35 @@ bool tree_sitter_wolfram_external_scanner_scan(void *payload, TSLexer *lexer, co
     c = skip_whitespace(lexer, true, &skipped_whitespace);
   }
 
+  // An escape may denote any character, so the scanner reads it before it
+  // looks for a token: `\[Alpha]`, `\[Rule]` and `\:301b` start a symbol, an
+  // operator and a closing bracket. A `\(` starts a box string instead: see
+  // `scan_box_string`. An escape of an ASCII character other than a letter is
+  // not read as that character: see the skipped tests in `operators.txt`.
+  // Neither that nor a backslash that starts no escape, such as `\!`, is a
+  // token of the scanner.
+  bool escaped = c == '\\' && lexer->lookahead != '(';
+  int32_t character = escaped ? read_escape(lexer) : c;
+  bool letterlike = is_letterlike(character);
+  if (escaped) {
+    if (letterlike) {
+      c = LETTERLIKE_READ;
+    } else if (character < 0x80) {
+      return false;
+    }
+  }
+  bool may_be_operator = character >= 0x80 && !letterlike;
+
   // During error recovery every token is valid, so no absent expression is
   // lexed then.
   if (!valid_symbols[ERROR_SENTINEL]) {
-    bool lexed, result;
-    c = scan_implicit_null(lexer, valid_symbols, c, &lexed, &result);
-    if (lexed) return result;
+    bool result;
+    bool closes_part = character == RIGHT_DOUBLE_BRACKET_CHARACTER;
+    if (scan_implicit_null(lexer, valid_symbols, c, closes_part, escaped, &result)) return result;
+  }
+
+  if (may_be_operator) {
+    return scan_operator(lexer, valid_symbols, character, escaped);
   }
 
   // Every number token is valid in the same places, so checking `INTEGER` is
@@ -766,7 +858,7 @@ bool tree_sitter_wolfram_external_scanner_scan(void *payload, TSLexer *lexer, co
     return scan_box_string(lexer);
   }
 
-  if (can_start_symbol(c) || c == '"' || c == LETTERLIKE_READ) {
+  if (can_start_symbol(c) || c == '"') {
     return scan_name_token(lexer, valid_symbols, skipped_whitespace, c);
   }
 

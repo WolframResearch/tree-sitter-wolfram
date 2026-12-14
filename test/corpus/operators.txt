@@ -310,7 +310,6 @@ ReplaceAll and Unset where no digit follows the point
 
 ================
 Character code escape of an operator character
-:skip
 ================
 
 a \:2192 b
@@ -322,6 +321,42 @@ a \:2192 b
     left: (symbol)
     operator: (operator)
     right: (symbol)))
+
+================
+Character code escape of a prefix operator character
+================
+
+\:00ac a
+
+---
+
+(source_file
+  (prefix
+    operator: (operator)
+    operand: (symbol)))
+
+================
+Character code escapes of double brackets
+================
+
+a\:301a1\:301b
+
+---
+
+(source_file
+  (part
+    expression: (symbol)
+    index: (integer)))
+
+================
+Long name of an operator without operands is an error
+:skip
+:error
+================
+
+\[Rule]
+
+---
 
 ================
 Character code escape of an ASCII operator character
@@ -354,7 +389,6 @@ Character code escape of a digit starts a number
 
 ================
 Character code escape of a closing double bracket after a comma
-:skip
 ================
 
 a\[LeftDoubleBracket]1,\:301b
