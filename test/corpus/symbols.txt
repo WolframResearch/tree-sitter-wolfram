@@ -234,8 +234,9 @@ a\[Rule]b
 
 (source_file
   (binary
-    (symbol)
-    (symbol)))
+    left: (symbol)
+    operator: (operator)
+    right: (symbol)))
 
 ================
 Named character that is not letter-like ends a symbol
@@ -297,4 +298,5 @@ a+
 (source_file
   (infix
     (symbol)
+    (operator)
     (MISSING symbol)))

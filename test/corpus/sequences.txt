@@ -166,8 +166,9 @@ Empty element in an association
 (source_file
   (association
     element: (binary
-      (symbol)
-      (integer))
+      left: (symbol)
+      operator: (operator)
+      right: (integer))
     element: (implicit_null)))
 
 ================
@@ -198,7 +199,8 @@ f[a;,b]
   (application
     head: (symbol)
     element: (infix
-      (symbol))
+      left: (symbol)
+      operator: (operator))
     element: (symbol)))
 
 ================
@@ -274,7 +276,8 @@ f[, -b]
     head: (symbol)
     element: (implicit_null)
     element: (prefix
-      (symbol))))
+      operator: (operator)
+      operand: (symbol))))
 
 ================
 Empty index in a Part that is an implicit Times operand
@@ -372,7 +375,8 @@ f[a, \[Alpha]`b, \[Not]c]
     element: (symbol)
     element: (symbol)
     element: (prefix
-      (symbol))))
+      operator: (operator)
+      operand: (symbol))))
 
 ================
 Alternatives after a comma is not an empty element
@@ -386,5 +390,6 @@ Alternatives after a comma is not an empty element
   (list
     element: (symbol)
     element: (infix
-      (symbol)
-      (symbol))))
+      left: (symbol)
+      operator: (operator)
+      right: (symbol))))

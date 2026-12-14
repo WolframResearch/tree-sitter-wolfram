@@ -403,8 +403,9 @@ a+b;;c
 (source_file
   (span
     (infix
-      (symbol)
-      (symbol))
+      left: (symbol)
+      operator: (operator)
+      right: (symbol))
     (symbol)))
 
 ================
@@ -418,8 +419,9 @@ a-b;;c
 (source_file
   (span
     (infix
-      (symbol)
-      (symbol))
+      left: (symbol)
+      operator: (operator)
+      right: (symbol))
     (symbol)))
 
 ================
@@ -448,7 +450,8 @@ Span - prefix left bound
 (source_file
   (span
     (prefix
-      (symbol))
+      operator: (operator)
+      operand: (symbol))
     (symbol)))
 
 ================
@@ -476,8 +479,9 @@ x + y
 
 (source_file
   (infix
-    (symbol)
-    (symbol)))
+    left: (symbol)
+    operator: (operator)
+    right: (symbol)))
 
 ================
 Assignment - Set
@@ -489,8 +493,9 @@ x = 5
 
 (source_file
   (binary
-    (symbol)
-    (integer)))
+    left: (symbol)
+    operator: (operator)
+    right: (integer)))
 
 ================
 Assignment - SetDelayed
@@ -502,10 +507,11 @@ f[x] := x
 
 (source_file
   (binary
-    (application
+    left: (application
       head: (symbol)
       element: (symbol))
-    (symbol)))
+    operator: (operator)
+    right: (symbol)))
 
 ================
 Prefix - Not
@@ -517,7 +523,8 @@ Prefix - Not
 
 (source_file
   (prefix
-    (symbol)))
+    operator: (operator)
+    operand: (symbol)))
 
 ================
 Postfix - Function
@@ -529,7 +536,8 @@ x &
 
 (source_file
   (postfix
-    (symbol)))
+    operand: (symbol)
+    operator: (operator)))
 
 ================
 Logical And
@@ -541,8 +549,9 @@ x && y
 
 (source_file
   (infix
-    (symbol)
-    (symbol)))
+    left: (symbol)
+    operator: (operator)
+    right: (symbol)))
 
 ================
 Comparison - Equal
@@ -554,8 +563,9 @@ x == y
 
 (source_file
   (infix
-    (symbol)
-    (symbol)))
+    left: (symbol)
+    operator: (operator)
+    right: (symbol)))
 
 ================
 Rule operator
@@ -567,8 +577,9 @@ a -> 1
 
 (source_file
   (binary
-    (symbol)
-    (integer)))
+    left: (symbol)
+    operator: (operator)
+    right: (integer)))
 
 ================
 Postfix application
@@ -580,8 +591,9 @@ x // f
 
 (source_file
   (binary
-    (symbol)
-    (symbol)))
+    left: (symbol)
+    operator: (operator)
+    right: (symbol)))
 
 ================
 Apply
@@ -593,8 +605,9 @@ f @@ {1, 2}
 
 (source_file
   (binary
-    (symbol)
-    (list
+    left: (symbol)
+    operator: (operator)
+    right: (list
       element: (integer)
       element: (integer))))
 
@@ -609,11 +622,13 @@ Association
 (source_file
   (association
     element: (binary
-      (symbol)
-      (integer))
+      left: (symbol)
+      operator: (operator)
+      right: (integer))
     element: (binary
-      (symbol)
-      (integer))))
+      left: (symbol)
+      operator: (operator)
+      right: (integer))))
 
 ================
 List
@@ -640,8 +655,9 @@ Parenthesized expression
 (source_file
   (parenthesized
     (infix
-      (symbol)
-      (symbol))))
+      left: (symbol)
+      operator: (operator)
+      right: (symbol))))
 
 ================
 String in function call
@@ -666,8 +682,9 @@ x; y
 
 (source_file
   (infix
-    (symbol)
-    (symbol)))
+    left: (symbol)
+    operator: (operator)
+    right: (symbol)))
 
 ================
 Compound expression - trailing semicolon
@@ -679,7 +696,8 @@ x;
 
 (source_file
   (infix
-    (symbol)))
+    left: (symbol)
+    operator: (operator)))
 
 ================
 Compound expression - trailing semicolon with rhs
@@ -691,9 +709,11 @@ x; y;
 
 (source_file
   (infix
-    (infix
-      (symbol)
-      (symbol))))
+    left: (infix
+      left: (symbol)
+      operator: (operator)
+      right: (symbol))
+    operator: (operator)))
 
 ================
 Unset
@@ -705,7 +725,8 @@ x =.
 
 (source_file
   (postfix
-    (symbol)))
+    operand: (symbol)
+    operator: (operator)))
 
 ================
 TagUnset
@@ -717,13 +738,15 @@ f /: f[x_] =.
 
 (source_file
   (postfix
-    (binary
-      (symbol)
-      (application
+    operand: (binary
+      left: (symbol)
+      operator: (operator)
+      right: (application
         head: (symbol)
         element: (pattern
           name: (symbol)
-          constraint: (blank))))))
+          constraint: (blank))))
+    operator: (operator)))
 
 ================
 TagSetDelayed
@@ -735,14 +758,16 @@ f /: f[x_] := 1
 
 (source_file
   (binary
-    (binary
-      (symbol)
-      (application
+    left: (binary
+      left: (symbol)
+      operator: (operator)
+      right: (application
         head: (symbol)
         element: (pattern
           name: (symbol)
           constraint: (blank))))
-    (integer)))
+    operator: (operator)
+    right: (integer)))
 
 ================
 TagSet
@@ -754,14 +779,16 @@ f /: f[x_] = 1
 
 (source_file
   (binary
-    (binary
-      (symbol)
-      (application
+    left: (binary
+      left: (symbol)
+      operator: (operator)
+      right: (application
         head: (symbol)
         element: (pattern
           name: (symbol)
           constraint: (blank))))
-    (integer)))
+    operator: (operator)
+    right: (integer)))
 
 ================
 MessageName - simple
@@ -948,8 +975,9 @@ a + b
 
 (source_file
   (infix
-    (symbol)
-    (symbol)))
+    left: (symbol)
+    operator: (operator)
+    right: (symbol)))
 
 ================
 Implicit times - prefix then implicit times
@@ -962,7 +990,8 @@ Implicit times - prefix then implicit times
 (source_file
   (implicit_times
     (prefix
-      (symbol))
+      operator: (operator)
+      operand: (symbol))
     (symbol)))
 
 ================
@@ -977,12 +1006,14 @@ Implicit times - groups
   (implicit_times
     (parenthesized
       (infix
-        (symbol)
-        (integer)))
+        left: (symbol)
+        operator: (operator)
+        right: (integer)))
     (parenthesized
       (infix
-        (symbol)
-        (integer)))))
+        left: (symbol)
+        operator: (operator)
+        right: (integer)))))
 
 ================
 Newline separates top-level statements
@@ -1026,8 +1057,9 @@ r = 2
 
 (source_file
   (binary
-    (symbol)
-    (integer))
+    left: (symbol)
+    operator: (operator)
+    right: (integer))
   (integer))
 
 ================
@@ -1072,8 +1104,9 @@ b
 
 (source_file
   (infix
-    (symbol)
-    (symbol)))
+    left: (symbol)
+    operator: (operator)
+    right: (symbol)))
 
 ================
 Leading prefix operator on new line is a new statement
@@ -1087,7 +1120,8 @@ a
 (source_file
   (symbol)
   (prefix
-    (symbol)))
+    operator: (operator)
+    operand: (symbol)))
 
 ================
 Newline after semicolon separates statements
@@ -1100,7 +1134,8 @@ b
 
 (source_file
   (infix
-    (symbol))
+    left: (symbol)
+    operator: (operator))
   (symbol))
 
 ================
@@ -1115,9 +1150,11 @@ c
 
 (source_file
   (infix
-    (symbol))
+    left: (symbol)
+    operator: (operator))
   (infix
-    (symbol))
+    left: (symbol)
+    operator: (operator))
   (symbol))
 
 ================
@@ -1132,8 +1169,9 @@ Implicit times - power binds to right operand
   (implicit_times
     (integer)
     (binary
-      (symbol)
-      (integer))))
+      left: (symbol)
+      operator: (operator)
+      right: (integer))))
 
 ================
 Implicit times - power binds to right operand (symbols)
@@ -1147,8 +1185,9 @@ a b^c
   (implicit_times
     (symbol)
     (binary
-      (symbol)
-      (symbol))))
+      left: (symbol)
+      operator: (operator)
+      right: (symbol))))
 
 ================
 Implicit times - chain then power on last factor
@@ -1164,8 +1203,9 @@ x y z^2
       (symbol)
       (symbol))
     (binary
-      (symbol)
-      (integer))))
+      left: (symbol)
+      operator: (operator)
+      right: (integer))))
 
 ================
 Implicit times - division binds to right operand
@@ -1179,8 +1219,9 @@ Implicit times - division binds to right operand
   (implicit_times
     (integer)
     (binary
-      (symbol)
-      (symbol))))
+      left: (symbol)
+      operator: (operator)
+      right: (symbol))))
 
 ================
 Implicit times - dot binds to right operand
@@ -1194,8 +1235,9 @@ Implicit times - dot binds to right operand
   (implicit_times
     (integer)
     (infix
-      (symbol)
-      (symbol))))
+      left: (symbol)
+      operator: (operator)
+      right: (symbol))))
 
 ================
 Implicit times - prefix application binds to right operand
@@ -1209,8 +1251,9 @@ Implicit times - prefix application binds to right operand
   (implicit_times
     (integer)
     (binary
-      (symbol)
-      (symbol))))
+      left: (symbol)
+      operator: (operator)
+      right: (symbol))))
 
 ================
 Implicit times - postfix factorial binds to right operand
@@ -1224,7 +1267,8 @@ Implicit times - postfix factorial binds to right operand
   (implicit_times
     (integer)
     (postfix
-      (symbol))))
+      operand: (symbol)
+      operator: (operator))))
 
 ================
 Implicit times - derivative binds to right operand
@@ -1238,7 +1282,8 @@ Implicit times - derivative binds to right operand
   (implicit_times
     (integer)
     (postfix
-      (symbol))))
+      operand: (symbol)
+      operator: (operator))))
 
 ================
 Implicit times - call binds to right operand
@@ -1297,8 +1342,9 @@ Implicit times - power on slot binds to right operand
   (implicit_times
     (integer)
     (binary
-      (slot)
-      (integer))))
+      left: (slot)
+      operator: (operator)
+      right: (integer))))
 
 ================
 Implicit times - string join binds to right operand
@@ -1312,8 +1358,9 @@ Implicit times - string join binds to right operand
   (implicit_times
     (integer)
     (infix
-      (symbol)
-      (symbol))))
+      left: (symbol)
+      operator: (operator)
+      right: (symbol))))
 
 ================
 Implicit times - ternary tilde binds to right operand
@@ -1342,7 +1389,8 @@ a!b
 (source_file
   (implicit_times
     (postfix
-      (symbol))
+      operand: (symbol)
+      operator: (operator))
     (symbol)))
 
 ================
@@ -1355,10 +1403,11 @@ Implicit times - lower-precedence plus wraps product
 
 (source_file
   (infix
-    (implicit_times
+    left: (implicit_times
       (integer)
       (symbol))
-    (integer)))
+    operator: (operator)
+    right: (integer)))
 
 ================
 Call binds tighter than a preceding binary operator
@@ -1370,8 +1419,9 @@ a / b [c]
 
 (source_file
   (binary
-    (symbol)
-    (application
+    left: (symbol)
+    operator: (operator)
+    right: (application
       head: (symbol)
       element: (symbol))))
 
@@ -1385,7 +1435,8 @@ Call binds tighter than a preceding prefix operator
 
 (source_file
   (prefix
-    (application
+    operator: (operator)
+    operand: (application
       head: (symbol)
       element: (integer))))
 

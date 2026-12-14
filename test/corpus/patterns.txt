@@ -19,7 +19,7 @@ _Integer
 
 (source_file
   (blank
-    (symbol)))
+    head: (symbol)))
 
 ================
 BlankSequence
@@ -115,7 +115,7 @@ a _.
   (implicit_times
     (symbol)
     (blank
-      (symbol)))
+      head: (symbol)))
   (implicit_times
     (symbol)
     (blank_sequence))
@@ -149,8 +149,9 @@ a | b : c
 
 (source_file
   (infix
-    (symbol)
-    (pattern
+    left: (symbol)
+    operator: (operator)
+    right: (pattern
       name: (symbol)
       constraint: (symbol))))
 
@@ -168,8 +169,9 @@ a b : c + d
     (pattern
       name: (symbol)
       constraint: (infix
-        (symbol)
-        (symbol)))))
+        left: (symbol)
+        operator: (operator)
+        right: (symbol)))))
 
 ================
 Optional - long form
@@ -196,10 +198,11 @@ x_ | y_ : c
 
 (source_file
   (infix
-    (pattern
+    left: (pattern
       name: (symbol)
       constraint: (blank))
-    (optional
+    operator: (operator)
+    right: (optional
       pattern: (pattern
         name: (symbol)
         constraint: (blank))
@@ -252,8 +255,9 @@ a:b|c:d
     pattern: (pattern
       name: (symbol)
       constraint: (infix
-        (symbol)
-        (symbol)))
+        left: (symbol)
+        operator: (operator)
+        right: (symbol)))
     default: (symbol)))
 
 ================
@@ -266,8 +270,9 @@ a | b : c : d
 
 (source_file
   (infix
-    (symbol)
-    (optional
+    left: (symbol)
+    operator: (operator)
+    right: (optional
       pattern: (pattern
         name: (symbol)
         constraint: (symbol))
@@ -317,10 +322,11 @@ x_?EvenQ
 
 (source_file
   (binary
-    (pattern
+    left: (pattern
       name: (symbol)
       constraint: (blank))
-    (symbol)))
+    operator: (operator)
+    right: (symbol)))
 
 ================
 Condition
@@ -332,12 +338,14 @@ x_ /; x > 1
 
 (source_file
   (binary
-    (pattern
+    left: (pattern
       name: (symbol)
       constraint: (blank))
-    (infix
-      (symbol)
-      (integer))))
+    operator: (operator)
+    right: (infix
+      left: (symbol)
+      operator: (operator)
+      right: (integer))))
 
 ================
 Function definition with patterns
@@ -349,7 +357,7 @@ f[x_, y_] := x + y
 
 (source_file
   (binary
-    (application
+    left: (application
       head: (symbol)
       element: (pattern
         name: (symbol)
@@ -357,9 +365,11 @@ f[x_, y_] := x + y
       element: (pattern
         name: (symbol)
         constraint: (blank)))
-    (infix
-      (symbol)
-      (symbol))))
+    operator: (operator)
+    right: (infix
+      left: (symbol)
+      operator: (operator)
+      right: (symbol))))
 
 ================
 Condition on definition
@@ -371,16 +381,19 @@ f[x_] /; x > 0 := x
 
 (source_file
   (binary
-    (binary
-      (application
+    left: (binary
+      left: (application
         head: (symbol)
         element: (pattern
           name: (symbol)
           constraint: (blank)))
-      (infix
-        (symbol)
-        (integer)))
-    (symbol)))
+      operator: (operator)
+      right: (infix
+        left: (symbol)
+        operator: (operator)
+        right: (integer)))
+    operator: (operator)
+    right: (symbol)))
 
 ================
 Blank default - standalone
@@ -416,10 +429,11 @@ x_. + y_.
 
 (source_file
   (infix
-    (pattern
+    left: (pattern
       name: (symbol)
       constraint: (blank_default))
-    (pattern
+    operator: (operator)
+    right: (pattern
       name: (symbol)
       constraint: (blank_default))))
 
@@ -433,10 +447,11 @@ x_^y_.
 
 (source_file
   (binary
-    (pattern
+    left: (pattern
       name: (symbol)
       constraint: (blank))
-    (pattern
+    operator: (operator)
+    right: (pattern
       name: (symbol)
       constraint: (blank_default))))
 
@@ -451,7 +466,7 @@ Repeated - pattern in list
 
 0:0  - 2:0    source_file
 1:0  - 1:10     postfix
-1:0  - 1:8        list
+1:0  - 1:8        operand: list
 1:0  - 1:1          "{"
 1:1  - 1:3          element: pattern
 1:1  - 1:2            name: symbol `x`
@@ -463,7 +478,7 @@ Repeated - pattern in list
 1:6  - 1:7            constraint: blank
 1:6  - 1:7              "_"
 1:7  - 1:8          "}"
-1:8  - 1:10       "operator"
+1:8  - 1:10       operator: operator `..`
 
 ================
 RepeatedNull - pattern in list
@@ -476,7 +491,7 @@ RepeatedNull - pattern in list
 
 0:0  - 2:0    source_file
 1:0  - 1:11     postfix
-1:0  - 1:8        list
+1:0  - 1:8        operand: list
 1:0  - 1:1          "{"
 1:1  - 1:3          element: pattern
 1:1  - 1:2            name: symbol `x`
@@ -488,7 +503,7 @@ RepeatedNull - pattern in list
 1:6  - 1:7            constraint: blank
 1:6  - 1:7              "_"
 1:7  - 1:8          "}"
-1:8  - 1:11       "operator"
+1:8  - 1:11       operator: operator `...`
 
 ================
 Repeated in list pattern
@@ -501,7 +516,7 @@ Repeated in list pattern
 
 0:0 - 2:0   source_file
 1:0 - 1:7     postfix
-1:0 - 1:5       list
+1:0 - 1:5       operand: list
 1:0 - 1:1         "{"
 1:1 - 1:2         element: blank
 1:1 - 1:2           "_"
@@ -509,7 +524,7 @@ Repeated in list pattern
 1:3 - 1:4         element: blank
 1:3 - 1:4           "_"
 1:4 - 1:5         "}"
-1:5 - 1:7       "operator"
+1:5 - 1:7       operator: operator `..`
 
 ================
 Optional with explicit default
@@ -521,7 +536,7 @@ f[x_, k_:kdef] := x + k
 
 (source_file
   (binary
-    (application
+    left: (application
       head: (symbol)
       element: (pattern
         name: (symbol)
@@ -531,9 +546,11 @@ f[x_, k_:kdef] := x + k
           name: (symbol)
           constraint: (blank))
         default: (symbol)))
-    (infix
-      (symbol)
-      (symbol))))
+    operator: (operator)
+    right: (infix
+      left: (symbol)
+      operator: (operator)
+      right: (symbol))))
 
 ================
 Alternatives in pattern
@@ -545,10 +562,11 @@ _Integer | _Real
 
 (source_file
   (infix
-    (blank
-      (symbol))
-    (blank
-      (symbol))))
+    left: (blank
+      head: (symbol))
+    operator: (operator)
+    right: (blank
+      head: (symbol))))
 
 ================
 Named pattern with head - BlankSequence
@@ -588,10 +606,11 @@ a_. + b_.
 
 (source_file
   (infix
-    (pattern
+    left: (pattern
       name: (symbol)
       constraint: (blank_default))
-    (pattern
+    operator: (operator)
+    right: (pattern
       name: (symbol)
       constraint: (blank_default))))
 
@@ -605,7 +624,7 @@ _\[Alpha]
 
 (source_file
   (blank
-    (symbol)))
+    head: (symbol)))
 
 ================
 Blank with dollar head
@@ -617,7 +636,7 @@ _$Foo
 
 (source_file
   (blank
-    (symbol)))
+    head: (symbol)))
 
 ================
 BlankSequence with context-qualified head
@@ -629,7 +648,7 @@ __Foo`Bar
 
 (source_file
   (blank_sequence
-    (symbol)))
+    head: (symbol)))
 
 ================
 Named pattern - BlankNullSequence with relative-context head
@@ -685,7 +704,7 @@ x(*c*)_Integer
     (symbol)
     (comment)
     (blank
-      (symbol))))
+      head: (symbol))))
 
 ================
 Comment between a pattern and a symbol detaches the head

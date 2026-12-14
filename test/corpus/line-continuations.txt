@@ -12,8 +12,9 @@ x = 1
   (comment)
   (comment)
   (binary
-    (symbol)
-    (integer)))
+    left: (symbol)
+    operator: (operator)
+    right: (integer)))
 
 ================
 Continuation before a blank line still ends the statement
@@ -88,10 +89,12 @@ a = 1 + \
 
 (source_file
   (binary
-    (symbol)
-    (infix
-      (integer)
-      (integer))))
+    left: (symbol)
+    operator: (operator)
+    right: (infix
+      left: (integer)
+      operator: (operator)
+      right: (integer))))
 
 ================
 Line continuation inside a call argument list
@@ -120,8 +123,9 @@ a = 1
 (source_file
   (comment)
   (binary
-    (symbol)
-    (integer)))
+    left: (symbol)
+    operator: (operator)
+    right: (integer)))
 
 ================
 Letter-like named character after a line continuation
@@ -309,7 +313,8 @@ Line continuation inside an integer before ..
 
 (source_file
   (postfix
-    (integer)))
+    operand: (integer)
+    operator: (operator)))
 
 ================
 Line continuation inside a slot
@@ -354,8 +359,9 @@ a -\
 
 (source_file
   (binary
-    (symbol)
-    (symbol)))
+    left: (symbol)
+    operator: (operator)
+    right: (symbol)))
 
 ================
 Line continuation inside three-character operators
@@ -372,14 +378,17 @@ Line continuation inside three-character operators
 (source_file
   (list
     element: (infix
-      (symbol)
-      (symbol))
+      left: (symbol)
+      operator: (operator)
+      right: (symbol))
     element: (binary
-      (symbol)
-      (symbol))
+      left: (symbol)
+      operator: (operator)
+      right: (symbol))
     element: (binary
-      (symbol)
-      (symbol))))
+      left: (symbol)
+      operator: (operator)
+      right: (symbol))))
 
 ================
 Operator before a line continuation that does not continue it
@@ -392,8 +401,9 @@ b
 
 (source_file
   (infix
-    (symbol)
-    (symbol)))
+    left: (symbol)
+    operator: (operator)
+    right: (symbol)))
 
 ================
 Line continuation and whitespace between a blank and its head

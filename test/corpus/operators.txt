@@ -8,10 +8,12 @@ a = b = c
 
 (source_file
   (binary
-    (symbol)
-    (binary
-      (symbol)
-      (symbol))))
+    left: (symbol)
+    operator: (operator)
+    right: (binary
+      left: (symbol)
+      operator: (operator)
+      right: (symbol))))
 
 ================
 SetDelayed is right-associative
@@ -23,10 +25,12 @@ a := b := c
 
 (source_file
   (binary
-    (symbol)
-    (binary
-      (symbol)
-      (symbol))))
+    left: (symbol)
+    operator: (operator)
+    right: (binary
+      left: (symbol)
+      operator: (operator)
+      right: (symbol))))
 
 ================
 UpSet is right-associative
@@ -38,10 +42,12 @@ a ^= b ^= c
 
 (source_file
   (binary
-    (symbol)
-    (binary
-      (symbol)
-      (symbol))))
+    left: (symbol)
+    operator: (operator)
+    right: (binary
+      left: (symbol)
+      operator: (operator)
+      right: (symbol))))
 
 ================
 UpSetDelayed is right-associative
@@ -53,10 +59,12 @@ a ^:= b ^:= c
 
 (source_file
   (binary
-    (symbol)
-    (binary
-      (symbol)
-      (symbol))))
+    left: (symbol)
+    operator: (operator)
+    right: (binary
+      left: (symbol)
+      operator: (operator)
+      right: (symbol))))
 
 ================
 Set inside SetDelayed (memoization)
@@ -68,18 +76,21 @@ f[x_] := f[x] = x^2
 
 (source_file
   (binary
-    (application
+    left: (application
       head: (symbol)
       element: (pattern
         name: (symbol)
         constraint: (blank)))
-    (binary
-      (application
+    operator: (operator)
+    right: (binary
+      left: (application
         head: (symbol)
         element: (symbol))
-      (binary
-        (symbol)
-        (integer)))))
+      operator: (operator)
+      right: (binary
+        left: (symbol)
+        operator: (operator)
+        right: (integer)))))
 
 ================
 SetDelayed wrapping a TagSetDelayed
@@ -91,15 +102,18 @@ installMakeBoxes[] := Simulation /: MakeBoxes[spec] := body
 
 (source_file
   (binary
-    (application
+    left: (application
       head: (symbol))
-    (binary
-      (binary
-        (symbol)
-        (application
+    operator: (operator)
+    right: (binary
+      left: (binary
+        left: (symbol)
+        operator: (operator)
+        right: (application
           head: (symbol)
           element: (symbol)))
-      (symbol))))
+      operator: (operator)
+      right: (symbol))))
 
 ================
 Map is right-associative
@@ -111,10 +125,12 @@ f /@ g /@ x
 
 (source_file
   (binary
-    (symbol)
-    (binary
-      (symbol)
-      (symbol))))
+    left: (symbol)
+    operator: (operator)
+    right: (binary
+      left: (symbol)
+      operator: (operator)
+      right: (symbol))))
 
 ================
 MapAll is right-associative
@@ -126,10 +142,12 @@ f //@ g //@ x
 
 (source_file
   (binary
-    (symbol)
-    (binary
-      (symbol)
-      (symbol))))
+    left: (symbol)
+    operator: (operator)
+    right: (binary
+      left: (symbol)
+      operator: (operator)
+      right: (symbol))))
 
 ================
 Apply at level 1 is right-associative
@@ -141,10 +159,12 @@ f @@@ g @@@ x
 
 (source_file
   (binary
-    (symbol)
-    (binary
-      (symbol)
-      (symbol))))
+    left: (symbol)
+    operator: (operator)
+    right: (binary
+      left: (symbol)
+      operator: (operator)
+      right: (symbol))))
 
 ================
 Map with a call as right operand
@@ -156,8 +176,9 @@ f /@ g[x]
 
 (source_file
   (binary
-    (symbol)
-    (application
+    left: (symbol)
+    operator: (operator)
+    right: (application
       head: (symbol)
       element: (symbol))))
 
@@ -171,10 +192,12 @@ x |-> y |-> z
 
 (source_file
   (binary
-    (symbol)
-    (binary
-      (symbol)
-      (symbol))))
+    left: (symbol)
+    operator: (operator)
+    right: (binary
+      left: (symbol)
+      operator: (operator)
+      right: (symbol))))
 
 ================
 Map is right-associative inside implicit Times
@@ -188,10 +211,12 @@ Map is right-associative inside implicit Times
   (implicit_times
     (integer)
     (binary
-      (symbol)
-      (binary
-        (symbol)
-        (symbol)))))
+      left: (symbol)
+      operator: (operator)
+      right: (binary
+        left: (symbol)
+        operator: (operator)
+        right: (symbol)))))
 
 ================
 MapAll is right-associative inside implicit Times
@@ -205,10 +230,12 @@ MapAll is right-associative inside implicit Times
   (implicit_times
     (integer)
     (binary
-      (symbol)
-      (binary
-        (symbol)
-        (symbol)))))
+      left: (symbol)
+      operator: (operator)
+      right: (binary
+        left: (symbol)
+        operator: (operator)
+        right: (symbol)))))
 
 ================
 Apply at level 1 is right-associative inside implicit Times
@@ -222,10 +249,12 @@ Apply at level 1 is right-associative inside implicit Times
   (implicit_times
     (integer)
     (binary
-      (symbol)
-      (binary
-        (symbol)
-        (symbol)))))
+      left: (symbol)
+      operator: (operator)
+      right: (binary
+        left: (symbol)
+        operator: (operator)
+        right: (symbol)))))
 
 ================
 Division directly before a number that starts with a point
@@ -238,9 +267,9 @@ x/.5
 
 0:0 - 2:0   source_file
 1:0 - 1:4     binary
-1:0 - 1:1       symbol `x`
-1:1 - 1:2       "operator"
-1:2 - 1:4       real `.5`
+1:0 - 1:1       left: symbol `x`
+1:1 - 1:2       operator: operator `/`
+1:2 - 1:4       right: real `.5`
 
 ================
 Assignment directly before a number that starts with a point
@@ -253,9 +282,9 @@ x=.5
 
 0:0 - 2:0   source_file
 1:0 - 1:4     binary
-1:0 - 1:1       symbol `x`
-1:1 - 1:2       "="
-1:2 - 1:4       real `.5`
+1:0 - 1:1       left: symbol `x`
+1:1 - 1:2       operator: operator `=`
+1:2 - 1:4       right: real `.5`
 
 ================
 ReplaceAll and Unset where no digit follows the point
@@ -270,11 +299,11 @@ ReplaceAll and Unset where no digit follows the point
 1:0  - 1:11     list
 1:0  - 1:1        "{"
 1:1  - 1:5        element: binary
-1:1  - 1:2          symbol `x`
-1:2  - 1:4          "operator"
-1:4  - 1:5          symbol `a`
+1:1  - 1:2          left: symbol `x`
+1:2  - 1:4          operator: operator `/.`
+1:4  - 1:5          right: symbol `a`
 1:5  - 1:6        ","
 1:7  - 1:10       element: postfix
-1:7  - 1:8          symbol `x`
-1:8  - 1:10         "=."
+1:7  - 1:8          operand: symbol `x`
+1:8  - 1:10         operator: operator `=.`
 1:10 - 1:11       "}"

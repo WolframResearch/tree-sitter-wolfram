@@ -221,7 +221,6 @@ SlotSequence - zero
 (source_file
   (slot_sequence))
 
-; ================
 ================
 Slot in pure function
 ================
@@ -232,9 +231,11 @@ Slot in pure function
 
 (source_file
   (postfix
-    (infix
-      (slot)
-      (slot))))
+    operand: (infix
+      left: (slot)
+      operator: (operator)
+      right: (slot))
+    operator: (operator)))
 
 ================
 Slot - letter-like named character name

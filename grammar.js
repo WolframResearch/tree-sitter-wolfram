@@ -33,6 +33,13 @@ const blank = (underscores, headed, $) => choice(underscores, seq(headed, field(
 // continuations between its characters
 const spelled = (spelling) => (spelling.startsWith("\\[") || spelling.length === 1 ? spelling : joined(...spelling));
 
+// The operator of a `binary`, `infix`, `prefix` or `postfix` node: an
+// `operator` node in the field `operator`, whatever the operator is. Its
+// operands are in the fields `left` and `right`, or `operand`. `spelling`
+// is the operator as text, or a token.
+const operatorNode = ($, spelling) =>
+  field("operator", alias(typeof spelling === "string" && !EXTERNAL_OPERATORS.concat("=").includes(spelling) ? token(spelled(spelling)) : spelling, $.operator));
+
 // The rules of every operator of one kind in the table. `left` is the left
 // operand of a binary, infix or postfix operator. With `tightOnly`, only
 // the operators that bind tighter than implicit Times.
@@ -41,7 +48,7 @@ const spelled = (spelling) => (spelling.startsWith("\\[") || spelling.length ===
 // precedence, so all the operators of one kind and one precedence are one
 // token, and so one rule: one token for each of the 327 operators would
 // more than double the size of the parse table. The node of every operator
-// of the table has the type "operator"; its text tells which operator it is.
+// is an `operator` node; its text tells which operator it is.
 const operatorRules = ($, kind, left, tightOnly = false) => {
   const levels = OPERATORS.filter(
     (operator) => operator.kind === kind && (!tightOnly || operator.precedence > PREC.FakeImplicitTimes),
@@ -60,12 +67,12 @@ const operatorRules = ($, kind, left, tightOnly = false) => {
       ...spellings.filter((spelling) => EXTERNAL_OPERATORS.includes(spelling)),
     ];
     return tokens.map((operatorToken) => {
-      const operator = alias(operatorToken, "operator");
+      const operator = operatorNode($, operatorToken);
       // A prefix operator takes its operand before a postfix operator of
       // the same precedence does, as in CodeParser
-      if (kind === "prefix") return prec.left(precedence, seq(operator, $._expression));
-      if (kind === "postfix") return prec(precedence, seq(left, operator));
-      const rule = seq(left, operator, $._expression);
+      if (kind === "prefix") return prec.left(precedence, seq(operator, field("operand", $._expression)));
+      if (kind === "postfix") return prec(precedence, seq(field("operand", left), operator));
+      const rule = seq(field("left", left), operator, field("right", $._expression));
       return associativity === "right" ? prec.right(precedence, rule) : prec.left(precedence, rule);
     });
   });
@@ -453,7 +460,7 @@ module.exports = grammar({
     prefix: ($) =>
       choice(
         ...operatorRules($, "prefix"),
-        prec(PREC.LessLess, seq(op("<<"), $._file_operand)),
+        prec(PREC.LessLess, seq(operatorNode($, "<<"), field("operand", $._file_operand))),
       ),
 
     // The postfix operators of the table, and =. (Unset), which CodeParser
@@ -461,7 +468,7 @@ module.exports = grammar({
     postfix: ($) =>
       choice(
         ...operatorRules($, "postfix", $._expression),
-        prec(PREC.FakeEqualDot, seq($._expression, op("=."))),
+        prec(PREC.FakeEqualDot, seq(field("operand", $._expression), operatorNode($, "=."))),
       ),
 
     // The binary operators of the table, and those that CodeParser parses
@@ -469,11 +476,11 @@ module.exports = grammar({
     binary: ($) =>
       choice(
         ...operatorRules($, "binary", $._expression),
-        prec.right(PREC.Equal, seq($._expression, "=", $._expression)),
-        prec.right(PREC.ColonEqual, seq($._expression, op(":="), $._expression)),
-        prec.right(PREC.SlashColon, seq($._expression, op("/:"), $._expression)),
-        prec.left(PREC.GreaterGreater, seq($._expression, op(">>"), $._file_operand)),
-        prec.left(PREC.GreaterGreaterGreater, seq($._expression, op(">>>"), $._file_operand)),
+        prec.right(PREC.Equal, seq(field("left", $._expression), operatorNode($, "="), field("right", $._expression))),
+        prec.right(PREC.ColonEqual, seq(field("left", $._expression), operatorNode($, ":="), field("right", $._expression))),
+        prec.right(PREC.SlashColon, seq(field("left", $._expression), operatorNode($, "/:"), field("right", $._expression))),
+        prec.left(PREC.GreaterGreater, seq(field("left", $._expression), operatorNode($, ">>"), field("right", $._file_operand))),
+        prec.left(PREC.GreaterGreaterGreater, seq(field("left", $._expression), operatorNode($, ">>>"), field("right", $._file_operand))),
       ),
 
     // The infix operators of the table, and those that CodeParser parses
@@ -481,17 +488,18 @@ module.exports = grammar({
     infix: ($) =>
       choice(
         ...operatorRules($, "infix", $._expression),
-        prec.left(PREC.Semi, seq($._expression, ";", $._expression)),
+        prec.left(PREC.Semi, seq(field("left", $._expression), operatorNode($, ";"), field("right", $._expression))),
         // Trailing semicolon: CompoundExpression[expr, Null]. Makes "a;" a
         // complete statement so a following newline separates it (a;\nb).
         // Lower precedence than the binary ";" above so that when a real
         // expression follows on the same line the parser shifts it as the RHS
         // ("a; b" stays one CompoundExpression) and only reduces to the
-        // trailing form when nothing can follow (newline or EOF).
-        prec.left(PREC.Semi - 1, seq($._expression, ";")),
-        prec.left(PREC.Star, seq($._expression, "*", $._expression)),
-        prec.left(PREC.LongNameTimes, seq($._expression, "\\[Times]", $._expression)),
-        prec.left(PREC.LongNameInvisibleTimes, seq($._expression, "\\[InvisibleTimes]", $._expression)),
+        // trailing form when nothing can follow (newline or EOF). The node
+        // has no `right` field and no node for the Null.
+        prec.left(PREC.Semi - 1, seq(field("left", $._expression), operatorNode($, ";"))),
+        prec.left(PREC.Star, seq(field("left", $._expression), operatorNode($, "*"), field("right", $._expression))),
+        prec.left(PREC.LongNameTimes, seq(field("left", $._expression), operatorNode($, "\\[Times]"), field("right", $._expression))),
+        prec.left(PREC.LongNameInvisibleTimes, seq(field("left", $._expression), operatorNode($, "\\[InvisibleTimes]"), field("right", $._expression))),
       ),
 
     // h[e1, e2, ...]: the head h applied to the elements. Named for the

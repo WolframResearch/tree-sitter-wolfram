@@ -20,7 +20,8 @@ Factorial of a slot after a space at the start of the file
 (source_file
   (implicit_times
     (postfix
-      (slot))
+      operand: (slot)
+      operator: (operator))
     (symbol)))
 
 ================
@@ -35,7 +36,8 @@ x
   (symbol)
   (implicit_times
     (postfix
-      (slot))
+      operand: (slot)
+      operator: (operator))
     (symbol)))
 
 ================
@@ -49,7 +51,8 @@ Factorial of a slot after a comment at the start of the file
   (comment)
   (implicit_times
     (postfix
-      (slot))
+      operand: (slot)
+      operator: (operator))
     (symbol)))
 
 ================
@@ -71,8 +74,9 @@ Slot at the start of the file
 
 (source_file
   (infix
-    (slot)
-    (slot)))
+    left: (slot)
+    operator: (operator)
+    right: (slot)))
 
 ================
 Shebang line with a line continuation between # and !
@@ -109,5 +113,6 @@ Slot before a backslash and ! at the start of the file
     (postfix
       (slot)
       (ERROR
-        (UNEXPECTED '!')))
+        (UNEXPECTED '!'))
+      (operator))
     (symbol)))
