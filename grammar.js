@@ -148,7 +148,7 @@ const partRule = ($, expression) =>
   );
 
 const messageNameRule = ($, symbol) =>
-  prec.right(PREC.ColonColon, seq(symbol, op("::"), $.message_tag, optional(seq(op("::"), $.message_tag))));
+  prec.right(PREC.ColonColon, seq(symbol, $._message_tags));
 
 const typeSpecifierRule = ($, type) =>
   prec.left(PREC.ColonColon, seq(type, op("::"), "[", optional(sequence($, "element")), "]"));
@@ -413,6 +413,12 @@ module.exports = grammar({
     // to what is before it: `f ::name` and `f::name ::lang` parse as
     // `MessageName[f, "name"]` and `MessageName[f, "name", "lang"]`.
     message_name: ($) => messageNameRule($, $._expression),
+
+    // A message name takes any number of tags: `a::b::c::d` parses as
+    // `MessageName[a, "b", "c", "d"]`. The tags are left-recursive so that
+    // `prec.right` decides between adding a tag and completing the name.
+    _message_tags: ($) =>
+      prec.right(PREC.ColonColon, seq(optional($._message_tags), op("::"), $.message_tag)),
 
     // tutorial/OperatorInputForms, "Spaces and Multiplication"
     //

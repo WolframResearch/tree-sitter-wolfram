@@ -2488,75 +2488,8 @@
             "name": "_mul_operand"
           },
           {
-            "type": "ALIAS",
-            "content": {
-              "type": "TOKEN",
-              "content": {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "STRING",
-                    "value": ":"
-                  },
-                  {
-                    "type": "PATTERN",
-                    "value": "(\\\\(\\r\\n?|\\n)[ \\t]*)*"
-                  },
-                  {
-                    "type": "STRING",
-                    "value": ":"
-                  }
-                ]
-              }
-            },
-            "named": false,
-            "value": "::"
-          },
-          {
             "type": "SYMBOL",
-            "name": "message_tag"
-          },
-          {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "TOKEN",
-                      "content": {
-                        "type": "SEQ",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": ":"
-                          },
-                          {
-                            "type": "PATTERN",
-                            "value": "(\\\\(\\r\\n?|\\n)[ \\t]*)*"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ":"
-                          }
-                        ]
-                      }
-                    },
-                    "named": false,
-                    "value": "::"
-                  },
-                  {
-                    "type": "SYMBOL",
-                    "name": "message_tag"
-                  }
-                ]
-              },
-              {
-                "type": "BLANK"
-              }
-            ]
+            "name": "_message_tags"
           }
         ]
       }
@@ -3184,6 +3117,31 @@
             "name": "_expression"
           },
           {
+            "type": "SYMBOL",
+            "name": "_message_tags"
+          }
+        ]
+      }
+    },
+    "_message_tags": {
+      "type": "PREC_RIGHT",
+      "value": 184,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_message_tags"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          },
+          {
             "type": "ALIAS",
             "content": {
               "type": "TOKEN",
@@ -3211,48 +3169,6 @@
           {
             "type": "SYMBOL",
             "name": "message_tag"
-          },
-          {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "TOKEN",
-                      "content": {
-                        "type": "SEQ",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": ":"
-                          },
-                          {
-                            "type": "PATTERN",
-                            "value": "(\\\\(\\r\\n?|\\n)[ \\t]*)*"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ":"
-                          }
-                        ]
-                      }
-                    },
-                    "named": false,
-                    "value": "::"
-                  },
-                  {
-                    "type": "SYMBOL",
-                    "name": "message_tag"
-                  }
-                ]
-              },
-              {
-                "type": "BLANK"
-              }
-            ]
           }
         ]
       }

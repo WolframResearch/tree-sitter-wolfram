@@ -972,6 +972,21 @@ f::usage::English
     (message_tag)))
 
 ================
+MessageName - more than two tags
+================
+
+a::b::c::d
+
+---
+
+(source_file
+  (message_name
+    (symbol)
+    (message_tag)
+    (message_tag)
+    (message_tag)))
+
+================
 MessageName - dollar prefix tag
 ================
 
