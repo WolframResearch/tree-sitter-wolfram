@@ -106,15 +106,11 @@ y
   (symbol))
 
 ================
-Slot before a backslash and ! at the start of the file
+Slot before a backslash and ! at the start of the file is an error
+:error
 ================
 #\!x
 
 ---
 
-(source_file
-  (implicit_times
-    (slot)
-    (ERROR
-      (operator))
-    (symbol)))
+
