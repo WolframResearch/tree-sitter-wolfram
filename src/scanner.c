@@ -5,7 +5,7 @@
 
 #include "letterlike_long_names.h"
 
-// In the order of `externals` in grammar.js
+// The order of these tokens must match `externals` in grammar.js.
 enum TokenType {
   COMMENT,
   SHEBANG,
@@ -36,8 +36,8 @@ static inline bool is_horizontal_space(int32_t c) {
   return c == ' ' || c == '\t' || c == '\r' || c == '\f' || c == '\v';
 }
 
-// Reads the rest of a comment after its (*. Comments nest, as in
-// (* a (* b *) c *), which the internal lexer cannot match.
+// Reads the rest of a comment after its `(*`. Comments nest, as in
+// `(* a (* b *) c *)`, which the internal lexer cannot match.
 static bool scan_comment(TSLexer *lexer) {
   int depth = 1;
 
@@ -94,14 +94,15 @@ static inline bool is_ascii_letter(int32_t c) {
   return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
 }
 
-// A letter, digit or $ can continue a symbol name; a digit cannot start one
+// A letter or `$` can start a symbol name. A digit can continue a name but
+// not start it.
 static inline bool can_start_name_char(int32_t c) {
   return is_ascii_letter(c) || c == '$';
 }
 
-// Binary search of the sorted LETTERLIKE_LONG_NAMES. Written out rather than
-// calling bsearch, which tree-sitter's Wasm runtime does not provide to
-// external scanners (it provides strcmp).
+// Searches the sorted `LETTERLIKE_LONG_NAMES` by bisection. It does not call
+// `bsearch`, because tree-sitter's Wasm runtime does not provide `bsearch` to
+// external scanners. It does provide `strcmp`.
 static bool is_letterlike_long_name(const char *name) {
   size_t low = 0;
   size_t high = sizeof(LETTERLIKE_LONG_NAMES) / sizeof(LETTERLIKE_LONG_NAMES[0]);
@@ -120,8 +121,8 @@ static bool is_letterlike_long_name(const char *name) {
 }
 
 // Reads the rest of a line continuation after its backslash: a newline (LF,
-// CRLF or CR), then any spaces and tabs. The Wolfram Language removes all of
-// these before it reads tokens. If skip, the characters are excluded from the
+// CRLF or CR), then any spaces and tabs. The kernel removes all of these
+// before it reads tokens. If `skip`, the characters are excluded from the
 // token, which then starts after them.
 static bool scan_continuation_end(TSLexer *lexer, bool skip) {
   if (lexer->lookahead == '\r') {
@@ -139,9 +140,9 @@ static bool scan_continuation_end(TSLexer *lexer, bool skip) {
 }
 
 // Reads any line continuations at the lookahead, inside a token, and returns
-// the character after them. Every function below takes that character as c.
-// A c of '\\' means that the lexer has read a backslash that does not start a
-// line continuation; any other c is the lookahead.
+// the character after them. Every function below takes that character as
+// `c`. A `c` of `'\\'` means that the lexer has read a backslash that does
+// not start a line continuation. Any other `c` is the lookahead.
 static int32_t peek(TSLexer *lexer) {
   while (lexer->lookahead == '\\') {
     lexer->advance(lexer, false);
@@ -152,16 +153,18 @@ static int32_t peek(TSLexer *lexer) {
 
 // Reads the lookahead as a character of the token and marks the token's end
 // after it, so that a line continuation belongs to the token only if another
-// character of the token follows it. Returns the next character, as peek does.
+// character of the token follows it. Returns the next character, as `peek`
+// does.
 static int32_t advance_in_token(TSLexer *lexer) {
   lexer->advance(lexer, false);
   lexer->mark_end(lexer);
   return peek(lexer);
 }
 
-// Reads a long name \[Name] whose backslash the lexer has read, into name,
-// and returns whether it is complete. On false the lexer may have advanced
-// past the start; the caller's last mark_end still gives the end of the token.
+// Reads a long name `\[Name]` whose backslash the lexer has read, into
+// `name`, and returns whether it is complete. On false the lexer may have
+// advanced past the start, and the caller's last `mark_end` still gives the
+// end of the token.
 static bool read_long_name(TSLexer *lexer, char *name) {
   unsigned length = 0;
 
@@ -178,17 +181,17 @@ static bool read_long_name(TSLexer *lexer, char *name) {
   return true;
 }
 
-// Reads a long name \[Name] whose backslash the lexer has read, and returns
-// whether Name is letter-like. On false the lexer may have advanced as in
-// read_long_name.
+// Reads a long name `\[Name]` whose backslash the lexer has read, and returns
+// whether `Name` is letter-like. On false the lexer may have advanced as in
+// `read_long_name`.
 static bool scan_letterlike_long_name(TSLexer *lexer) {
   char name[LETTERLIKE_LONG_NAME_MAX_LENGTH + 1];
 
   return read_long_name(lexer, name) && is_letterlike_long_name(name);
 }
 
-// In place of the first character of a name: the lexer has read a letter-like
-// long name, which starts the name.
+// `scan_name` takes this value in place of `c` when the lexer has already
+// read a letter-like long name, which starts the name.
 #define LONG_NAME_READ (-2)
 
 enum NameEnd {
@@ -197,11 +200,11 @@ enum NameEnd {
   NAME_OVERRAN,  // The lexer read past the name's end, which is marked
 };
 
-// Reads a symbol name without context marks, starting at c: a letter, $ or
-// letter-like long name (or LONG_NAME_READ), then any number of those or
-// digits. Marks the end
-// after each character, so that a long name that is not letter-like ends the
-// name before its backslash, as \[Rule] does in a\[Rule]b.
+// Reads a symbol name without context marks, starting at `c`: a letter, `$`
+// or letter-like long name (or `LONG_NAME_READ`), then any number of those or
+// digits. Marks the end after each character, so that a long name that is
+// not letter-like ends the name before its backslash, as `\[Rule]` does in
+// `a\[Rule]b`.
 static enum NameEnd scan_name(TSLexer *lexer, int32_t c) {
   bool empty = true;
 
@@ -219,12 +222,12 @@ static enum NameEnd scan_name(TSLexer *lexer, int32_t c) {
   }
 }
 
-// Reads a symbol starting at c: names joined by context marks, with an
-// optional leading context mark for a relative context. A context mark
-// belongs to the symbol only if a name follows it, so a`b` ends before its
+// Reads a symbol starting at `c`: names joined by context marks, with an
+// optional leading context mark for a relative context. A context mark is
+// part of the symbol only if a name follows it, so ``a`b` `` ends before its
 // last mark. Returns whether a name was read. If the lexer stopped exactly at
-// the end of the symbol, sets *after to the character there, which is then
-// attached to the symbol; otherwise sets it to 0.
+// the end of the symbol, sets `*after` to the character there, which is then
+// attached to the symbol. Otherwise sets it to 0.
 static bool scan_symbol(TSLexer *lexer, int32_t c, int32_t *after) {
   bool found = false;
 
@@ -247,7 +250,7 @@ static bool scan_symbol(TSLexer *lexer, int32_t c, int32_t *after) {
   }
 }
 
-// Returns whether a symbol starts at c, reading ahead without marking the
+// Returns whether a symbol starts at `c`, reading ahead without marking the
 // token's end.
 static bool symbol_follows(TSLexer *lexer, int32_t c) {
   if (c == '`') {
@@ -258,13 +261,14 @@ static bool symbol_follows(TSLexer *lexer, int32_t c) {
   return can_start_name_char(c);
 }
 
-// Reads the underscores of a blank at the first one: _, __ or ___, or all of
-// _. (a blank with a default). Reads ahead for a head, a symbol attached to
-// the underscores, and returns the _HEADED token type if there is one. The
-// head is then the next token, lexed as a symbol.
+// Reads the underscores of a blank at the first one: `_`, `__` or `___`, or
+// all of `_.`. Reads ahead for a head, i.e. a symbol attached to the
+// underscores, and returns the `_HEADED` token type if there is one. The head
+// is then the next token, lexed as a symbol. `_h` parses as `Blank[h]`, while
+// `_ h` and `_(**)h` parse as `Times[Blank[], h]`.
 //
-// The point of _. belongs to the blank even before a digit: _.5 is
-// Times[Optional[Blank[]], 5]. Lexed apart, .5 would be a number.
+// The `.` of `_.` is part of the blank even before a digit: `_.5` parses as
+// `Times[Optional[Blank[]], 5]`. Lexed apart, `.5` would be a number.
 static enum TokenType scan_blank(TSLexer *lexer) {
   static const enum TokenType bare[] = {UNDER, UNDER_UNDER, UNDER_UNDER_UNDER};
   static const enum TokenType headed[] = {UNDER_HEADED, UNDER_UNDER_HEADED,
@@ -284,13 +288,14 @@ static enum TokenType scan_blank(TSLexer *lexer) {
   return (symbol_follows(lexer, c) ? headed : bare)[underscores - 1];
 }
 
-// Returned by the readers of a number's parts in place of the next character,
-// once the lexer has read a character that is not part of the number. The
-// number then ends at the last marked end. No part starts with this value, so
-// the readers that follow read nothing.
+// The readers of a number's parts return this value in place of the next
+// character once the lexer has read a character that is not part of the
+// number. The number then ends at the last marked end. No part starts with
+// this value, so the readers that follow read nothing.
 #define NUMBER_ENDED (-1)
 
-// A digit of a number; in a base above 10, set by based, a letter also
+// Returns whether `c` is a digit of a number. In a base above 10, which
+// `based` indicates, a letter is a digit too.
 static inline bool is_number_digit(int32_t c, bool based) {
   return is_digit(c) || (based && is_ascii_letter(c));
 }
@@ -303,19 +308,20 @@ static int32_t advance_unmarked(TSLexer *lexer) {
   return peek(lexer);
 }
 
-// Reads digits with an optional point, starting at c: 12, 12., 12.5 or .5.
-// The mantissa of a number has this form, and so does the value of a
-// precision or accuracy mark. Sets *found if it read any, and *point if they
-// hold a point. Returns the character after them, or NUMBER_ENDED.
+// Reads digits with an optional decimal point, starting at `c`: `12`, `12.`,
+// `12.5` or `.5`. The mantissa of a number has this form, and so does the
+// value of a precision or accuracy mark. Sets `*found` if it read any, and
+// `*point` if they hold a decimal point. Returns the character after them, or
+// `NUMBER_ENDED`.
 //
-// A point directly before another point is not read: 1.. is 1 and then the
-// operator .. (Repeated). A point with no digit on either side is not read.
+// A point directly before another point is not read: `1..` parses as
+// `Repeated[1]`. A point with no digit on either side is not read.
 //
-// Only the character directly after a point decides this. In 1.\<newline>.
-// a line continuation separates the points, and the first point belongs to
-// the number, as it does in the kernel, which then rejects the second. So the
-// end is marked after the point of 1. before any continuation is read; the
-// end cannot be moved back once marked.
+// Only the character directly after a point decides this. In `1.\<newline>.`
+// a line continuation separates the points, and the first point is part of
+// the number, as it is in the kernel, which then rejects the second. So the
+// end is marked after the point of `1.` before any continuation is read, as
+// the end cannot be moved back once marked.
 static int32_t scan_decimal(TSLexer *lexer, int32_t c, bool based, bool *found, bool *point) {
   *found = false;
   while (is_number_digit(c, based)) {
@@ -340,9 +346,9 @@ static int32_t scan_decimal(TSLexer *lexer, int32_t c, bool based, bool *found, 
   return c;
 }
 
-// Reads the base of a number at its first ^, and the mantissa in that base:
-// the ^^ff.8 of 16^^ff.8. Sets *point if the mantissa holds a point. Without
-// a mantissa the ^^ is not part of the number.
+// Reads the base of a number at its first `^`, and the mantissa in that base,
+// such as the `^^ff.8` of `16^^ff.8`. Sets `*point` if the mantissa holds a
+// decimal point. Without a mantissa the `^^` is not part of the number.
 static int32_t scan_based_mantissa(TSLexer *lexer, bool *point) {
   bool found;
 
@@ -351,10 +357,11 @@ static int32_t scan_based_mantissa(TSLexer *lexer, bool *point) {
   return found ? c : NUMBER_ENDED;
 }
 
-// Reads a precision mark (`) or accuracy mark (``) at c, and its value if
-// there is one: an optional sign, then digits with an optional point. A sign
-// is part of the number only if a value follows it: 1`+3 is one number, and
-// 1`+x is 1` plus x. Sets *mark if it read a mark.
+// Reads a precision mark (one backquote) or accuracy mark (two backquotes) at
+// `c`, and its value if there is one: an optional sign, then digits with an
+// optional decimal point. A sign is part of the number only if a value follows it:
+// ``1`+3`` is one number, and ``1`+x`` parses as ``Plus[1`, x]``. Sets
+// `*mark` if it read a mark.
 static int32_t scan_number_mark(TSLexer *lexer, int32_t c, bool *mark) {
   bool found, point;
 
@@ -369,7 +376,7 @@ static int32_t scan_number_mark(TSLexer *lexer, int32_t c, bool *mark) {
   return has_sign && !found ? NUMBER_ENDED : c;
 }
 
-// Reads a scientific-notation exponent at c: *^ with an optional sign, then
+// Reads a scientific-notation exponent at `c`: `*^` with an optional sign, then
 // digits. Without digits none of it is part of the number. Returns whether it
 // read a negative exponent.
 static bool scan_exponent(TSLexer *lexer, int32_t c) {
@@ -384,24 +391,24 @@ static bool scan_exponent(TSLexer *lexer, int32_t c) {
   return negative;
 }
 
-// Reads a number starting at c, a digit or a point:
+// Reads a number starting at `c`, a digit or a decimal point:
 //
 //   [base ^^] mantissa [mark [[sign] value]] [*^ [sign] exponent]
 //
-// This is the only definition of a number: grammar.js has no rule for one.
+// This is the only definition of a number, as grammar.js has no rule for one.
 // The internal lexer cannot read a number, because it cannot look past a
-// point to see whether a second point follows.
+// decimal point to see whether a second point follows.
 //
 // Each reader marks the token's end after every character known to belong to
 // the number, and reads on without marking where that depends on what
 // follows. The token is whatever lies before the last mark, so reading too
 // far costs nothing.
 //
-// The token is a real if the mantissa holds a point or a mark follows it, as
-// in 2`10. Otherwise it is a rational if the exponent is negative, as in
-// 1*^-2, and an integer if not. The type follows from the characters alone:
-// 100*^-2 is a rational, although its value is the integer 1. Returns false
-// if no number starts at c.
+// The token is a real if the mantissa holds a decimal point or a mark
+// follows it, as in ``2`10``. Otherwise it is a rational if the exponent is
+// negative, as in `1*^-2`, and an integer if not. The type follows from the
+// characters alone: `100*^-2` is a rational, although the kernel reads it as
+// the integer `1`. Returns false if no number starts at `c`.
 static bool scan_number(TSLexer *lexer, int32_t c) {
   bool found, point = false, mark = false;
 
@@ -414,10 +421,10 @@ static bool scan_number(TSLexer *lexer, int32_t c) {
   return true;
 }
 
-// Reads the rest of a shebang line at its !, whose # the lexer has read, up
-// to the end of the line. The newline is not part of the token. A backslash
-// at the end of the line does not continue it: wolframscript and Get read
-// the next line as code.
+// Reads the rest of a shebang line at its `!`, whose `#` the lexer has read,
+// up to the end of the line. The newline is not part of the token. A
+// backslash at the end of the line does not continue it, as wolframscript and
+// `Get` read the next line as code.
 static bool scan_shebang(TSLexer *lexer) {
   while (lexer->lookahead != '\n' && lexer->lookahead != '\r' && !lexer->eof(lexer)) {
     lexer->advance(lexer, false);
@@ -427,14 +434,17 @@ static bool scan_shebang(TSLexer *lexer) {
   return true;
 }
 
-// Reads a slot at a #: # or #n or #name or #"name". Returns false for ##,
-// which starts a slot sequence, lexed by the internal lexer. If
-// at_file_start, the # is the first character of the file, and #! there
-// starts a shebang line, which it reads instead. As in CodeParser, a line
-// continuation may lie between the # and the !.
+// Reads a slot at a `#`: `#`, `#n`, `#name` or `#"name"`. Returns false for
+// `##`, which starts a slot sequence, lexed by the internal lexer. If
+// `at_file_start`, the `#` is the first character of the file, and `#!` there
+// starts a shebang line, which it reads instead.
 //
-// A name does not take context marks here, though the kernel accepts them:
-// #a`b is Slot["a`b"]. See the skipped Slot test in literals.txt.
+// CodeParser accepts a line continuation between the `#` and the `!` of a
+// shebang, and so does this function, but `Get` reads such a line as code.
+//
+// This function does not accept a context mark in a name, though the kernel
+// does: ``#a`b`` parses as ``Slot["a`b"]``. See the skipped Slot test in
+// `literals.txt`.
 static bool scan_slot(TSLexer *lexer, bool at_file_start) {
   int32_t c = advance_in_token(lexer);
   if (c == '#') return false;
@@ -445,7 +455,7 @@ static bool scan_slot(TSLexer *lexer, bool at_file_start) {
       c = advance_in_token(lexer);
     }
   } else if (c == '"') {
-    // Without a closing quote the slot is the # alone
+    // Without a closing quote, the slot is the `#` alone.
     do {
       lexer->advance(lexer, false);
     } while (lexer->lookahead != '"' && !lexer->eof(lexer));
@@ -481,13 +491,14 @@ static inline bool can_start_symbol(int32_t c) {
   return can_start_name(c) || c == '`';
 }
 
-// Reads a message tag or symbol starting at c, whichever is valid. A message
-// tag is a name without context marks, or a string: f::"text".
+// Reads a message tag or symbol starting at `c`, whichever is valid. A
+// message tag is a name without context marks, or a string, as in
+// `f::"text"`.
 static bool scan_name_token(TSLexer *lexer, const bool *valid_symbols, bool skipped_whitespace,
                             int32_t c) {
-  // A message tag follows its :: with no whitespace, and then takes the place
-  // of a symbol. During error recovery every token is valid, so only symbols
-  // are read.
+  // A message tag follows its `::` with no whitespace, and then takes the
+  // place of a symbol. During error recovery every token is valid, so only
+  // symbols are read.
   bool may_lex_tag = !skipped_whitespace && !valid_symbols[ERROR_SENTINEL];
 
   if (may_lex_tag && valid_symbols[MESSAGE_TAG] && (can_start_name(c) || c == '"')) {
@@ -495,7 +506,7 @@ static bool scan_name_token(TSLexer *lexer, const bool *valid_symbols, bool skip
     return c == '"' ? scan_quoted_tag(lexer) : scan_name(lexer, c) != NAME_ABSENT;
   }
   if (valid_symbols[SYMBOL]) {
-    // A symbol with a blank attached is the name of a pattern: x_
+    // A symbol with a blank attached is the name of a pattern, as in `x_`.
     int32_t after;
     if (!scan_symbol(lexer, c, &after)) return false;
     lexer->result_symbol = after == '_' && valid_symbols[PATTERN_NAME] ? PATTERN_NAME : SYMBOL;
@@ -505,13 +516,13 @@ static bool scan_name_token(TSLexer *lexer, const bool *valid_symbols, bool skip
 }
 
 // Skips whitespace and line continuations before a token, and returns the
-// character after them, as peek does. Skips newlines only if newlines is set.
-// A line continuation does not count as skipped whitespace, because the
-// Wolfram Language removes it: x_\<newline>Integer is x_Integer. Its backslash
-// is read as part of the token, in case it starts a long name such as
-// \[Alpha]; skipping the rest moves the token start past the continuation.
-// The token's end is marked before each backslash, so that a token of no
-// width can end before a long name.
+// character after them, as `peek` does. Skips newlines only if `newlines` is
+// set. A line continuation does not count as skipped whitespace, because the
+// kernel removes it: `x_\<newline>Integer` parses as `x_Integer`. Its
+// backslash is read as part of the token, in case it starts a long name such
+// as `\[Alpha]`. Skipping the rest moves the token start past the
+// continuation. The token's end is marked before each backslash, so that a
+// token of no width can end before a long name.
 static int32_t skip_whitespace(TSLexer *lexer, bool newlines, bool *skipped_whitespace) {
   for (;;) {
     if (newlines ? iswspace(lexer->lookahead) : is_horizontal_space(lexer->lookahead)) {
@@ -530,9 +541,9 @@ static int32_t skip_whitespace(TSLexer *lexer, bool newlines, bool *skipped_whit
 // Lexes an absent expression of a comma sequence, a token of no width, if
 // one is valid at c: directly before a comma, or after a comma and directly
 // before a closing bracket. Whitespace, comments and line continuations
-// before the comma or bracket come before the token. Sets *lexed to whether
-// the scan is over, with *result as its result. Otherwise a letter-like long
-// name may have been read, and the return value is the c to go on with.
+// before the comma or bracket come before the token. Sets `*lexed` to whether
+// the scan is over, with `*result` as its result. Otherwise a letter-like long
+// name may have been read, and the return value is the `c` to go on with.
 static int32_t scan_implicit_null(TSLexer *lexer, const bool *valid_symbols, int32_t c, bool *lexed,
                                   bool *result) {
   *lexed = true;
@@ -549,16 +560,16 @@ static int32_t scan_implicit_null(TSLexer *lexer, const bool *valid_symbols, int
       return c;
     }
     if (c == '|') {
-      // |> closes an association; any other | is an operator
+      // `|>` closes an association, and any other `|` is an operator.
       lexer->mark_end(lexer);
       lexer->advance(lexer, false);
       *result = lexer->lookahead == '>';
       return c;
     }
     if (c == '\\') {
-      // \[RightDoubleBracket] closes a part. skip_whitespace marked the
+      // `\[RightDoubleBracket]` closes a part. `skip_whitespace` marked the
       // token's end before the backslash. A letter-like long name starts a
-      // symbol; any other long name is left to the internal lexer.
+      // symbol, and any other long name is left to the internal lexer.
       char name[LETTERLIKE_LONG_NAME_MAX_LENGTH + 1];
       *result = false;
       if (!read_long_name(lexer, name)) return c;
@@ -576,18 +587,17 @@ bool tree_sitter_wolfram_external_scanner_scan(void *payload, TSLexer *lexer, co
   bool skipped_whitespace = false;
 
   // A shebang is valid only before the first token of the file. A comment or
-  // whitespace may come before that token, and #! after either is code.
-  // Column 0 before any skipping excludes both: a comment ends in ), and the
-  // scanner skips whitespace itself. During error recovery every token is
-  // valid, so a shebang is not lexed then.
+  // whitespace may come before that token, and `#!` after either is code.
+  // Column 0 before any skipping excludes both, because a comment ends in `)`
+  // and the scanner skips whitespace itself. During error recovery every
+  // token is valid, so a shebang is not lexed then.
   bool at_file_start = valid_symbols[SHEBANG] && !valid_symbols[ERROR_SENTINEL] &&
                        lexer->lookahead == '#' && lexer->get_column(lexer) == 0;
 
-  // Skip horizontal whitespace, but stop at a newline. A newline at a position
-  // where a statement separator is valid (i.e. between complete top-level
-  // expressions) is significant: it splits statements rather than acting as the
-  // whitespace glue that would otherwise form an implicit_times. Inside brackets
-  // STATEMENT_SEP is never valid, so newlines there remain insignificant.
+  // Skips horizontal whitespace, but stops at a newline. Where a statement
+  // separator is valid, i.e. after a complete top-level expression, the
+  // newline ends the expression instead of being whitespace. Inside brackets
+  // a statement separator is never valid.
   int32_t c = skip_whitespace(lexer, false, &skipped_whitespace);
 
   if (valid_symbols[STATEMENT_SEP] && c == '\n') {
@@ -599,8 +609,8 @@ bool tree_sitter_wolfram_external_scanner_scan(void *payload, TSLexer *lexer, co
     return true;
   }
 
-  // Newline is not significant here (mid-expression, or inside brackets): treat
-  // all remaining whitespace as ordinary extras before checking for a token.
+  // Elsewhere a newline is whitespace, so the scanner skips all remaining
+  // whitespace before it looks for a token.
   if (c != '\\') {
     c = skip_whitespace(lexer, true, &skipped_whitespace);
   }
@@ -613,18 +623,20 @@ bool tree_sitter_wolfram_external_scanner_scan(void *payload, TSLexer *lexer, co
     if (lexed) return result;
   }
 
-  // Every number token is valid in the same places. A point starts a number
-  // only if a digit follows; otherwise scan_number returns false and the
-  // internal lexer reads the point as an operator.
+  // Every number token is valid in the same places, so checking `INTEGER` is
+  // enough. A decimal point starts a number only if a digit follows.
+  // Otherwise `scan_number` returns false and the internal lexer reads the
+  // point as an operator.
   if (valid_symbols[INTEGER] && (is_digit(c) || c == '.')) {
     return scan_number(lexer, c);
   }
 
-  // A / or = directly before a point and a digit is that operator alone, and
-  // the point starts a number: x/.5 is x divided by .5, and x=.5 sets x to
-  // .5. The internal lexer takes the longest operator, /. (ReplaceAll) or =.
-  // (Unset), so the scanner lexes the / or = here. In every other case it
-  // returns false and the internal lexer reads the operator.
+  // A `/` or `=` directly before a decimal point and a digit is that operator
+  // alone, and the point starts a number: `x/.5` parses as
+  // `Times[x, Power[0.5, -1]]`, and `x=.5` as `Set[x, 0.5]`. The internal
+  // lexer takes the longest operator, `/.` (ReplaceAll) or `=.` (Unset), so
+  // the scanner lexes the `/` or `=` here. In every other case it returns
+  // false and the internal lexer reads the operator.
   if ((c == '/' && valid_symbols[SLASH]) || (c == '=' && valid_symbols[EQUAL])) {
     lexer->result_symbol = c == '/' ? SLASH : EQUAL;
     return advance_in_token(lexer) == '.' && is_digit(advance_unmarked(lexer));
@@ -644,9 +656,9 @@ bool tree_sitter_wolfram_external_scanner_scan(void *payload, TSLexer *lexer, co
     return scan_slot(lexer, at_file_start);
   }
 
-  // A message tag is attached to its ::, so no comment can lie between them:
-  // f::(*c*)usage is a syntax error. A message tag is valid only directly
-  // after ::, or during error recovery, when every token is valid.
+  // A message tag is attached to its `::`, so no comment can lie between
+  // them: `f::(*c*)usage` is an error. A message tag is valid only directly
+  // after `::`, or during error recovery, when every token is valid.
   if (valid_symbols[MESSAGE_TAG] && !valid_symbols[ERROR_SENTINEL]) return false;
 
   if (c == '(') {
