@@ -98,7 +98,7 @@ f[#1 + #2] &
   (postfix
     (call
       head: (symbol)
-      arguments: (infix
+      element: (infix
         (slot)
         (slot)))))
 
@@ -166,16 +166,13 @@ Tilde infix - call form
 (source_file
   (tilde
     (group
-      (infix
-        (infix
-          (integer)
-          (integer))
-        (integer)))
+      element: (integer)
+      element: (integer)
+      element: (integer))
     function: (symbol)
     (group
-      (infix
-        (integer)
-        (integer)))))
+      element: (integer)
+      element: (integer))))
 
 ================
 Named character - Rule operator

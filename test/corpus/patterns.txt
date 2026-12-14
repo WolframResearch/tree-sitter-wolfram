@@ -301,7 +301,7 @@ f[x_ : 1]
 (source_file
   (call
     head: (symbol)
-    arguments: (optional
+    element: (optional
       pattern: (pattern
         name: (symbol)
         constraint: (blank))
@@ -351,13 +351,12 @@ f[x_, y_] := x + y
   (binary
     (call
       head: (symbol)
-      arguments: (infix
-        (pattern
-          name: (symbol)
-          constraint: (blank))
-        (pattern
-          name: (symbol)
-          constraint: (blank))))
+      element: (pattern
+        name: (symbol)
+        constraint: (blank))
+      element: (pattern
+        name: (symbol)
+        constraint: (blank)))
     (infix
       (symbol)
       (symbol))))
@@ -375,7 +374,7 @@ f[x_] /; x > 0 := x
     (binary
       (call
         head: (symbol)
-        arguments: (pattern
+        element: (pattern
           name: (symbol)
           constraint: (blank)))
       (infix
@@ -454,16 +453,15 @@ Repeated - pattern in list
 1:0  - 1:10     postfix
 1:0  - 1:8        group
 1:0  - 1:1          "{"
-1:1  - 1:7          infix
-1:1  - 1:3            pattern
-1:1  - 1:2              name: symbol `x`
-1:2  - 1:3              constraint: blank
-1:2  - 1:3                "_"
-1:3  - 1:4            ","
-1:5  - 1:7            pattern
-1:5  - 1:6              name: symbol `y`
-1:6  - 1:7              constraint: blank
-1:6  - 1:7                "_"
+1:1  - 1:3          element: pattern
+1:1  - 1:2            name: symbol `x`
+1:2  - 1:3            constraint: blank
+1:2  - 1:3              "_"
+1:3  - 1:4          ","
+1:5  - 1:7          element: pattern
+1:5  - 1:6            name: symbol `y`
+1:6  - 1:7            constraint: blank
+1:6  - 1:7              "_"
 1:7  - 1:8          "}"
 1:8  - 1:10       "operator"
 
@@ -480,16 +478,15 @@ RepeatedNull - pattern in list
 1:0  - 1:11     postfix
 1:0  - 1:8        group
 1:0  - 1:1          "{"
-1:1  - 1:7          infix
-1:1  - 1:3            pattern
-1:1  - 1:2              name: symbol `x`
-1:2  - 1:3              constraint: blank
-1:2  - 1:3                "_"
-1:3  - 1:4            ","
-1:5  - 1:7            pattern
-1:5  - 1:6              name: symbol `y`
-1:6  - 1:7              constraint: blank
-1:6  - 1:7                "_"
+1:1  - 1:3          element: pattern
+1:1  - 1:2            name: symbol `x`
+1:2  - 1:3            constraint: blank
+1:2  - 1:3              "_"
+1:3  - 1:4          ","
+1:5  - 1:7          element: pattern
+1:5  - 1:6            name: symbol `y`
+1:6  - 1:7            constraint: blank
+1:6  - 1:7              "_"
 1:7  - 1:8          "}"
 1:8  - 1:11       "operator"
 
@@ -506,12 +503,11 @@ Repeated in list pattern
 1:0 - 1:7     postfix
 1:0 - 1:5       group
 1:0 - 1:1         "{"
-1:1 - 1:4         infix
-1:1 - 1:2           blank
-1:1 - 1:2             "_"
-1:2 - 1:3           ","
-1:3 - 1:4           blank
-1:3 - 1:4             "_"
+1:1 - 1:2         element: blank
+1:1 - 1:2           "_"
+1:2 - 1:3         ","
+1:3 - 1:4         element: blank
+1:3 - 1:4           "_"
 1:4 - 1:5         "}"
 1:5 - 1:7       "operator"
 
@@ -527,15 +523,14 @@ f[x_, k_:kdef] := x + k
   (binary
     (call
       head: (symbol)
-      arguments: (infix
-        (pattern
+      element: (pattern
+        name: (symbol)
+        constraint: (blank))
+      element: (optional
+        pattern: (pattern
           name: (symbol)
           constraint: (blank))
-        (optional
-          pattern: (pattern
-            name: (symbol)
-            constraint: (blank))
-          default: (symbol))))
+        default: (symbol)))
     (infix
       (symbol)
       (symbol))))

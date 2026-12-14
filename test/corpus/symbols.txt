@@ -75,7 +75,7 @@ my`contex`f[my`var`x]
 (source_file
   (call
     head: (symbol)
-    arguments: (symbol)))
+    element: (symbol)))
 
 ================
 Letter-like named character at the start
@@ -121,7 +121,7 @@ Letter-like named character in a call head
 (source_file
   (call
     head: (symbol)
-    arguments: (symbol)))
+    element: (symbol)))
 
 ================
 Letter-like named character alone
@@ -144,9 +144,8 @@ Letter-like named characters in a list
 
 (source_file
   (group
-    (infix
-      (symbol)
-      (symbol))))
+    element: (symbol)
+    element: (symbol)))
 
 ================
 Letter-like named characters outside the Greek alphabet
@@ -179,6 +178,8 @@ Foo`Bar`
 
 ---
 
+
+
 ================
 Trailing context mark before an operator is an error
 :error
@@ -188,6 +189,8 @@ a`*b
 
 ---
 
+
+
 ================
 Trailing context mark before brackets is an error
 :error
@@ -196,6 +199,8 @@ Trailing context mark before brackets is an error
 Foo`[x]
 
 ---
+
+
 
 ================
 Letter-like named character followed by a context mark
@@ -254,6 +259,8 @@ a\[Alpha
 
 ---
 
+
+
 ================
 Comment between two symbols
 ================
@@ -276,6 +283,8 @@ Context mark with whitespace around it is an error
 Foo ` Bar
 
 ---
+
+
 
 ================
 Missing operand is a missing symbol

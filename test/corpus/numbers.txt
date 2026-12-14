@@ -239,9 +239,8 @@ Real-valued precision mark inside a list
 
 (source_file
   (group
-    (infix
-      (real)
-      (integer))))
+    element: (real)
+    element: (integer)))
 
 ================
 Explicit plus sign in an integer exponent
@@ -321,7 +320,7 @@ Repeated on a symbol
 0:0 - 2:0   source_file
 1:0 - 1:5     group
 1:0 - 1:1       "{"
-1:1 - 1:4       postfix
+1:1 - 1:4       element: postfix
 1:1 - 1:2         symbol `a`
 1:2 - 1:4         "operator"
 1:4 - 1:5       "}"
@@ -338,7 +337,7 @@ Repeated on a spaced integer
 0:0 - 2:0   source_file
 1:0 - 1:6     group
 1:0 - 1:1       "{"
-1:1 - 1:5       postfix
+1:1 - 1:5       element: postfix
 1:1 - 1:2         integer `2`
 1:3 - 1:5         "operator"
 1:5 - 1:6       "}"
@@ -355,7 +354,7 @@ Repeated on an integer literal
 0:0 - 2:0   source_file
 1:0 - 1:5     group
 1:0 - 1:1       "{"
-1:1 - 1:4       postfix
+1:1 - 1:4       element: postfix
 1:1 - 1:2         integer `2`
 1:2 - 1:4         "operator"
 1:4 - 1:5       "}"
@@ -372,7 +371,7 @@ RepeatedNull on an integer literal
 0:0 - 2:0   source_file
 1:0 - 1:6     group
 1:0 - 1:1       "{"
-1:1 - 1:5       postfix
+1:1 - 1:5       element: postfix
 1:1 - 1:2         integer `0`
 1:2 - 1:5         "operator"
 1:5 - 1:6       "}"
@@ -422,7 +421,7 @@ Repeated integer as a rule left-hand side
 1:0  - 1:10     binary
 1:0  - 1:5        group
 1:0  - 1:1          "{"
-1:1  - 1:4          postfix
+1:1  - 1:4          element: postfix
 1:1  - 1:2            integer `0`
 1:2  - 1:4            "operator"
 1:4  - 1:5          "}"
@@ -443,12 +442,11 @@ f[a,
 1:0 - 2:4     call
 1:0 - 1:1       head: symbol `f`
 1:1 - 1:2       "["
-1:2 - 2:3       arguments: infix
-1:2 - 1:3         symbol `a`
-1:3 - 1:4         ","
-2:0 - 2:3         postfix
-2:0 - 2:1           integer `2`
-2:1 - 2:3           "operator"
+1:2 - 1:3       element: symbol `a`
+1:3 - 1:4       ","
+2:0 - 2:3       element: postfix
+2:0 - 2:1         integer `2`
+2:1 - 2:3         "operator"
 2:3 - 2:4       "]"
 
 ================
@@ -463,7 +461,7 @@ Precision mark followed by Repeated
 0:0 - 2:0   source_file
 1:0 - 1:7     group
 1:0 - 1:1       "{"
-1:1 - 1:6       postfix
+1:1 - 1:6       element: postfix
 1:1 - 1:4         real `0.\``
 1:4 - 1:6         "operator"
 1:6 - 1:7       "}"

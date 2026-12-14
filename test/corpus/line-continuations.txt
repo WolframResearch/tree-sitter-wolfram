@@ -73,11 +73,9 @@ Line continuation inside a list
 
 (source_file
   (group
-    (infix
-      (infix
-        (integer)
-        (integer))
-      (integer))))
+    element: (integer)
+    element: (integer)
+    element: (integer)))
 
 ================
 Line continuation between operator and operand
@@ -107,9 +105,8 @@ b]
 (source_file
   (call
     head: (symbol)
-    arguments: (infix
-      (symbol)
-      (symbol))))
+    element: (symbol)
+    element: (symbol)))
 
 ================
 Line continuation after a comment
@@ -137,9 +134,8 @@ Letter-like named character after a line continuation
 
 (source_file
   (group
-    (infix
-      (integer)
-      (symbol))))
+    element: (integer)
+    element: (symbol)))
 
 ================
 Letter-like named character after a space
@@ -328,11 +324,9 @@ b, #\
 
 (source_file
   (group
-    (infix
-      (infix
-        (slot)
-        (slot))
-      (slot))))
+    element: (slot)
+    element: (slot)
+    element: (slot)))
 
 ================
 Line continuation inside a slot sequence
@@ -346,9 +340,8 @@ Line continuation inside a slot sequence
 
 (source_file
   (group
-    (infix
-      (slot_sequence)
-      (slot_sequence))))
+    element: (slot_sequence)
+    element: (slot_sequence)))
 
 ================
 Line continuation inside an operator
@@ -378,17 +371,15 @@ Line continuation inside three-character operators
 
 (source_file
   (group
-    (infix
-      (infix
-        (infix
-          (symbol)
-          (symbol))
-        (binary
-          (symbol)
-          (symbol)))
-      (binary
-        (symbol)
-        (symbol)))))
+    element: (infix
+      (symbol)
+      (symbol))
+    element: (binary
+      (symbol)
+      (symbol))
+    element: (binary
+      (symbol)
+      (symbol))))
 
 ================
 Operator before a line continuation that does not continue it
@@ -431,14 +422,13 @@ _, x\
 
 (source_file
   (group
-    (infix
-      (pattern
-        name: (symbol)
-        constraint: (blank))
-      (pattern
-        name: (symbol)
-        constraint: (blank_sequence
-          head: (symbol))))))
+    element: (pattern
+      name: (symbol)
+      constraint: (blank))
+    element: (pattern
+      name: (symbol)
+      constraint: (blank_sequence
+        head: (symbol)))))
 
 ================
 Line continuation inside blanks
@@ -452,9 +442,8 @@ _, _\
 
 (source_file
   (group
-    (infix
-      (blank_sequence)
-      (blank_default))))
+    element: (blank_sequence)
+    element: (blank_default)))
 
 ================
 Line continuation inside a message tag and before a second ::
@@ -536,5 +525,5 @@ a[\
 
 (source_file
   (part
-    head: (symbol)
-    arguments: (integer)))
+    expression: (symbol)
+    index: (integer)))

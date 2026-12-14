@@ -178,7 +178,7 @@
     "type": "call",
     "named": true,
     "fields": {
-      "arguments": {
+      "element": {
         "multiple": true,
         "required": false,
         "types": [
@@ -212,6 +212,10 @@
           },
           {
             "type": "group",
+            "named": true
+          },
+          {
+            "type": "implicit_null",
             "named": true
           },
           {
@@ -442,7 +446,134 @@
   {
     "type": "group",
     "named": true,
-    "fields": {},
+    "fields": {
+      "element": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "binary",
+            "named": true
+          },
+          {
+            "type": "blank",
+            "named": true
+          },
+          {
+            "type": "blank_default",
+            "named": true
+          },
+          {
+            "type": "blank_null_sequence",
+            "named": true
+          },
+          {
+            "type": "blank_sequence",
+            "named": true
+          },
+          {
+            "type": "call",
+            "named": true
+          },
+          {
+            "type": "freeform_evaluate",
+            "named": true
+          },
+          {
+            "type": "group",
+            "named": true
+          },
+          {
+            "type": "implicit_null",
+            "named": true
+          },
+          {
+            "type": "implicit_times",
+            "named": true
+          },
+          {
+            "type": "infix",
+            "named": true
+          },
+          {
+            "type": "integer",
+            "named": true
+          },
+          {
+            "type": "message_name",
+            "named": true
+          },
+          {
+            "type": "named_character",
+            "named": true
+          },
+          {
+            "type": "optional",
+            "named": true
+          },
+          {
+            "type": "out",
+            "named": true
+          },
+          {
+            "type": "part",
+            "named": true
+          },
+          {
+            "type": "pattern",
+            "named": true
+          },
+          {
+            "type": "postfix",
+            "named": true
+          },
+          {
+            "type": "prefix",
+            "named": true
+          },
+          {
+            "type": "rational",
+            "named": true
+          },
+          {
+            "type": "real",
+            "named": true
+          },
+          {
+            "type": "slot",
+            "named": true
+          },
+          {
+            "type": "slot_sequence",
+            "named": true
+          },
+          {
+            "type": "span",
+            "named": true
+          },
+          {
+            "type": "string",
+            "named": true
+          },
+          {
+            "type": "symbol",
+            "named": true
+          },
+          {
+            "type": "tilde",
+            "named": true
+          },
+          {
+            "type": "type_specifier",
+            "named": true
+          },
+          {
+            "type": "〛",
+            "named": false
+          }
+        ]
+      }
+    },
     "children": {
       "multiple": false,
       "required": false,
@@ -691,7 +822,7 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": false,
+      "required": true,
       "types": [
         {
           "type": "binary",
@@ -1089,9 +1220,9 @@
     "type": "part",
     "named": true,
     "fields": {
-      "arguments": {
+      "expression": {
         "multiple": true,
-        "required": false,
+        "required": true,
         "types": [
           {
             "type": "binary",
@@ -1211,9 +1342,9 @@
           }
         ]
       },
-      "head": {
+      "index": {
         "multiple": true,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "binary",
@@ -1245,6 +1376,10 @@
           },
           {
             "type": "group",
+            "named": true
+          },
+          {
+            "type": "implicit_null",
             "named": true
           },
           {
@@ -2224,7 +2359,7 @@
     "type": "type_specifier",
     "named": true,
     "fields": {
-      "arguments": {
+      "element": {
         "multiple": true,
         "required": false,
         "types": [
@@ -2258,6 +2393,10 @@
           },
           {
             "type": "group",
+            "named": true
+          },
+          {
+            "type": "implicit_null",
             "named": true
           },
           {
@@ -2573,6 +2712,10 @@
   },
   {
     "type": "freeform_content",
+    "named": true
+  },
+  {
+    "type": "implicit_null",
     "named": true
   },
   {

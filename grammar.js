@@ -76,6 +76,37 @@ const operatorRules = ($, kind, left, tightOnly = false) => {
 const LEFT_DOUBLE_BRACKET = alias(token(choice("\u301A", "\\[LeftDoubleBracket]")), "\u301A");
 const RIGHT_DOUBLE_BRACKET = alias(token(choice("\u301B", "\\[RightDoubleBracket]")), "\u301B");
 
+// The contents of f[...], a[[...]], a〚...〛, T::[...], {...} and <|...|>:
+// expressions separated by commas, each a child of the bracket's node with
+// the field `name`. A comma is valid only directly inside these brackets, so
+// it is not an operator of `_expression`: `a, b` outside brackets and
+// f[a +, b] are errors.
+//
+// The expression on either side of a comma may be absent, and reads as Null:
+// f[a,,b] is f[a, Null, b], f[a,] is f[a, Null] and {,} is {Null, Null}. An
+// absent expression is an `implicit_null` node of no width, placed directly
+// before the comma or the closing bracket that follows it, as in CodeParser.
+// The scanner lexes it as one of two tokens. Before the first comma only the
+// token that a comma follows is valid, so empty brackets hold no
+// `implicit_null`: f[] has no elements.
+const sequence = ($, name) =>
+  seq(
+    field(name, choice($._expression, alias($._implicit_null_before_comma, $.implicit_null))),
+    repeat(
+      seq(
+        ",",
+        field(
+          name,
+          choice(
+            $._expression,
+            alias($._implicit_null_before_comma, $.implicit_null),
+            alias($._implicit_null_before_closer, $.implicit_null),
+          ),
+        ),
+      ),
+    ),
+  );
+
 // The operators of the table that are also in `externals`
 const EXTERNAL_OPERATORS = ["/"];
 
@@ -139,6 +170,11 @@ module.exports = grammar({
     // else, would take /. (ReplaceAll) and =. (Unset) there.
     "/",
     "=",
+    // An absent expression in a comma sequence, of no width: see `sequence`.
+    // The first is lexed only directly before a comma, the second only
+    // directly before a closing bracket: ] } |> or the closer of a〚...〛.
+    $._implicit_null_before_comma,
+    $._implicit_null_before_closer,
     // Never lexed by the scanner. A rule that ends in this token can never
     // complete: see `_unclosable`.
     $._never,
@@ -260,17 +296,17 @@ module.exports = grammar({
       prec(PREC.Call, seq(
         field("head", $._mul_operand),
         "[",
-        optional(field("arguments", $._sequence)),
+        optional(sequence($, "element")),
         "]",
       )),
 
     // NOTE: mirrored in `part`; keep the two in sync.
     _mul_part: ($) =>
       prec(PREC.Call, seq(
-        field("head", $._mul_operand),
+        field("expression", $._mul_operand),
         choice(
-          seq("[", "[", optional(field("arguments", $._sequence)), "]", "]"),
-          seq(LEFT_DOUBLE_BRACKET, optional(field("arguments", $._sequence)), RIGHT_DOUBLE_BRACKET),
+          seq("[", "[", optional(sequence($, "index")), "]", "]"),
+          seq(LEFT_DOUBLE_BRACKET, optional(sequence($, "index")), RIGHT_DOUBLE_BRACKET),
         ),
       )),
 
@@ -287,7 +323,7 @@ module.exports = grammar({
         $._mul_operand,
         op("::"),
         "[",
-        optional(field("arguments", $._sequence)),
+        optional(sequence($, "element")),
         "]",
       )),
 
@@ -397,7 +433,7 @@ module.exports = grammar({
         $._expression,
         op("::"),
         "[",
-        optional(field("arguments", $._sequence)),
+        optional(sequence($, "element")),
         "]",
       )),
 
@@ -454,33 +490,13 @@ module.exports = grammar({
         prec.left(PREC.LongNameInvisibleTimes, seq($._expression, "\\[InvisibleTimes]", $._expression)),
       ),
 
-    // Contents of f[...], a[[...]], a〚...〛, T::[...], {...} and <|...|>: one
-    // expression, or expressions separated by commas. A comma is valid only
-    // directly inside these brackets, so it is not an operator of
-    // `_expression`: `a, b` outside brackets and f[a +, b] are errors.
-    _sequence: ($) => choice($._expression, alias($._comma_sequence, $.infix)),
-
-    // The expression on either side of a comma may be absent: f[a,,b] is
-    // f[a, Null, b], f[a,] is f[a, Null] and {,} is {Null, Null}. The tree
-    // has no node for an absent expression: f[a,] and f[,a] are both
-    // (infix (symbol)) and differ in the order of the symbol and the ",".
-    // The rule is left-recursive, so a, b, c is (infix (infix a b) c). It
-    // needs no precedence, because no operator of `_expression` competes
-    // with the comma.
-    _comma_sequence: ($) =>
-      seq(
-        optional($._sequence),
-        ",",
-        optional($._expression),
-      ),
-
     call: ($) =>
       prec(
         PREC.Call,
         seq(
           field("head", $._expression),
           "[",
-          optional(field("arguments", $._sequence)),
+          optional(sequence($, "element")),
           "]",
         ),
       ),
@@ -506,10 +522,10 @@ module.exports = grammar({
       prec(
         PREC.Call,
         seq(
-          field("head", $._expression),
+          field("expression", $._expression),
           choice(
-            seq("[", "[", optional(field("arguments", $._sequence)), "]", "]"),
-            seq(LEFT_DOUBLE_BRACKET, optional(field("arguments", $._sequence)), RIGHT_DOUBLE_BRACKET),
+            seq("[", "[", optional(sequence($, "index")), "]", "]"),
+            seq(LEFT_DOUBLE_BRACKET, optional(sequence($, "index")), RIGHT_DOUBLE_BRACKET),
           ),
         ),
       ),
@@ -566,7 +582,7 @@ module.exports = grammar({
 
     group: ($) =>
       choice(
-        seq("{", optional($._sequence), "}"),
+        seq("{", optional(sequence($, "element")), "}"),
         // Parentheses hold one expression, not a sequence: (a, b) is an error
         seq("(", optional($._expression), ")"),
         // No bare `[...]` group: WL has no such syntax, and omitting it keeps
@@ -574,7 +590,7 @@ module.exports = grammar({
         // |> is a plain string, so |\<newline>> does not close an
         // association: as op("|>") it alone grows the parse table from
         // 1100 to 1642 states
-        seq(op("<|"), optional($._sequence), "|>"),
+        seq(op("<|"), optional(sequence($, "element")), "|>"),
       ),
   },
 });

@@ -21,7 +21,7 @@ f[x]
 (source_file
   (call
     head: (symbol)
-    arguments: (symbol)))
+    element: (symbol)))
 
 ================
 Function call - multiple arguments
@@ -34,9 +34,8 @@ f[x, y]
 (source_file
   (call
     head: (symbol)
-    arguments: (infix
-      (symbol)
-      (symbol))))
+    element: (symbol)
+    element: (symbol)))
 
 ================
 Part extraction
@@ -48,8 +47,8 @@ a[[1]]
 
 (source_file
   (part
-    head: (symbol)
-    arguments: (integer)))
+    expression: (symbol)
+    index: (integer)))
 
 ================
 Part extraction - multiple indices
@@ -61,10 +60,9 @@ a[[1, 2]]
 
 (source_file
   (part
-    head: (symbol)
-    arguments: (infix
-      (integer)
-      (integer))))
+    expression: (symbol)
+    index: (integer)
+    index: (integer)))
 
 ================
 Part extraction - whitespace between the brackets
@@ -76,8 +74,8 @@ a[ [1] ]
 
 (source_file
   (part
-    head: (symbol)
-    arguments: (integer)))
+    expression: (symbol)
+    index: (integer)))
 
 ================
 Part extraction - comments between the brackets
@@ -89,9 +87,9 @@ a[(* c *)[1](* d *)]
 
 (source_file
   (part
-    head: (symbol)
+    expression: (symbol)
     (comment)
-    arguments: (integer)
+    index: (integer)
     (comment)))
 
 ================
@@ -104,10 +102,10 @@ a[[f[1]]]
 
 (source_file
   (part
-    head: (symbol)
-    arguments: (call
+    expression: (symbol)
+    index: (call
       head: (symbol)
-      arguments: (integer))))
+      element: (integer))))
 
 ================
 Part extraction - part inside a call
@@ -120,9 +118,9 @@ f[a[[1]]]
 (source_file
   (call
     head: (symbol)
-    arguments: (part
-      head: (symbol)
-      arguments: (integer))))
+    element: (part
+      expression: (symbol)
+      index: (integer))))
 
 ================
 Part extraction - part of a part
@@ -134,10 +132,10 @@ a[[1]][[2]]
 
 (source_file
   (part
-    head: (part
-      head: (symbol)
-      arguments: (integer))
-    arguments: (integer)))
+    expression: (part
+      expression: (symbol)
+      index: (integer))
+    index: (integer)))
 
 ================
 Part extraction - double bracket characters
@@ -149,8 +147,8 @@ a〚1〛
 
 (source_file
   (part
-    head: (symbol)
-    arguments: (integer)))
+    expression: (symbol)
+    index: (integer)))
 
 ================
 Part extraction - double bracket characters, multiple indices
@@ -162,10 +160,9 @@ a〚1, 2〛
 
 (source_file
   (part
-    head: (symbol)
-    arguments: (infix
-      (integer)
-      (integer))))
+    expression: (symbol)
+    index: (integer)
+    index: (integer)))
 
 ================
 Part extraction - double bracket long names
@@ -177,8 +174,8 @@ a\[LeftDoubleBracket]1\[RightDoubleBracket]
 
 (source_file
   (part
-    head: (symbol)
-    arguments: (integer)))
+    expression: (symbol)
+    index: (integer)))
 
 ================
 Part extraction - double bracket characters without indices
@@ -190,7 +187,7 @@ a〚〛
 
 (source_file
   (part
-    head: (symbol)))
+    expression: (symbol)))
 
 ================
 Part extraction - double bracket part of a double bracket part
@@ -202,10 +199,10 @@ a〚1〛\[LeftDoubleBracket]2\[RightDoubleBracket]
 
 (source_file
   (part
-    head: (part
-      head: (symbol)
-      arguments: (integer))
-    arguments: (integer)))
+    expression: (part
+      expression: (symbol)
+      index: (integer))
+    index: (integer)))
 
 ================
 Part extraction - both bracket forms nested
@@ -219,22 +216,22 @@ f[a〚g[1]〛]
 
 (source_file
   (part
-    head: (symbol)
-    arguments: (part
-      head: (symbol)
-      arguments: (integer)))
+    expression: (symbol)
+    index: (part
+      expression: (symbol)
+      index: (integer)))
   (part
-    head: (symbol)
-    arguments: (part
-      head: (symbol)
-      arguments: (integer)))
+    expression: (symbol)
+    index: (part
+      expression: (symbol)
+      index: (integer)))
   (call
     head: (symbol)
-    arguments: (part
-      head: (symbol)
-      arguments: (call
+    element: (part
+      expression: (symbol)
+      index: (call
         head: (symbol)
-        arguments: (integer)))))
+        element: (integer)))))
 
 ================
 Implicit times - double bracket part binds to right operand
@@ -248,8 +245,8 @@ Implicit times - double bracket part binds to right operand
   (implicit_times
     (integer)
     (part
-      head: (symbol)
-      arguments: (integer))))
+      expression: (symbol)
+      index: (integer))))
 
 ================
 Part extraction - double bracket closer after [[ is an error
@@ -260,6 +257,8 @@ a[[1〛
 
 ---
 
+
+
 ================
 Part extraction - ]] after a double bracket opener is an error
 :error
@@ -268,6 +267,8 @@ Part extraction - ]] after a double bracket opener is an error
 a〚1]]
 
 ---
+
+
 
 ================
 Part extraction - ] after a double bracket opener is an error
@@ -278,6 +279,8 @@ a〚1]
 
 ---
 
+
+
 ================
 Part extraction - double bracket closer after [ is an error
 :error
@@ -286,6 +289,8 @@ Part extraction - double bracket closer after [ is an error
 a[1〛
 
 ---
+
+
 
 ================
 Part extraction - double bracket closer without an opener is an error
@@ -296,6 +301,8 @@ a 〛
 
 ---
 
+
+
 ================
 Part extraction - double bracket closer long name without an opener is an error
 :error
@@ -304,6 +311,8 @@ Part extraction - double bracket closer long name without an opener is an error
 f[a\[RightDoubleBracket], b]
 
 ---
+
+
 
 ================
 Part extraction - double bracket closer without an opener before an operator is an error
@@ -314,6 +323,8 @@ a 〛 + b
 
 ---
 
+
+
 ================
 Part extraction - double bracket part without a head is an error
 :error
@@ -322,6 +333,8 @@ Part extraction - double bracket part without a head is an error
 〚1〛
 
 ---
+
+
 
 ================
 Span - both bounds
@@ -333,8 +346,8 @@ a[[1;;4]]
 
 (source_file
   (part
-    head: (symbol)
-    arguments: (span
+    expression: (symbol)
+    index: (span
       (integer)
       (integer))))
 
@@ -348,8 +361,8 @@ a[[1;;]]
 
 (source_file
   (part
-    head: (symbol)
-    arguments: (span
+    expression: (symbol)
+    index: (span
       (integer))))
 
 ================
@@ -362,8 +375,8 @@ a[[;;4]]
 
 (source_file
   (part
-    head: (symbol)
-    arguments: (span
+    expression: (symbol)
+    index: (span
       (integer))))
 
 ================
@@ -376,8 +389,8 @@ a[[;;]]
 
 (source_file
   (part
-    head: (symbol)
-    arguments: (span)))
+    expression: (symbol)
+    index: (span)))
 
 ================
 Span - infix left bound (plus)
@@ -449,9 +462,9 @@ f[g[x]]
 (source_file
   (call
     head: (symbol)
-    arguments: (call
+    element: (call
       head: (symbol)
-      arguments: (symbol))))
+      element: (symbol))))
 
 ================
 Addition
@@ -491,7 +504,7 @@ f[x] := x
   (binary
     (call
       head: (symbol)
-      arguments: (symbol))
+      element: (symbol))
     (symbol)))
 
 ================
@@ -582,9 +595,8 @@ f @@ {1, 2}
   (binary
     (symbol)
     (group
-      (infix
-        (integer)
-        (integer)))))
+      element: (integer)
+      element: (integer))))
 
 ================
 Association
@@ -596,13 +608,12 @@ Association
 
 (source_file
   (group
-    (infix
-      (binary
-        (symbol)
-        (integer))
-      (binary
-        (symbol)
-        (integer)))))
+    element: (binary
+      (symbol)
+      (integer))
+    element: (binary
+      (symbol)
+      (integer))))
 
 ================
 List
@@ -614,11 +625,9 @@ List
 
 (source_file
   (group
-    (infix
-      (infix
-        (integer)
-        (integer))
-      (integer))))
+    element: (integer)
+    element: (integer)
+    element: (integer)))
 
 ================
 Parenthesized expression
@@ -645,7 +654,7 @@ f["hello"]
 (source_file
   (call
     head: (symbol)
-    arguments: (string)))
+    element: (string)))
 
 ================
 Compound expression
@@ -712,7 +721,7 @@ f /: f[x_] =.
       (symbol)
       (call
         head: (symbol)
-        arguments: (pattern
+        element: (pattern
           name: (symbol)
           constraint: (blank))))))
 
@@ -730,7 +739,7 @@ f /: f[x_] := 1
       (symbol)
       (call
         head: (symbol)
-        arguments: (pattern
+        element: (pattern
           name: (symbol)
           constraint: (blank))))
     (integer)))
@@ -749,7 +758,7 @@ f /: f[x_] = 1
       (symbol)
       (call
         head: (symbol)
-        arguments: (pattern
+        element: (pattern
           name: (symbol)
           constraint: (blank))))
     (integer)))
@@ -806,7 +815,7 @@ f[x]::usage
   (message_name
     (call
       head: (symbol)
-      arguments: (symbol))
+      element: (symbol))
     (message_tag)))
 
 ================
@@ -855,7 +864,7 @@ TypeSpecifier - string shortform
 (source_file
   (type_specifier
     (string)
-    arguments: (string)))
+    element: (string)))
 
 ================
 TypeSpecifier - multiple arguments
@@ -868,9 +877,8 @@ TypeSpecifier - multiple arguments
 (source_file
   (type_specifier
     (string)
-    arguments: (infix
-      (string)
-      (integer))))
+    element: (string)
+    element: (integer)))
 
 ================
 TypeSpecifier - symbol head
@@ -883,12 +891,10 @@ a::[c, d, =[e]]
 (source_file
   (type_specifier
     (symbol)
-    arguments: (infix
-      (infix
-        (symbol)
-        (symbol))
-      (freeform_evaluate
-        (freeform_content)))))
+    element: (symbol)
+    element: (symbol)
+    element: (freeform_evaluate
+      (freeform_content))))
 
 ================
 Implicit times - adjacent symbols
@@ -928,7 +934,7 @@ a::[21
 (source_file
   (type_specifier
     (symbol)
-    arguments: (implicit_times
+    element: (implicit_times
       (integer)
       (integer))))
 
@@ -1051,7 +1057,7 @@ b]
 (source_file
   (call
     head: (symbol)
-    arguments: (implicit_times
+    element: (implicit_times
       (symbol)
       (symbol))))
 
@@ -1247,7 +1253,7 @@ Implicit times - call binds to right operand
     (integer)
     (call
       head: (symbol)
-      arguments: (symbol))))
+      element: (symbol))))
 
 ================
 Implicit times - part binds to right operand
@@ -1261,8 +1267,8 @@ Implicit times - part binds to right operand
   (implicit_times
     (integer)
     (part
-      head: (symbol)
-      arguments: (integer))))
+      expression: (symbol)
+      index: (integer))))
 
 ================
 Implicit times - message name binds to right operand
@@ -1367,7 +1373,7 @@ a / b [c]
     (symbol)
     (call
       head: (symbol)
-      arguments: (symbol))))
+      element: (symbol))))
 
 ================
 Call binds tighter than a preceding prefix operator
@@ -1381,7 +1387,7 @@ Call binds tighter than a preceding prefix operator
   (prefix
     (call
       head: (symbol)
-      arguments: (integer))))
+      element: (integer))))
 
 ================
 Bare square brackets are not a group
@@ -1392,6 +1398,8 @@ Bare square brackets are not a group
 
 ---
 
+
+
 ================
 Bare square brackets on a new line are not a group
 :error
@@ -1401,6 +1409,8 @@ a
 [b]
 
 ---
+
+
 
 ================
 MessageName - letter-like named character tag
@@ -1568,6 +1578,8 @@ MessageName - comment before the tag is an error
 f::(*c*)usage
 
 ---
+
+
 
 ================
 MessageName - whitespace before the second ::

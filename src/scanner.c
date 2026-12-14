@@ -26,6 +26,8 @@ enum TokenType {
   SLOT,
   SLASH,
   EQUAL,
+  IMPLICIT_NULL_BEFORE_COMMA,
+  IMPLICIT_NULL_BEFORE_CLOSER,
   NEVER,
   ERROR_SENTINEL
 };
@@ -155,11 +157,10 @@ static int32_t advance_in_token(TSLexer *lexer) {
   return peek(lexer);
 }
 
-// Reads a long name \[Name] whose backslash the lexer has read, and returns
-// whether Name is letter-like. On false the lexer may have advanced past the
-// start; the caller's last mark_end still gives the end of the token.
-static bool scan_letterlike_long_name(TSLexer *lexer) {
-  char name[LETTERLIKE_LONG_NAME_MAX_LENGTH + 1];
+// Reads a long name \[Name] whose backslash the lexer has read, into name,
+// and returns whether it is complete. On false the lexer may have advanced
+// past the start; the caller's last mark_end still gives the end of the token.
+static bool read_long_name(TSLexer *lexer, char *name) {
   unsigned length = 0;
 
   if (lexer->lookahead != '[') return false;
@@ -172,8 +173,21 @@ static bool scan_letterlike_long_name(TSLexer *lexer) {
   if (lexer->lookahead != ']') return false;
   lexer->advance(lexer, false);
   name[length] = '\0';
-  return is_letterlike_long_name(name);
+  return true;
 }
+
+// Reads a long name \[Name] whose backslash the lexer has read, and returns
+// whether Name is letter-like. On false the lexer may have advanced as in
+// read_long_name.
+static bool scan_letterlike_long_name(TSLexer *lexer) {
+  char name[LETTERLIKE_LONG_NAME_MAX_LENGTH + 1];
+
+  return read_long_name(lexer, name) && is_letterlike_long_name(name);
+}
+
+// In place of the first character of a name: the lexer has read a letter-like
+// long name, which starts the name.
+#define LONG_NAME_READ (-2)
 
 enum NameEnd {
   NAME_ABSENT,   // No name at c
@@ -182,15 +196,16 @@ enum NameEnd {
 };
 
 // Reads a symbol name without context marks, starting at c: a letter, $ or
-// letter-like long name, then any number of those or digits. Marks the end
+// letter-like long name (or LONG_NAME_READ), then any number of those or
+// digits. Marks the end
 // after each character, so that a long name that is not letter-like ends the
 // name before its backslash, as \[Rule] does in a\[Rule]b.
 static enum NameEnd scan_name(TSLexer *lexer, int32_t c) {
   bool empty = true;
 
   for (;;) {
-    if (c == '\\') {
-      if (!scan_letterlike_long_name(lexer)) return empty ? NAME_ABSENT : NAME_OVERRAN;
+    if (c == '\\' || c == LONG_NAME_READ) {
+      if (c == '\\' && !scan_letterlike_long_name(lexer)) return empty ? NAME_ABSENT : NAME_OVERRAN;
       lexer->mark_end(lexer);
       c = peek(lexer);
     } else if (can_start_name_char(c) || (!empty && is_digit(c))) {
@@ -487,6 +502,8 @@ static bool scan_name_token(TSLexer *lexer, const bool *valid_symbols, bool skip
 // Wolfram Language removes it: x_\<newline>Integer is x_Integer. Its backslash
 // is read as part of the token, in case it starts a long name such as
 // \[Alpha]; skipping the rest moves the token start past the continuation.
+// The token's end is marked before each backslash, so that a token of no
+// width can end before a long name.
 static int32_t skip_whitespace(TSLexer *lexer, bool newlines, bool *skipped_whitespace) {
   for (;;) {
     if (newlines ? iswspace(lexer->lookahead) : is_horizontal_space(lexer->lookahead)) {
@@ -495,10 +512,56 @@ static int32_t skip_whitespace(TSLexer *lexer, bool newlines, bool *skipped_whit
     } else if (lexer->lookahead != '\\') {
       return lexer->lookahead;
     } else {
+      lexer->mark_end(lexer);
       lexer->advance(lexer, false);
       if (!scan_continuation_end(lexer, true)) return '\\';
     }
   }
+}
+
+// Lexes an absent expression of a comma sequence, a token of no width, if
+// one is valid at c: directly before a comma, or after a comma and directly
+// before a closing bracket. Whitespace, comments and line continuations
+// before the comma or bracket come before the token. Sets *lexed to whether
+// the scan is over, with *result as its result. Otherwise a letter-like long
+// name may have been read, and the return value is the c to go on with.
+static int32_t scan_implicit_null(TSLexer *lexer, const bool *valid_symbols, int32_t c, bool *lexed,
+                                  bool *result) {
+  *lexed = true;
+  *result = true;
+  if (c == ',' && valid_symbols[IMPLICIT_NULL_BEFORE_COMMA]) {
+    lexer->mark_end(lexer);
+    lexer->result_symbol = IMPLICIT_NULL_BEFORE_COMMA;
+    return c;
+  }
+  if (valid_symbols[IMPLICIT_NULL_BEFORE_CLOSER]) {
+    lexer->result_symbol = IMPLICIT_NULL_BEFORE_CLOSER;
+    if (c == ']' || c == '}' || c == 0x301B) {
+      lexer->mark_end(lexer);
+      return c;
+    }
+    if (c == '|') {
+      // |> closes an association; any other | is an operator
+      lexer->mark_end(lexer);
+      lexer->advance(lexer, false);
+      *result = lexer->lookahead == '>';
+      return c;
+    }
+    if (c == '\\') {
+      // \[RightDoubleBracket] closes a part. skip_whitespace marked the
+      // token's end before the backslash. A letter-like long name starts a
+      // symbol; any other long name is left to the internal lexer.
+      char name[LETTERLIKE_LONG_NAME_MAX_LENGTH + 1];
+      *result = false;
+      if (!read_long_name(lexer, name)) return c;
+      *result = strcmp(name, "RightDoubleBracket") == 0;
+      if (*result || !is_letterlike_long_name(name)) return c;
+      *lexed = false;
+      return LONG_NAME_READ;
+    }
+  }
+  *lexed = false;
+  return c;
 }
 
 bool tree_sitter_wolfram_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
@@ -534,6 +597,14 @@ bool tree_sitter_wolfram_external_scanner_scan(void *payload, TSLexer *lexer, co
     c = skip_whitespace(lexer, true, &skipped_whitespace);
   }
 
+  // During error recovery every token is valid, so no absent expression is
+  // lexed then.
+  if (!valid_symbols[ERROR_SENTINEL]) {
+    bool lexed, result;
+    c = scan_implicit_null(lexer, valid_symbols, c, &lexed, &result);
+    if (lexed) return result;
+  }
+
   // Every number token is valid in the same places. A point starts a number
   // only if a digit follows; otherwise scan_number returns false and the
   // internal lexer reads the point as an operator.
@@ -556,7 +627,7 @@ bool tree_sitter_wolfram_external_scanner_scan(void *payload, TSLexer *lexer, co
     return valid_symbols[lexer->result_symbol];
   }
 
-  if (can_start_symbol(c) || c == '"') {
+  if (can_start_symbol(c) || c == '"' || c == LONG_NAME_READ) {
     return scan_name_token(lexer, valid_symbols, skipped_whitespace, c);
   }
 

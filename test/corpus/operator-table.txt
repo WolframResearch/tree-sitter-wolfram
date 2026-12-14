@@ -24,9 +24,8 @@ x \[Distributed] NormalDistribution[0, 1]
     (symbol)
     (call
       (symbol)
-      (infix
-        (integer)
-        (integer)))))
+      (integer)
+      (integer))))
 
 ================
 Distributed binds less tightly than Equal

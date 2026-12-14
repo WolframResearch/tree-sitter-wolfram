@@ -1,5 +1,5 @@
 ================
-Empty argument between two arguments
+Empty element between two elements
 ================
 
 f[a,,b]
@@ -9,13 +9,12 @@ f[a,,b]
 (source_file
   (call
     head: (symbol)
-    arguments: (infix
-      (infix
-        (symbol))
-      (symbol))))
+    element: (symbol)
+    element: (implicit_null)
+    element: (symbol)))
 
 ================
-Empty argument after the last comma
+Empty element after the last comma
 ================
 
 f[a,]
@@ -25,11 +24,11 @@ f[a,]
 (source_file
   (call
     head: (symbol)
-    arguments: (infix
-      (symbol))))
+    element: (symbol)
+    element: (implicit_null)))
 
 ================
-Empty argument before the first comma
+Empty element before the first comma
 ================
 
 f[,a]
@@ -39,11 +38,11 @@ f[,a]
 (source_file
   (call
     head: (symbol)
-    arguments: (infix
-      (symbol))))
+    element: (implicit_null)
+    element: (symbol)))
 
 ================
-Comma with no arguments
+Comma with no elements
 ================
 
 f[,]
@@ -53,10 +52,11 @@ f[,]
 (source_file
   (call
     head: (symbol)
-    arguments: (infix)))
+    element: (implicit_null)
+    element: (implicit_null)))
 
 ================
-Two commas with no arguments
+Two commas with no elements
 ================
 
 f[,,]
@@ -66,8 +66,9 @@ f[,,]
 (source_file
   (call
     head: (symbol)
-    arguments: (infix
-      (infix))))
+    element: (implicit_null)
+    element: (implicit_null)
+    element: (implicit_null)))
 
 ================
 Empty list element after the last comma
@@ -79,10 +80,9 @@ Empty list element after the last comma
 
 (source_file
   (group
-    (infix
-      (infix
-        (symbol)
-        (symbol)))))
+    element: (symbol)
+    element: (symbol)
+    element: (implicit_null)))
 
 ================
 Comma with no list elements
@@ -94,10 +94,11 @@ Comma with no list elements
 
 (source_file
   (group
-    (infix)))
+    element: (implicit_null)
+    element: (implicit_null)))
 
 ================
-Comment in an empty argument
+Comment in an empty element
 ================
 
 f[a, (* c *) ]
@@ -107,12 +108,12 @@ f[a, (* c *) ]
 (source_file
   (call
     head: (symbol)
-    arguments: (infix
-      (symbol))
-    (comment)))
+    element: (symbol)
+    (comment)
+    element: (implicit_null)))
 
 ================
-Empty argument across a newline
+Empty element across a newline
 ================
 
 f[a,
@@ -123,11 +124,11 @@ f[a,
 (source_file
   (call
     head: (symbol)
-    arguments: (infix
-      (symbol))))
+    element: (symbol)
+    element: (implicit_null)))
 
 ================
-Empty argument in Part
+Empty index in Part
 ================
 
 a[[1,]]
@@ -136,12 +137,12 @@ a[[1,]]
 
 (source_file
   (part
-    head: (symbol)
-    arguments: (infix
-      (integer))))
+    expression: (symbol)
+    index: (integer)
+    index: (implicit_null)))
 
 ================
-Empty argument in a type specifier
+Empty element in a type specifier
 ================
 
 "T"::[a,]
@@ -151,8 +152,8 @@ Empty argument in a type specifier
 (source_file
   (type_specifier
     (string)
-    arguments: (infix
-      (symbol))))
+    element: (symbol)
+    element: (implicit_null)))
 
 ================
 Empty element in an association
@@ -164,13 +165,13 @@ Empty element in an association
 
 (source_file
   (group
-    (infix
-      (binary
-        (symbol)
-        (integer)))))
+    element: (binary
+      (symbol)
+      (integer))
+    element: (implicit_null)))
 
 ================
-Empty argument in a call that is an implicit Times operand
+Empty element in a call that is an implicit Times operand
 ================
 
 2 f[a,]
@@ -182,8 +183,8 @@ Empty argument in a call that is an implicit Times operand
     (integer)
     (call
       head: (symbol)
-      arguments: (infix
-        (symbol)))))
+      element: (symbol)
+      element: (implicit_null))))
 
 ================
 Trailing semicolon before a comma
@@ -196,19 +197,20 @@ f[a;,b]
 (source_file
   (call
     head: (symbol)
-    arguments: (infix
-      (infix
-        (symbol))
-      (symbol))))
+    element: (infix
+      (symbol))
+    element: (symbol)))
 
 ================
-Empty argument does not serve as an operand
+Empty element does not serve as an operand
 :error
 ================
 
 f[a+,b]
 
 ---
+
+
 
 ================
 Comma outside brackets is an error
@@ -219,6 +221,8 @@ a, b
 
 ---
 
+
+
 ================
 Comma in parentheses is an error
 :error
@@ -227,6 +231,8 @@ Comma in parentheses is an error
 (a, b)
 
 ---
+
+
 
 ================
 Empty list element between two elements
@@ -238,10 +244,9 @@ Empty list element between two elements
 
 (source_file
   (group
-    (infix
-      (infix
-        (symbol))
-      (symbol))))
+    element: (symbol)
+    element: (implicit_null)
+    element: (symbol)))
 
 ================
 Comma with no association elements
@@ -253,10 +258,11 @@ Comma with no association elements
 
 (source_file
   (group
-    (infix)))
+    element: (implicit_null)
+    element: (implicit_null)))
 
 ================
-Prefix operator after an empty argument
+Prefix operator after an empty element
 ================
 
 f[, -b]
@@ -266,12 +272,12 @@ f[, -b]
 (source_file
   (call
     head: (symbol)
-    arguments: (infix
-      (prefix
-        (symbol)))))
+    element: (implicit_null)
+    element: (prefix
+      (symbol))))
 
 ================
-Empty argument in a Part that is an implicit Times operand
+Empty index in a Part that is an implicit Times operand
 ================
 
 2 a[[1,]]
@@ -282,12 +288,12 @@ Empty argument in a Part that is an implicit Times operand
   (implicit_times
     (integer)
     (part
-      head: (symbol)
-      arguments: (infix
-        (integer)))))
+      expression: (symbol)
+      index: (integer)
+      index: (implicit_null))))
 
 ================
-Empty argument in a type specifier that is an implicit Times operand
+Empty element in a type specifier that is an implicit Times operand
 ================
 
 2 "T"::[a,]
@@ -299,5 +305,86 @@ Empty argument in a type specifier that is an implicit Times operand
     (integer)
     (type_specifier
       (string)
-      arguments: (infix
-        (symbol)))))
+      element: (symbol)
+      element: (implicit_null))))
+
+================
+Empty brackets have no elements
+================
+
+f[]
+{}
+<||>
+
+---
+
+(source_file
+  (call
+    head: (symbol))
+  (group)
+  (group))
+
+================
+Whitespace before an empty element
+================
+
+f[ , a, ]
+
+---
+
+(source_file
+  (call
+    head: (symbol)
+    element: (implicit_null)
+    element: (symbol)
+    element: (implicit_null)))
+
+================
+Empty index before the long name of a closing double bracket
+================
+
+a\[LeftDoubleBracket]1,\[RightDoubleBracket]
+
+---
+
+(source_file
+  (part
+    expression: (symbol)
+    index: (integer)
+    index: (implicit_null)))
+
+================
+Symbol that starts with a long name, after a comma
+================
+
+a\[LeftDoubleBracket]1, \[Alpha]1\[RightDoubleBracket]
+f[a, \[Alpha]`b, \[Not]c]
+
+---
+
+(source_file
+  (part
+    expression: (symbol)
+    index: (integer)
+    index: (symbol))
+  (call
+    head: (symbol)
+    element: (symbol)
+    element: (symbol)
+    element: (prefix
+      (symbol))))
+
+================
+Alternatives after a comma is not an empty element
+================
+
+{a, b | c}
+
+---
+
+(source_file
+  (group
+    element: (symbol)
+    element: (infix
+      (symbol)
+      (symbol))))
