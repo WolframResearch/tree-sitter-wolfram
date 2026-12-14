@@ -151,7 +151,7 @@ const messageNameRule = ($, symbol) =>
   prec.right(PREC.ColonColon, seq(symbol, $._message_tags));
 
 const typeSpecifierRule = ($, type) =>
-  prec.left(PREC.ColonColon, seq(type, op("::"), "[", optional(sequence($, "element")), "]"));
+  prec.left(PREC.ColonColon, seq(type, op("::["), optional(sequence($, "element")), "]"));
 
 const tildeRule = ($, left) =>
   prec.left(PREC.Tilde, seq(left, "~", field("function", $._expression), "~", $._expression));
@@ -426,6 +426,9 @@ module.exports = grammar({
     implicit_times: ($) => prec.left(PREC.FakeImplicitTimes, seq($._expression, $._mul_operand)),
 
     // ref/TypeSpecifier
+    //
+    // `::[` is one token, because the kernel rejects whitespace or a comment
+    // between the `::` and the `[`.
     type_specifier: ($) => typeSpecifierRule($, $._expression),
 
     // ref/FreeformEvaluate

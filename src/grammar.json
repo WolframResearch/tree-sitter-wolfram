@@ -2522,16 +2522,20 @@
                   {
                     "type": "STRING",
                     "value": ":"
+                  },
+                  {
+                    "type": "PATTERN",
+                    "value": "(\\\\(\\r\\n?|\\n)[ \\t]*)*"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "["
                   }
                 ]
               }
             },
             "named": false,
-            "value": "::"
-          },
-          {
-            "type": "STRING",
-            "value": "["
+            "value": "::["
           },
           {
             "type": "CHOICE",
@@ -3218,16 +3222,20 @@
                   {
                     "type": "STRING",
                     "value": ":"
+                  },
+                  {
+                    "type": "PATTERN",
+                    "value": "(\\\\(\\r\\n?|\\n)[ \\t]*)*"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "["
                   }
                 ]
               }
             },
             "named": false,
-            "value": "::"
-          },
-          {
-            "type": "STRING",
-            "value": "["
+            "value": "::["
           },
           {
             "type": "CHOICE",

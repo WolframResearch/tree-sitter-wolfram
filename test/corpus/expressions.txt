@@ -1093,6 +1093,32 @@ a::[c, d, =[e]]
       (freeform_content))))
 
 ================
+TypeSpecifier - of a message name
+================
+
+a::b::[x]
+
+---
+
+(source_file
+  (type_specifier
+    (message_name
+      (symbol)
+      (message_tag))
+    element: (symbol)))
+
+================
+TypeSpecifier - whitespace between :: and [ is an error
+:error
+================
+
+a:: [x]
+
+---
+
+
+
+================
 Implicit times - adjacent symbols
 ================
 
