@@ -2788,6 +2788,10 @@
         {
           "type": "SYMBOL",
           "name": "out"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "box_string"
         }
       ]
     },
@@ -4253,6 +4257,39 @@
                 "content": {
                   "type": "SYMBOL",
                   "name": "_file_operand"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "PREC",
+          "value": 180,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "FIELD",
+                "name": "operator",
+                "content": {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "TOKEN",
+                    "content": {
+                      "type": "STRING",
+                      "value": "\\!"
+                    }
+                  },
+                  "named": true,
+                  "value": "operator"
+                }
+              },
+              {
+                "type": "FIELD",
+                "name": "operand",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "box_string"
                 }
               }
             ]
@@ -11929,6 +11966,10 @@
     {
       "type": "SYMBOL",
       "name": "slot"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "box_string"
     },
     {
       "type": "STRING",

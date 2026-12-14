@@ -1,0 +1,224 @@
+================
+Box string
+================
+
+\(x\^2\)
+
+---
+
+(source_file
+  (box_string))
+
+================
+Interpreted box string
+================
+
+\!\(x\^2\)
+
+---
+
+(source_file
+  (prefix
+    operator: (operator)
+    operand: (box_string)))
+
+================
+Box string with nested box strings
+================
+
+\(\( a \) b\)
+
+---
+
+(source_file
+  (box_string))
+
+================
+Box string with a string that holds a closer
+================
+
+\(a "x\"\)" b\)
+
+---
+
+(source_file
+  (box_string))
+
+================
+Box string with an escaped backslash before a parenthesis
+================
+
+\(a\\)b\)
+
+---
+
+(source_file
+  (box_string))
+
+================
+Box string with brackets that do not match
+================
+
+\( ) ] \)
+
+---
+
+(source_file
+  (box_string))
+
+================
+Empty box string
+================
+
+\(\)
+
+---
+
+(source_file
+  (box_string))
+
+================
+Box string as an element after a comma
+================
+
+{\(a\), \(b\)}
+
+---
+
+(source_file
+  (list
+    element: (box_string)
+    element: (box_string)))
+
+================
+Box string directly after a symbol
+================
+
+a\(b\)
+
+---
+
+(source_file
+  (implicit_times
+    (symbol)
+    (box_string)))
+
+================
+Box string as the head of an application
+================
+
+\(x\)[1]
+
+---
+
+(source_file
+  (application
+    head: (box_string)
+    element: (integer)))
+
+================
+Interpreted box string as an operand
+================
+
+\!\(x\)^2 + f[\!\(y\)]
+
+---
+
+(source_file
+  (infix
+    left: (binary
+      left: (prefix
+        operator: (operator)
+        operand: (box_string))
+      operator: (operator)
+      right: (integer))
+    operator: (operator)
+    right: (application
+      head: (symbol)
+      element: (prefix
+        operator: (operator)
+        operand: (box_string)))))
+
+================
+Interpreted box string with a comment and a line continuation after the operator
+================
+
+\!(* c *)\
+\(x\)
+
+---
+
+(source_file
+  (prefix
+    operator: (operator)
+    (comment)
+    operand: (box_string)))
+
+================
+Line continuation inside the operator of an interpreted box string gives Not
+================
+
+\
+!\(x\)
+
+---
+
+(source_file
+  (prefix
+    operator: (operator)
+    operand: (box_string)))
+
+================
+Interpreted box string operator before a symbol is an error
+:error
+================
+
+\!x
+
+---
+
+
+
+================
+Interpreted box string operator twice is an error
+:error
+================
+
+\!\!\(x\)
+
+---
+
+
+
+================
+Unterminated box string is an error
+:error
+================
+
+\(a
+
+---
+
+
+
+================
+Box string with an unterminated string is an error
+:error
+================
+
+\(a "b\)
+
+---
+
+
+
+================
+Box string closer without an opener is an error
+:error
+================
+
+x\)
+
+---
+
+

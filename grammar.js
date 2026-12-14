@@ -213,6 +213,12 @@ module.exports = grammar({
     $.message_tag,
     // ref/Slot
     $.slot,
+    // tutorial/TextualInputAndOutput, "String Representation of Boxes"
+    //
+    // A box string such as `\(x\^2\)` is one token. Its contents are text
+    // that describes boxes, not an expression: `\( ) \)` parses as the
+    // string `")"`. The scanner reads it to the matching `\)`.
+    $.box_string,
     // `/` and `=` directly before a decimal point and a digit, as in `x/.5`.
     "/",
     "=",
@@ -322,7 +328,7 @@ module.exports = grammar({
 
     _mul_type_specifier: ($) => typeSpecifierRule($, $._mul_operand),
 
-    _leaf: ($) => choice($.symbol, $.integer, $.real, $.rational, $.string, $.slot, $.slot_sequence, $.blank, $.blank_default, $.blank_sequence, $.blank_null_sequence, $.named_character, $.out),
+    _leaf: ($) => choice($.symbol, $.integer, $.real, $.rational, $.string, $.slot, $.slot_sequence, $.blank, $.blank_default, $.blank_sequence, $.blank_null_sequence, $.named_character, $.out, $.box_string),
 
     // ref/Symbol; tutorial/InputSyntax, "Symbol Names and Contexts"
     //
@@ -452,12 +458,20 @@ module.exports = grammar({
         "]",
       ),
 
-    // `prefix` parses the prefix operators of the table, and `<<`, whose
-    // operand is a file name.
+    // `prefix` parses the prefix operators of the table, `<<`, whose operand
+    // is a file name, and `\!` (tutorial/TextualInputAndOutput, "String
+    // Representation of Boxes"), whose operand is a box string.
+    //
+    // `\!\(x\^2\)` parses as `Power[x, 2]`, the expression that the boxes of
+    // `\(x\^2\)` represent. The kernel rejects any other operand: `\!x` and
+    // `\!\!\(x\)` are errors. The `\!` is one token without line
+    // continuations, because `\`, a line continuation, then `!` reads as
+    // `!`. Whitespace or a comment may follow it.
     prefix: ($) =>
       choice(
         ...operatorRules($, "prefix"),
         prec(PREC.LessLess, seq(operatorNode($, "<<"), field("operand", $._file_operand))),
+        prec(PREC.LinearSyntaxBang, seq(operatorNode($, token("\\!")), field("operand", $.box_string))),
       ),
 
     // `postfix` parses the postfix operators of the table, and `=.`

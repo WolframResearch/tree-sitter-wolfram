@@ -24,6 +24,7 @@ enum TokenType {
   BLANK_DEFAULT,
   MESSAGE_TAG,
   SLOT,
+  BOX_STRING,
   SLASH,
   EQUAL,
   IMPLICIT_NULL_BEFORE_COMMA,
@@ -470,18 +471,57 @@ static bool scan_slot(TSLexer *lexer, bool at_file_start) {
   return true;
 }
 
-// Reads a quoted message tag at its opening quote, to the closing quote. A
-// backslash escapes the character after it, as in a string. Returns false if
-// there is no closing quote.
-static bool scan_quoted_tag(TSLexer *lexer) {
-  do {
+// Reads the rest of a quoted string after its opening quote, to the closing
+// quote. A backslash escapes the character after it. Returns false if there
+// is no closing quote.
+static bool read_string_rest(TSLexer *lexer) {
+  while (lexer->lookahead != '"') {
     if (lexer->lookahead == '\\') lexer->advance(lexer, false);
     if (lexer->eof(lexer)) return false;
     lexer->advance(lexer, false);
-  } while (lexer->lookahead != '"');
+  }
   lexer->advance(lexer, false);
+  return true;
+}
+
+// Reads a quoted message tag at its opening quote, to the closing quote, as
+// a string. Returns false if there is no closing quote.
+static bool scan_quoted_tag(TSLexer *lexer) {
+  lexer->advance(lexer, false);
+  if (!read_string_rest(lexer)) return false;
   lexer->mark_end(lexer);
   return true;
+}
+
+// Reads the rest of a box string at the `(` of its `\(`, to the matching
+// `\)`. Box strings nest: `\(\( a \) b\)` is one box string. A backslash
+// and the character after it form a pair, so `\\)` does not close it, and
+// a quoted string inside it is read whole, so `\(a "\)" b\)` is one box
+// string. A comment is not, so `\(a (* \) *) b\)` ends at the first `\)`.
+// Returns false if there is no matching `\)`.
+static bool scan_box_string(TSLexer *lexer) {
+  int depth = 1;
+
+  lexer->advance(lexer, false);
+  while (!lexer->eof(lexer)) {
+    int32_t c = lexer->lookahead;
+    lexer->advance(lexer, false);
+    if (c == '"') {
+      if (!read_string_rest(lexer)) return false;
+    } else if (c == '\\') {
+      if (lexer->eof(lexer)) return false;
+      if (lexer->lookahead == '(') {
+        depth++;
+      } else if (lexer->lookahead == ')' && --depth == 0) {
+        lexer->advance(lexer, false);
+        lexer->mark_end(lexer);
+        lexer->result_symbol = BOX_STRING;
+        return true;
+      }
+      lexer->advance(lexer, false);
+    }
+  }
+  return false;
 }
 
 static inline bool can_start_name(int32_t c) {
@@ -567,10 +607,11 @@ static int32_t scan_implicit_null(TSLexer *lexer, const bool *valid_symbols, int
       *result = lexer->lookahead == '>';
       return c;
     }
-    if (c == '\\') {
+    if (c == '\\' && lexer->lookahead != '(') {
       // `\[RightDoubleBracket]` closes a part. `skip_whitespace` marked the
       // token's end before the backslash. A letter-like long name starts a
-      // symbol, and any other long name is left to the internal lexer.
+      // symbol, and any other long name is left to the internal lexer. A
+      // `\(` starts a box string: see `scan_box_string`.
       char name[LETTERLIKE_LONG_NAME_MAX_LENGTH + 1];
       *result = false;
       if (!read_long_name(lexer, name)) return c;
@@ -646,6 +687,11 @@ bool tree_sitter_wolfram_external_scanner_scan(void *payload, TSLexer *lexer, co
   if (c == '_' && valid_symbols[UNDER]) {
     lexer->result_symbol = scan_blank(lexer);
     return valid_symbols[lexer->result_symbol];
+  }
+
+  // `peek` and `skip_whitespace` have read the backslash of `\(`.
+  if (c == '\\' && lexer->lookahead == '(' && valid_symbols[BOX_STRING]) {
+    return scan_box_string(lexer);
   }
 
   if (can_start_symbol(c) || c == '"' || c == LONG_NAME_READ) {

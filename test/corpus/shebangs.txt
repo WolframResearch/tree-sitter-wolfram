@@ -113,9 +113,8 @@ Slot before a backslash and ! at the start of the file
 ---
 
 (source_file
-  (ERROR
+  (implicit_times
     (slot)
-    (UNEXPECTED '!'))
-  (prefix
-    (operator)
+    (ERROR
+      (operator))
     (symbol)))

@@ -36,6 +36,10 @@
             "named": true
           },
           {
+            "type": "box_string",
+            "named": true
+          },
+          {
             "type": "freeform_evaluate",
             "named": true
           },
@@ -167,6 +171,10 @@
           },
           {
             "type": "blank_sequence",
+            "named": true
+          },
+          {
+            "type": "box_string",
             "named": true
           },
           {
@@ -303,6 +311,10 @@
           },
           {
             "type": "blank_sequence",
+            "named": true
+          },
+          {
+            "type": "box_string",
             "named": true
           },
           {
@@ -446,6 +458,10 @@
             "named": true
           },
           {
+            "type": "box_string",
+            "named": true
+          },
+          {
             "type": "freeform_evaluate",
             "named": true
           },
@@ -583,6 +599,10 @@
           },
           {
             "type": "blank_sequence",
+            "named": true
+          },
+          {
+            "type": "box_string",
             "named": true
           },
           {
@@ -789,6 +809,10 @@
           "named": true
         },
         {
+          "type": "box_string",
+          "named": true
+        },
+        {
           "type": "freeform_evaluate",
           "named": true
         },
@@ -917,6 +941,10 @@
           },
           {
             "type": "blank_sequence",
+            "named": true
+          },
+          {
+            "type": "box_string",
             "named": true
           },
           {
@@ -1060,6 +1088,10 @@
             "named": true
           },
           {
+            "type": "box_string",
+            "named": true
+          },
+          {
             "type": "freeform_evaluate",
             "named": true
           },
@@ -1193,6 +1225,10 @@
           },
           {
             "type": "blank_sequence",
+            "named": true
+          },
+          {
+            "type": "box_string",
             "named": true
           },
           {
@@ -1336,6 +1372,10 @@
           "named": true
         },
         {
+          "type": "box_string",
+          "named": true
+        },
+        {
           "type": "freeform_evaluate",
           "named": true
         },
@@ -1468,6 +1508,10 @@
           },
           {
             "type": "blank_sequence",
+            "named": true
+          },
+          {
+            "type": "box_string",
             "named": true
           },
           {
@@ -1629,6 +1673,10 @@
           "named": true
         },
         {
+          "type": "box_string",
+          "named": true
+        },
+        {
           "type": "freeform_evaluate",
           "named": true
         },
@@ -1760,6 +1808,10 @@
             "named": true
           },
           {
+            "type": "box_string",
+            "named": true
+          },
+          {
             "type": "freeform_evaluate",
             "named": true
           },
@@ -1887,6 +1939,10 @@
           },
           {
             "type": "blank_sequence",
+            "named": true
+          },
+          {
+            "type": "box_string",
             "named": true
           },
           {
@@ -2027,6 +2083,10 @@
           },
           {
             "type": "blank_sequence",
+            "named": true
+          },
+          {
+            "type": "box_string",
             "named": true
           },
           {
@@ -2176,6 +2236,10 @@
             "named": true
           },
           {
+            "type": "box_string",
+            "named": true
+          },
+          {
             "type": "freeform_evaluate",
             "named": true
           },
@@ -2319,6 +2383,10 @@
           },
           {
             "type": "blank_sequence",
+            "named": true
+          },
+          {
+            "type": "box_string",
             "named": true
           },
           {
@@ -2473,6 +2541,10 @@
           "named": true
         },
         {
+          "type": "box_string",
+          "named": true
+        },
+        {
           "type": "freeform_evaluate",
           "named": true
         },
@@ -2608,6 +2680,10 @@
             "named": true
           },
           {
+            "type": "box_string",
+            "named": true
+          },
+          {
             "type": "freeform_evaluate",
             "named": true
           },
@@ -2738,6 +2814,10 @@
             "named": true
           },
           {
+            "type": "box_string",
+            "named": true
+          },
+          {
             "type": "freeform_evaluate",
             "named": true
           },
@@ -2865,6 +2945,10 @@
           },
           {
             "type": "blank_sequence",
+            "named": true
+          },
+          {
+            "type": "box_string",
             "named": true
           },
           {
@@ -3004,6 +3088,10 @@
             "named": true
           },
           {
+            "type": "box_string",
+            "named": true
+          },
+          {
             "type": "freeform_evaluate",
             "named": true
           },
@@ -3135,6 +3223,10 @@
           "named": true
         },
         {
+          "type": "box_string",
+          "named": true
+        },
+        {
           "type": "freeform_evaluate",
           "named": true
         },
@@ -3263,6 +3355,10 @@
           },
           {
             "type": "blank_sequence",
+            "named": true
+          },
+          {
+            "type": "box_string",
             "named": true
           },
           {
@@ -3398,6 +3494,10 @@
         },
         {
           "type": "blank_sequence",
+          "named": true
+        },
+        {
+          "type": "box_string",
           "named": true
         },
         {
@@ -3549,6 +3649,10 @@
   },
   {
     "type": "blank_default",
+    "named": true
+  },
+  {
+    "type": "box_string",
     "named": true
   },
   {
