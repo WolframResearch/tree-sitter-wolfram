@@ -70,9 +70,19 @@ const operatorRules = ($, kind, left, tightOnly = false) => {
     // The scanner lexes the operators of `EXTERNAL_OPERATORS` in some
     // places, so each of them keeps a token of its own, which the scanner
     // and the internal lexer share.
+    //
+    // Some spellings, such as `!`, `++` and `-`, are both a prefix operator
+    // and an operator of another kind, so two tokens match them. Both are
+    // valid where an operand may follow a complete expression: after `a;`
+    // and `a;;`. There the kernel reads the prefix operator: `a; !b` parses
+    // as `CompoundExpression[a, Not[b]]`, and `a;!` is incomplete. The
+    // lexical precedence of the prefix token makes the lexer choose it.
     const internal = spellings.filter((spelling) => !EXTERNAL_OPERATORS.includes(spelling)).map(spelled);
+    const lexicalPrecedence = kind === "prefix" ? 1 : 0;
     const tokens = [
-      ...(internal.length === 0 ? [] : [token(internal.length === 1 ? internal[0] : choice(...internal))]),
+      ...(internal.length === 0
+        ? []
+        : [token(prec(lexicalPrecedence, internal.length === 1 ? internal[0] : choice(...internal)))]),
       ...spellings.filter((spelling) => EXTERNAL_OPERATORS.includes(spelling)),
     ];
     return tokens.map((operatorToken) => {
@@ -543,8 +553,14 @@ module.exports = grammar({
     // A `;;` after a complete span starts a new span, joined to the first by
     // an implicit Times: `a;;b;;` parses as `Times[Span[a, b], Span[1, All]]`.
     // The grammar nests the second span instead, because the choice depends
-    // on the token after the `;;`. See the skipped Span tests in
-    // `expressions.txt`.
+    // on the token after the `;;`.
+    //
+    // In the kernel, only the prefix operators `+`, `-`, `++`, `--` and `<<`
+    // start the end after `;;`: `a;;-b` parses as `Span[a, Times[-1, b]]`,
+    // but `a;;\[Minus]b` as `Times[Span[a, All], Times[-1, b]]` and `a;;!b`
+    // as `Times[Span[a, All], Not[b]]`. The grammar makes every prefix
+    // operator start the end, as CodeParser does. See the skipped Span tests
+    // in `expressions.txt`.
     span: ($) => {
       const start = field("start", $._expression);
       const end = field("end", $._expression);

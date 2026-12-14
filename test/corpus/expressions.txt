@@ -455,6 +455,55 @@ Span - prefix left bound
     end: (symbol)))
 
 ================
+Span - prefix ++ end
+================
+
+a;; ++b
+
+---
+
+(source_file
+  (span
+    start: (symbol)
+    end: (prefix
+      operator: (operator)
+      operand: (symbol))))
+
+================
+Span - prefix ! after ;; is not the end
+:skip
+================
+
+a;; !b
+
+---
+
+(source_file
+  (implicit_times
+    (span
+      start: (symbol))
+    (prefix
+      operator: (operator)
+      operand: (symbol))))
+
+================
+Span - prefix \[Minus] after ;; is not the end
+:skip
+================
+
+a;; \[Minus]b
+
+---
+
+(source_file
+  (implicit_times
+    (span
+      start: (symbol))
+    (prefix
+      operator: (operator)
+      operand: (symbol))))
+
+================
 Span - step
 ================
 
@@ -867,6 +916,79 @@ x; y;
       left: (symbol)
       operator: (operator)
       right: (symbol))
+    operator: (operator)))
+
+================
+Compound expression - prefix ! after a semicolon
+================
+
+a; !b
+
+---
+
+(source_file
+  (infix
+    left: (symbol)
+    operator: (operator)
+    right: (prefix
+      operator: (operator)
+      operand: (symbol))))
+
+================
+Compound expression - prefix !!, ++ and -- after a semicolon
+================
+
+a; !!b
+a; ++b
+a; --b
+
+---
+
+(source_file
+  (infix
+    left: (symbol)
+    operator: (operator)
+    right: (prefix
+      operator: (operator)
+      operand: (symbol)))
+  (infix
+    left: (symbol)
+    operator: (operator)
+    right: (prefix
+      operator: (operator)
+      operand: (symbol)))
+  (infix
+    left: (symbol)
+    operator: (operator)
+    right: (prefix
+      operator: (operator)
+      operand: (symbol))))
+
+================
+Compound expression - ! after a trailing semicolon is an error
+:error
+================
+
+a;!
+
+---
+
+
+
+
+================
+Compound expression - postfix ' after a trailing semicolon
+================
+
+a;'
+
+---
+
+(source_file
+  (postfix
+    operand: (infix
+      left: (symbol)
+      operator: (operator))
     operator: (operator)))
 
 ================
