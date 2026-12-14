@@ -151,10 +151,6 @@
         },
         {
           "type": "SYMBOL",
-          "name": "message_name"
-        },
-        {
-          "type": "SYMBOL",
           "name": "tilde"
         },
         {

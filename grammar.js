@@ -234,7 +234,6 @@ module.exports = grammar({
         $.list,
         $.association,
         $.parenthesized,
-        $.message_name,
         $.tilde,
         $._unclosable,
       ),
