@@ -79,7 +79,7 @@ Slot at the start of the file
     right: (slot)))
 
 ================
-Shebang line with a line continuation between # and !
+Factorial of a slot after a line continuation between # and ! at the start of the file
 ================
 #\
 !x
@@ -87,7 +87,11 @@ Shebang line with a line continuation between # and !
 ---
 
 (source_file
-  (shebang))
+  (implicit_times
+    (postfix
+      operand: (slot)
+      operator: (operator))
+    (symbol)))
 
 ================
 Shebang line that ends in a backslash

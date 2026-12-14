@@ -437,18 +437,19 @@ static bool scan_shebang(TSLexer *lexer) {
 // Reads a slot at a `#`: `#`, `#n`, `#name` or `#"name"`. Returns false for
 // `##`, which starts a slot sequence, lexed by the internal lexer. If
 // `at_file_start`, the `#` is the first character of the file, and `#!` there
-// starts a shebang line, which it reads instead.
-//
-// CodeParser accepts a line continuation between the `#` and the `!` of a
-// shebang, and so does this function, but `Get` reads such a line as code.
+// starts a shebang line, which it reads instead. The `!` must directly follow
+// the `#`. `Get` reads a first line with a line continuation between them as
+// code, though CodeParser reads it as a shebang.
 //
 // This function does not accept a context mark in a name, though the kernel
 // does: ``#a`b`` parses as ``Slot["a`b"]``. See the skipped Slot test in
 // `literals.txt`.
 static bool scan_slot(TSLexer *lexer, bool at_file_start) {
-  int32_t c = advance_in_token(lexer);
+  lexer->advance(lexer, false);
+  lexer->mark_end(lexer);
+  if (at_file_start && lexer->lookahead == '!') return scan_shebang(lexer);
+  int32_t c = peek(lexer);
   if (c == '#') return false;
-  if (at_file_start && c == '!') return scan_shebang(lexer);
 
   if (is_digit(c)) {
     while (is_digit(c)) {
