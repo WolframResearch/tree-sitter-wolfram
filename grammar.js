@@ -416,11 +416,8 @@ module.exports = grammar({
 
     // tutorial/OperatorInputForms, "Spaces and Multiplication"
     //
-    // See `_mul_operand` for the right operand. The grammar declares no
-    // conflicts, so the dynamic precedence can matter only during error
-    // recovery.
-    implicit_times: ($) =>
-      prec.dynamic(-1, prec.left(PREC.FakeImplicitTimes, seq($._expression, $._mul_operand))),
+    // See `_mul_operand` for the right operand.
+    implicit_times: ($) => prec.left(PREC.FakeImplicitTimes, seq($._expression, $._mul_operand)),
 
     // ref/TypeSpecifier
     type_specifier: ($) => typeSpecifierRule($, $._expression),
