@@ -566,10 +566,10 @@ module.exports = grammar({
 
     // tutorial/InputSyntax, "Bracketed Objects"
     //
-    // Parentheses hold one expression, not a sequence: `(a, b)` is an error.
+    // Parentheses hold exactly one expression: `()` and `(a, b)` are errors.
     // The grammar has no rule for a bare `[...]`, because the language has
     // no such form. Without one, `a / b [c]` has one parse:
     // `Times[a, Power[b[c], -1]]`.
-    parenthesized: ($) => seq("(", optional($._expression), ")"),
+    parenthesized: ($) => seq("(", $._expression, ")"),
   },
 });

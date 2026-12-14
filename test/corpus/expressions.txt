@@ -803,6 +803,17 @@ Parenthesized expression
       right: (symbol))))
 
 ================
+Empty parentheses are an error
+:error
+================
+
+()
+
+---
+
+
+
+================
 String in function call
 ================
 
