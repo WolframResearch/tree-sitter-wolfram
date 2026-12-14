@@ -307,3 +307,74 @@ ReplaceAll and Unset where no digit follows the point
 1:7  - 1:8          operand: symbol `x`
 1:8  - 1:10         operator: operator `=.`
 1:10 - 1:11       "}"
+
+================
+Character code escape of an operator character
+:skip
+================
+
+a \:2192 b
+
+---
+
+(source_file
+  (infix
+    left: (symbol)
+    operator: (operator)
+    right: (symbol)))
+
+================
+Character code escape of an ASCII operator character
+:skip
+================
+
+x\.2by
+
+---
+
+(source_file
+  (infix
+    (symbol)
+    (operator)
+    (symbol)))
+
+================
+Character code escape of a digit starts a number
+:skip
+================
+
+\:0030a
+
+---
+
+(source_file
+  (implicit_times
+    (integer)
+    (symbol)))
+
+================
+Character code escape of a closing double bracket after a comma
+:skip
+================
+
+a\[LeftDoubleBracket]1,\:301b
+
+---
+
+(source_file
+  (part
+    expression: (symbol)
+    index: (integer)
+    index: (implicit_null)))
+
+================
+Character code escape of a context mark
+:skip
+================
+
+x\.60y
+
+---
+
+(source_file
+  (symbol))

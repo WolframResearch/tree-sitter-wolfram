@@ -553,3 +553,16 @@ mes] b
     left: (symbol)
     operator: (operator)
     right: (symbol)))
+
+================
+Line continuation inside a character code escape
+:skip
+================
+
+x\:03\
+b1
+
+---
+
+(source_file
+  (symbol))

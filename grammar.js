@@ -177,10 +177,10 @@ module.exports = grammar({
 
   // src/scanner.c lexes these tokens; its comments explain how and why for
   // each. It lexes every token that holds a symbol name, because a name may
-  // contain any letter-like long name, such as `\[Alpha]`, and matching them
-  // all would take thousands of states in the internal lexer.
-  // scripts/letterlike-long-names.wls generates the list of these names,
-  // src/letterlike_long_names.h, from CodeParser's data. The scanner also
+  // contain any letter-like character, raw (`α`) or as an escape (`\[Alpha]`,
+  // `\:03b1`), and matching them all would take thousands of states in the
+  // internal lexer. scripts/long-names.wls generates the character data that
+  // the scanner uses, src/long_names.h, from CodeParser's data. The scanner also
   // lexes the tokens that depend on characters after their end, or on what
   // lies before them, which the internal lexer cannot see.
   externals: ($) => [

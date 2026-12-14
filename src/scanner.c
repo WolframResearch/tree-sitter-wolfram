@@ -3,7 +3,7 @@
 #include <string.h>
 #include <wctype.h>
 
-#include "letterlike_long_names.h"
+#include "long_names.h"
 
 // The order of these tokens must match `externals` in grammar.js.
 enum TokenType {
@@ -95,30 +95,59 @@ static inline bool is_ascii_letter(int32_t c) {
   return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
 }
 
-// A letter or `$` can start a symbol name. A digit can continue a name but
-// not start it.
-static inline bool can_start_name_char(int32_t c) {
-  return is_ascii_letter(c) || c == '$';
-}
+// The escape readers return this value when the characters after a
+// backslash do not denote a character.
+#define NOT_A_CHARACTER (-1)
 
-// Searches the sorted `LETTERLIKE_LONG_NAMES` by bisection. It does not call
+// The character `〛`, `\[RightDoubleBracket]`, which closes a part.
+#define RIGHT_DOUBLE_BRACKET 0x301B
+
+// Searches the sorted `LONG_NAMES` by bisection, and returns the character
+// code of `\[name]`, or `NOT_A_CHARACTER` if there is no such long name. It does not call
 // `bsearch`, because tree-sitter's Wasm runtime does not provide `bsearch` to
 // external scanners. It does provide `strcmp`.
-static bool is_letterlike_long_name(const char *name) {
+static int32_t long_name_code_point(const char *name) {
   size_t low = 0;
-  size_t high = sizeof(LETTERLIKE_LONG_NAMES) / sizeof(LETTERLIKE_LONG_NAMES[0]);
+  size_t high = sizeof(LONG_NAMES) / sizeof(LONG_NAMES[0]);
 
   while (low < high) {
     size_t middle = low + (high - low) / 2;
-    int order = strcmp(name, LETTERLIKE_LONG_NAMES[middle]);
-    if (order == 0) return true;
+    int order = strcmp(name, LONG_NAMES[middle].name);
+    if (order == 0) return LONG_NAMES[middle].code_point;
     if (order < 0) {
       high = middle;
     } else {
       low = middle + 1;
     }
   }
+  return NOT_A_CHARACTER;
+}
+
+// Returns whether the sorted `NOT_LETTERLIKE_CODE_POINTS` holds `c`.
+static bool is_listed_not_letterlike(int32_t c) {
+  size_t low = 0;
+  size_t high = sizeof(NOT_LETTERLIKE_CODE_POINTS) / sizeof(NOT_LETTERLIKE_CODE_POINTS[0]);
+
+  while (low < high) {
+    size_t middle = low + (high - low) / 2;
+    if (c == NOT_LETTERLIKE_CODE_POINTS[middle]) return true;
+    if (c < NOT_LETTERLIKE_CODE_POINTS[middle]) {
+      high = middle;
+    } else {
+      low = middle + 1;
+    }
+  }
   return false;
+}
+
+// Returns whether the character with code `c` can start a symbol name: an
+// ASCII letter, `$`, or a letter-like non-ASCII character. A digit can
+// continue a name but not start it. A non-ASCII character is letter-like
+// unless src/long_names.h lists it, so `α`, `變` and `😀` all are, and `→`
+// (an operator) and U+00A0 (whitespace) are not.
+static inline bool is_letterlike(int32_t c) {
+  if (c < 0x80) return is_ascii_letter(c) || c == '$';
+  return c <= 0x10FFFF && !is_listed_not_letterlike(c);
 }
 
 // Reads the rest of a line continuation after its backslash: a newline (LF,
@@ -162,38 +191,77 @@ static int32_t advance_in_token(TSLexer *lexer) {
   return peek(lexer);
 }
 
-// Reads a long name `\[Name]` whose backslash the lexer has read, into
-// `name`, and returns whether it is complete. On false the lexer may have
-// advanced past the start, and the caller's last `mark_end` still gives the
-// end of the token.
-static bool read_long_name(TSLexer *lexer, char *name) {
+// Reads a long name `\[Name]` at its `[`, whose backslash the lexer has
+// read, and returns the code of the character that it denotes, or
+// `NOT_A_CHARACTER`.
+static int32_t read_long_name(TSLexer *lexer) {
+  char name[LONG_NAME_MAX_LENGTH + 1];
   unsigned length = 0;
 
-  if (lexer->lookahead != '[') return false;
   lexer->advance(lexer, false);
   while (is_ascii_letter(lexer->lookahead) || is_digit(lexer->lookahead)) {
-    if (length == LETTERLIKE_LONG_NAME_MAX_LENGTH) return false;
+    if (length == LONG_NAME_MAX_LENGTH) return NOT_A_CHARACTER;
     name[length++] = (char)lexer->lookahead;
     lexer->advance(lexer, false);
   }
-  if (lexer->lookahead != ']') return false;
+  if (lexer->lookahead != ']') return NOT_A_CHARACTER;
   lexer->advance(lexer, false);
   name[length] = '\0';
-  return true;
+  return long_name_code_point(name);
 }
 
-// Reads a long name `\[Name]` whose backslash the lexer has read, and returns
-// whether `Name` is letter-like. On false the lexer may have advanced as in
-// `read_long_name`.
-static bool scan_letterlike_long_name(TSLexer *lexer) {
-  char name[LETTERLIKE_LONG_NAME_MAX_LENGTH + 1];
+// Returns the value of `c` as a digit in `base` (8 or 16), or -1 if it is
+// not one. Hexadecimal digits may be upper or lower case.
+static int digit_value(int32_t c, int base) {
+  int value = is_digit(c)              ? c - '0'
+              : c >= 'a' && c <= 'f' ? c - 'a' + 10
+              : c >= 'A' && c <= 'F' ? c - 'A' + 10
+                                     : -1;
+  return value < base ? value : -1;
+}
 
-  return read_long_name(lexer, name) && is_letterlike_long_name(name);
+// Reads `count` digits in `base`, the code of a character, and returns it, or
+// `NOT_A_CHARACTER` if there are fewer such digits.
+static int32_t read_code(TSLexer *lexer, unsigned count, int base) {
+  int32_t code = 0;
+
+  for (unsigned i = 0; i < count; i++) {
+    int value = digit_value(lexer->lookahead, base);
+    if (value < 0) return NOT_A_CHARACTER;
+    code = code * base + value;
+    lexer->advance(lexer, false);
+  }
+  return code;
+}
+
+// Reads the escape that a backslash starts, whose backslash the lexer has
+// read, and returns the code of the character that it denotes, or
+// `NOT_A_CHARACTER`. tutorial/InputSyntax, "Entering Characters", lists the
+// escapes: a long name `\[Name]`, or a character code as `\nnn` (octal),
+// `\.nn`, `\:nnnn` or `\|nnnnnn` (hexadecimal). On `NOT_A_CHARACTER` the
+// lexer may have advanced past the start, and the caller's last `mark_end`
+// still gives the end of the token.
+static int32_t read_escape(TSLexer *lexer) {
+  switch (lexer->lookahead) {
+    case '[':
+      return read_long_name(lexer);
+    case '.':
+      lexer->advance(lexer, false);
+      return read_code(lexer, 2, 16);
+    case ':':
+      lexer->advance(lexer, false);
+      return read_code(lexer, 4, 16);
+    case '|':
+      lexer->advance(lexer, false);
+      return read_code(lexer, 6, 16);
+    default:
+      return digit_value(lexer->lookahead, 8) < 0 ? NOT_A_CHARACTER : read_code(lexer, 3, 8);
+  }
 }
 
 // `scan_name` takes this value in place of `c` when the lexer has already
-// read a letter-like long name, which starts the name.
-#define LONG_NAME_READ (-2)
+// read an escape of a letter-like character, which starts the name.
+#define LETTERLIKE_READ (-2)
 
 enum NameEnd {
   NAME_ABSENT,   // No name at c
@@ -201,24 +269,26 @@ enum NameEnd {
   NAME_OVERRAN,  // The lexer read past the name's end, which is marked
 };
 
-// Reads a symbol name without context marks, starting at `c`: a letter, `$`
-// or letter-like long name (or `LONG_NAME_READ`), then any number of those or
-// digits. Marks the end after each character, so that a long name that is
-// not letter-like ends the name before its backslash, as `\[Rule]` does in
+// Reads a symbol name without context marks, starting at `c`: a letter-like
+// character (or `LETTERLIKE_READ`), then any number of those or digits. Each
+// character may be written as an escape, such as `\[Alpha]`. Marks the end
+// after each character, so that an escape of a character that is not
+// letter-like ends the name before its backslash, as `\[Rule]` does in
 // `a\[Rule]b`.
 static enum NameEnd scan_name(TSLexer *lexer, int32_t c) {
   bool empty = true;
 
   for (;;) {
-    if (c == '\\' || c == LONG_NAME_READ) {
-      if (c == '\\' && !scan_letterlike_long_name(lexer)) return empty ? NAME_ABSENT : NAME_OVERRAN;
-      lexer->mark_end(lexer);
-      c = peek(lexer);
-    } else if (can_start_name_char(c) || (!empty && is_digit(c))) {
-      c = advance_in_token(lexer);
+    if (c == '\\') {
+      int32_t escaped = read_escape(lexer);
+      if (!is_letterlike(escaped) && (empty || !is_digit(escaped))) return empty ? NAME_ABSENT : NAME_OVERRAN;
+    } else if (c == LETTERLIKE_READ || is_letterlike(c) || (!empty && is_digit(c))) {
+      if (c != LETTERLIKE_READ) lexer->advance(lexer, false);
     } else {
       return empty ? NAME_ABSENT : NAME_ENDED;
     }
+    lexer->mark_end(lexer);
+    c = peek(lexer);
     empty = false;
   }
 }
@@ -258,8 +328,8 @@ static bool symbol_follows(TSLexer *lexer, int32_t c) {
     lexer->advance(lexer, false);
     c = peek(lexer);
   }
-  if (c == '\\') return scan_letterlike_long_name(lexer);
-  return can_start_name_char(c);
+  if (c == '\\') return is_letterlike(read_escape(lexer));
+  return is_letterlike(c);
 }
 
 // Reads the underscores of a blank at the first one: `_`, `__` or `___`, or
@@ -525,7 +595,7 @@ static bool scan_box_string(TSLexer *lexer) {
 }
 
 static inline bool can_start_name(int32_t c) {
-  return can_start_name_char(c) || c == '\\';
+  return is_letterlike(c) || c == '\\';
 }
 
 static inline bool can_start_symbol(int32_t c) {
@@ -560,10 +630,10 @@ static bool scan_name_token(TSLexer *lexer, const bool *valid_symbols, bool skip
 // character after them, as `peek` does. Skips newlines only if `newlines` is
 // set. A line continuation does not count as skipped whitespace, because the
 // kernel removes it: `x_\<newline>Integer` parses as `x_Integer`. Its
-// backslash is read as part of the token, in case it starts a long name such
-// as `\[Alpha]`. Skipping the rest moves the token start past the
+// backslash is read as part of the token, in case it starts an escape such
+// as `\[Alpha]` or `\:03b1`. Skipping the rest moves the token start past the
 // continuation. The token's end is marked before each backslash, so that a
-// token of no width can end before a long name.
+// token of no width can end before an escape.
 static int32_t skip_whitespace(TSLexer *lexer, bool newlines, bool *skipped_whitespace) {
   for (;;) {
     if (newlines ? iswspace(lexer->lookahead) : is_horizontal_space(lexer->lookahead)) {
@@ -583,8 +653,9 @@ static int32_t skip_whitespace(TSLexer *lexer, bool newlines, bool *skipped_whit
 // one is valid at c: directly before a comma, or after a comma and directly
 // before a closing bracket. Whitespace, comments and line continuations
 // before the comma or bracket come before the token. Sets `*lexed` to whether
-// the scan is over, with `*result` as its result. Otherwise a letter-like long
-// name may have been read, and the return value is the `c` to go on with.
+// the scan is over, with `*result` as its result. Otherwise an escape of a
+// letter-like character may have been read, and the return value is the `c`
+// to go on with.
 static int32_t scan_implicit_null(TSLexer *lexer, const bool *valid_symbols, int32_t c, bool *lexed,
                                   bool *result) {
   *lexed = true;
@@ -596,7 +667,7 @@ static int32_t scan_implicit_null(TSLexer *lexer, const bool *valid_symbols, int
   }
   if (valid_symbols[IMPLICIT_NULL_BEFORE_CLOSER]) {
     lexer->result_symbol = IMPLICIT_NULL_BEFORE_CLOSER;
-    if (c == ']' || c == '}' || c == 0x301B) {
+    if (c == ']' || c == '}' || c == RIGHT_DOUBLE_BRACKET) {
       lexer->mark_end(lexer);
       return c;
     }
@@ -609,16 +680,17 @@ static int32_t scan_implicit_null(TSLexer *lexer, const bool *valid_symbols, int
     }
     if (c == '\\' && lexer->lookahead != '(') {
       // `\[RightDoubleBracket]` closes a part. `skip_whitespace` marked the
-      // token's end before the backslash. A letter-like long name starts a
-      // symbol, and any other long name is left to the internal lexer. A
-      // `\(` starts a box string: see `scan_box_string`.
-      char name[LETTERLIKE_LONG_NAME_MAX_LENGTH + 1];
-      *result = false;
-      if (!read_long_name(lexer, name)) return c;
-      *result = strcmp(name, "RightDoubleBracket") == 0;
-      if (*result || !is_letterlike_long_name(name)) return c;
+      // token's end before the backslash. The internal lexer reads
+      // `\[RightDoubleBracket]` but not `\:301b` or another escape of `〛`,
+      // so only the long name closes the part. An escape of a letter-like
+      // character starts a symbol, and any other escape is left to the
+      // internal lexer. A `\(` starts a box string: see `scan_box_string`.
+      bool long_name = lexer->lookahead == '[';
+      int32_t escaped = read_escape(lexer);
+      *result = long_name && escaped == RIGHT_DOUBLE_BRACKET;
+      if (*result || !is_letterlike(escaped)) return c;
       *lexed = false;
-      return LONG_NAME_READ;
+      return LETTERLIKE_READ;
     }
   }
   *lexed = false;
@@ -694,7 +766,7 @@ bool tree_sitter_wolfram_external_scanner_scan(void *payload, TSLexer *lexer, co
     return scan_box_string(lexer);
   }
 
-  if (can_start_symbol(c) || c == '"' || c == LONG_NAME_READ) {
+  if (can_start_symbol(c) || c == '"' || c == LETTERLIKE_READ) {
     return scan_name_token(lexer, valid_symbols, skipped_whitespace, c);
   }
 

@@ -300,3 +300,233 @@ a+
     (symbol)
     (operator)
     (MISSING symbol)))
+
+================
+Non-ASCII letters
+================
+
+α + β
+
+---
+
+(source_file
+  (infix
+    (symbol)
+    (operator)
+    (symbol)))
+
+================
+Non-ASCII letter in a pattern and its use
+================
+
+f[α_] := α
+
+---
+
+(source_file
+  (binary
+    left: (application
+      head: (symbol)
+      element: (pattern
+        name: (symbol)
+        constraint: (blank)))
+    operator: (operator)
+    right: (symbol)))
+
+================
+CJK characters are letter-like
+================
+
+變數 + 1
+
+---
+
+(source_file
+  (infix
+    (symbol)
+    (operator)
+    (integer)))
+
+================
+Emoji are letter-like
+================
+
+😀x
+
+---
+
+(source_file
+  (symbol))
+
+================
+Non-ASCII letter between ASCII letters and before a digit
+================
+
+xα1
+
+---
+
+(source_file
+  (symbol))
+
+================
+Non-ASCII operator character directly after a symbol
+================
+
+a→b
+
+---
+
+(source_file
+  (infix
+    left: (symbol)
+    operator: (operator)
+    right: (symbol)))
+
+================
+Non-ASCII whitespace character between two symbols
+================
+
+a b
+
+---
+
+(source_file
+  (implicit_times
+    (symbol)
+    (symbol)))
+
+================
+Non-ASCII letters in a context, a blank head, a slot and a message tag
+================
+
+{ctx`α, _β, #γ, f::δ}
+
+---
+
+(source_file
+  (list
+    element: (symbol)
+    element: (blank
+      head: (symbol))
+    element: (slot)
+    element: (message_name
+      (symbol)
+      (message_tag))))
+
+================
+Character code escapes of letters
+================
+
+{x\101, x\.41, x\:03b1, x\:03B1, \|01f600}
+
+---
+
+(source_file
+  (list
+    element: (symbol)
+    element: (symbol)
+    element: (symbol)
+    element: (symbol)
+    element: (symbol)))
+
+================
+Character code escapes in a context, a pattern, a blank head, a slot and a message tag
+================
+
+{ctx`\:03b1`x, \:03b1_, _\:03b1, #\:03b1, f::\:03b1}
+
+---
+
+(source_file
+  (list
+    element: (symbol)
+    element: (pattern
+      name: (symbol)
+      constraint: (blank))
+    element: (blank
+      head: (symbol))
+    element: (slot)
+    element: (message_name
+      (symbol)
+      (message_tag))))
+
+================
+Character code escape of a letter after a comma
+================
+
+f[a, \.41]
+
+---
+
+(source_file
+  (application
+    head: (symbol)
+    element: (symbol)
+    element: (symbol)))
+
+================
+Character code escape of a digit after a letter
+================
+
+a\:0030
+
+---
+
+(source_file
+  (symbol))
+
+================
+Escapes of different forms in one name
+================
+
+\[Alpha]\:03b2\101\[RawDollar]
+
+---
+
+(source_file
+  (symbol))
+
+================
+Highest octal character code escape
+================
+
+\777
+
+---
+
+(source_file
+  (symbol))
+
+================
+Character code escape with too few digits is an error
+:error
+================
+
+x\:03
+
+---
+
+
+
+================
+Octal character code escape with a digit that is not octal is an error
+:error
+================
+
+x\08
+
+---
+
+
+
+================
+Character code escape above the highest character code is an error
+:error
+================
+
+x\|110000
+
+---
+
+
