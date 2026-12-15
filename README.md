@@ -17,11 +17,17 @@ npx tree-sitter generate
 
 ## Testing
 
-Runs the corpus under `test/`:
+Runs the corpus tests in `test/corpus/` and the highlight tests in
+`test/highlight/`:
 
 ```bash
 npx tree-sitter test
 ```
+
+## Queries
+
+`queries/highlights.scm` assigns a highlight name to each kind of node. The
+comment at the top of the file lists the names.
 
 ## Usage with Zed
 
@@ -43,7 +49,8 @@ parser.set_language(&tree_sitter_wolfram::LANGUAGE.into())?;
 let tree = parser.parse("f[x_] := x^2", None).unwrap();
 ```
 
-`NODE_TYPES` exposes `src/node-types.json`.
+`NODE_TYPES` exposes `src/node-types.json`, and `HIGHLIGHTS_QUERY` exposes
+`queries/highlights.scm`.
 
 ## License
 
