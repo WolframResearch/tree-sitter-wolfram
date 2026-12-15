@@ -17,7 +17,8 @@ npx tree-sitter generate
 
 ## Testing
 
-Runs the corpus under `test/`:
+Runs the corpus tests in `test/corpus/` and the highlight tests in
+`test/highlight/`:
 
 ```bash
 npx tree-sitter test
@@ -27,9 +28,6 @@ npx tree-sitter test
 
 `queries/highlights.scm` assigns a highlight name to each kind of node. The
 comment at the top of the file lists the names.
-
-The files in `test/highlight/` test the highlight names. `npx tree-sitter test`
-runs them after the corpus.
 
 ## Usage with Zed
 

@@ -1,34 +1,25 @@
 ; Highlight names
 ;
-; Each pattern below assigns a highlight name to a kind of node. The names
-; come from the syntax alone. The source text does not show whether a symbol
-; is a function, a constant or a variable, so every symbol has the name
-; `symbol`. The one exception is the name of a pattern, such as `x` in `x_`,
-; which is `symbol.pattern`.
+; Each pattern below assigns a highlight name to a kind of node. Most of the
+; names are Wolfram Language terms, and are not the names that other
+; tree-sitter grammars use. Every symbol has the name `symbol`, because the
+; syntax does not separate functions, constants and variables. The exception
+; is the name of a pattern, such as `x` in `x_`, which has the name
+; `symbol.pattern`.
 ;
-; This file does not name the System symbols, the variables of `Module` and
-; the other scoping constructs, or a use of a pattern name on the right side
-; of a rule. A language server has the information to name those.
-;
-; `comment`, `string`, `number`, `operator`, `punctuation.bracket` and
-; `punctuation.delimiter` are names that other grammars use. The other names
-; are Wolfram Language terms. The table lists each of them with the nearest
-; name that other grammars use, for an editor whose themes do not have the
-; Wolfram Language name.
-;
-;   Name in this file   Nearest common name   Example
-;   -----------------   -------------------   -------
-;   symbol              variable              `f` and `x` in `f[x]`
-;   symbol.pattern      variable.parameter    `x` in `x_` and in `x : p`
-;   blank               operator              `_`, `__`, `___`, `_.`
-;   slot                variable.parameter    `#`, `#1`, `##`, `#name`
-;   out                 variable.builtin      `%`, `%%`, `%3`
-;   message.tag         property              `usage` in `f::usage`
-;   string.box          string.special        `\(x\)` in `\!\(x\)`
-;   string.file         string.special        ``Foo` `` in ``<< Foo` ``
-;   string.freeform     string.special        `weather` in `=[weather]`
-;   character.named     string.escape         `\[Rule]` in `f[\[Rule]]`
-;   comment.shebang     keyword.directive     `#!/usr/bin/env wolframscript`
+;   Name               Example
+;   ----               -------
+;   symbol             `f` and `x` in `f[x]`
+;   symbol.pattern     `x` in `x_` and in `x : p`
+;   blank              `_`, `__`, `___`, `_.`
+;   slot               `#`, `#1`, `##`, `#name`
+;   out                `%`, `%%`, `%3`
+;   message.tag        `usage` in `f::usage`
+;   string.box         `\(x\)` in `\!\(x\)`
+;   string.file        ``Foo` `` in ``<< Foo` ``
+;   string.freeform    `weather` in `=[weather]`
+;   character.named    `\[Rule]` in `f[\[Rule]]`
+;   comment.shebang    `#!/usr/bin/env wolframscript`
 ;
 ; When two patterns capture the same node, the node has the name from the
 ; later pattern. `(symbol) @symbol` is therefore before the pattern for
