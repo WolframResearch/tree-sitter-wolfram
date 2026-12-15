@@ -5,7 +5,10 @@
       "camelcase": "Wolfram",
       "scope": "source.wolfram",
       "path": ".",
-      "file-types": ["wl", "m", "wls", "wlt", "mt", "nb"]
+      "file-types": ["wl", "m", "wls", "wlt", "mt", "nb"],
+      "injection-regex": "^(wolfram|wl|mathematica|wolframlanguage)$",
+      "highlights": "queries/highlights.scm",
+      "locals": "queries/locals.scm"
     }
   ],
   "metadata": {
