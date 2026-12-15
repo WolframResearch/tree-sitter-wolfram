@@ -8267,7 +8267,7 @@
       "type": "CHOICE",
       "members": [
         {
-          "type": "PREC_RIGHT",
+          "type": "PREC_LEFT",
           "value": 80,
           "content": {
             "type": "SEQ",
@@ -8317,7 +8317,7 @@
           }
         },
         {
-          "type": "PREC_RIGHT",
+          "type": "PREC_LEFT",
           "value": 80,
           "content": {
             "type": "SEQ",
@@ -8359,7 +8359,7 @@
           }
         },
         {
-          "type": "PREC_RIGHT",
+          "type": "PREC_LEFT",
           "value": 80,
           "content": {
             "type": "SEQ",
@@ -8401,7 +8401,7 @@
           }
         },
         {
-          "type": "PREC_RIGHT",
+          "type": "PREC_LEFT",
           "value": 80,
           "content": {
             "type": "SEQ",
@@ -8435,7 +8435,7 @@
           }
         },
         {
-          "type": "PREC_RIGHT",
+          "type": "PREC_LEFT",
           "value": 81,
           "content": {
             "type": "SEQ",
@@ -8523,7 +8523,7 @@
           }
         },
         {
-          "type": "PREC_RIGHT",
+          "type": "PREC_LEFT",
           "value": 81,
           "content": {
             "type": "SEQ",
@@ -8603,7 +8603,7 @@
           }
         },
         {
-          "type": "PREC_RIGHT",
+          "type": "PREC_LEFT",
           "value": 81,
           "content": {
             "type": "SEQ",
@@ -8683,7 +8683,7 @@
           }
         },
         {
-          "type": "PREC_RIGHT",
+          "type": "PREC_LEFT",
           "value": 81,
           "content": {
             "type": "SEQ",

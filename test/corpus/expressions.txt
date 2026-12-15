@@ -337,6 +337,22 @@ Part extraction - double bracket part without a head is an error
 
 
 ================
+Span - a fourth operand starts a new span after the complete one
+================
+
+a;;b;;c;;d
+
+---
+
+(source_file
+  (span
+    start: (span
+      start: (symbol)
+      end: (symbol)
+      step: (symbol))
+    end: (symbol)))
+
+================
 Span - both bounds
 ================
 

@@ -607,6 +607,8 @@ module.exports = grammar({
     // an implicit Times: `a;;b;;` parses as `Times[Span[a, b], Span[1, All]]`.
     // The grammar nests the second span instead, because the choice depends
     // on the token after the `;;`.
+    // The rule is left-associative so that the complete span stays together:
+    // `a;;b;;c;;d` nests as `(a;;b;;c);;d`.
     //
     // In the kernel, only the prefix operators `+`, `-`, `++`, `--` and `<<`
     // start the end after `;;`: `a;;-b` parses as `Span[a, Times[-1, b]]`,
@@ -624,7 +626,7 @@ module.exports = grammar({
           seq(start, op(";;"), ...tail),
           seq(op(";;"), end, ...tail),
           seq(op(";;"), ...tail),
-        ].map((form) => prec.right(precedence, form));
+        ].map((form) => prec.left(precedence, form));
       return choice(...forms(PREC.SemiSemi), ...forms(PREC.SemiSemi + 1, step));
     },
 
