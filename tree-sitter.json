@@ -7,8 +7,7 @@
       "path": ".",
       "file-types": ["wl", "m", "wls", "wlt", "mt", "nb"],
       "injection-regex": "^(wolfram|wl|mathematica|wolframlanguage)$",
-      "highlights": "queries/highlights.scm",
-      "locals": "queries/locals.scm"
+      "highlights": "queries/highlights.scm"
     }
   ],
   "metadata": {

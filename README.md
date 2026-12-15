@@ -25,14 +25,11 @@ npx tree-sitter test
 
 ## Queries
 
-`queries/highlights.scm` assigns a highlight name to each piece of syntax, and
-`queries/locals.scm` gives each reference to a pattern name or to a variable of `Module`, `Block`,
-`With`, `DynamicModule` and `Function` the name of its definition. The comment
-at the top of `highlights.scm` lists the highlight names and the nearest names
-that other grammars use.
+`queries/highlights.scm` assigns a highlight name to each kind of node. The
+comment at the top of the file lists the names.
 
-The files under `test/highlight/` assert the highlight names, and
-`npx tree-sitter test` runs them with the corpus.
+The files in `test/highlight/` test the highlight names. `npx tree-sitter test`
+runs them after the corpus.
 
 ## Usage with Zed
 
@@ -54,8 +51,8 @@ parser.set_language(&tree_sitter_wolfram::LANGUAGE.into())?;
 let tree = parser.parse("f[x_] := x^2", None).unwrap();
 ```
 
-`NODE_TYPES` exposes `src/node-types.json`, and `HIGHLIGHTS_QUERY` and
-`LOCALS_QUERY` expose the queries.
+`NODE_TYPES` exposes `src/node-types.json`, and `HIGHLIGHTS_QUERY` exposes
+`queries/highlights.scm`.
 
 ## License
 

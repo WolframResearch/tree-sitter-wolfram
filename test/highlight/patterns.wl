@@ -30,3 +30,9 @@
 (* ^ symbol *)
 (*  ^ operator *)
 (*    ^ message.tag *)
+
+(* Only the name in the pattern is a pattern name *)
+   f[x_] := x + y
+(*   ^ symbol.pattern *)
+(*          ^ symbol *)
+(*              ^ symbol *)
